@@ -692,6 +692,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.ActivatedById</fieldItem>
                 <identifier>RecordActivatedByIdField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.Status}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Activated</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
