@@ -48,11 +48,11 @@
         <flow>RES_Product_Configurator_Flow</flow>
     </flowAccesses>
     <layoutAssignments>
-        <layout>Lead-Government</layout>
+        <layout>Lead-LES Government</layout>
         <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
     </layoutAssignments>
     <layoutAssignments>
-        <layout>Lead-Non-Government</layout>
+        <layout>Lead-LES Non-Government</layout>
         <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
     </layoutAssignments>
     <objectPermissions>
@@ -67,13 +67,13 @@
     </objectPermissions>
     <recordTypeVisibilities>
         <default>false</default>
-        <recordType>Lead.LES_Government_Office_Leasing</recordType>
+        <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>true</default>
         <personAccountDefault>true</personAccountDefault>
-        <recordType>Lead.LES_Non_Government_Office_Leasing</recordType>
+        <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <tabVisibilities>
