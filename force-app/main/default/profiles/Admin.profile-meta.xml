@@ -2411,6 +2411,31 @@
         <field>Event.RES_Is_Overdue_Task__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Type_of_Lease__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Customer_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Required_Space_Range__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_RFP_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
      <fieldPermissions>
         <editable>true</editable>
         <field>Lead.RES_Nationality_Arabic__c</field>
@@ -5426,6 +5451,14 @@
     <layoutAssignments>
         <layout>Lead-RES Individual</layout>
         <recordType>Lead.RES_Individual</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Lead-Government</layout>
+        <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Lead-Non-Government</layout>
+        <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
     </layoutAssignments>
     <layoutAssignments>
         <layout>Product2-Residential Product Layout</layout>

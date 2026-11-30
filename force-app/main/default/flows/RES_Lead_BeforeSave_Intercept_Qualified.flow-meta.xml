@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>65.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>Assign_Revert_And_Set_Flag</name>
         <label>Revert Sub Status and Set Pending Flag</label>
-        <locationX>50</locationX>
-        <locationY>362</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
         <assignmentItems>
             <assignToReference>$Record.RES_Lead_Sub_Status__c</assignToReference>
             <operator>Assign</operator>
@@ -20,12 +21,57 @@
                 <booleanValue>true</booleanValue>
             </value>
         </assignmentItems>
+        <connector>
+            <targetReference>Should_Clear_Description</targetReference>
+        </connector>
     </assignments>
+    <assignments>
+        <name>Clear_Other_Lease_Type_Description</name>
+        <label>Clear Other Lease Type Description</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Description</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Should_Clear_Description</name>
+        <label>Type of Leasing Not Other and Description Filled?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Clear_Description</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.LES_Type_of_Lease__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Other</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Description</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Clear_Other_Lease_Type_Description</targetReference>
+            </connector>
+            <label>Yes — Clear Description</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Should_Intercept</name>
         <label>Should Intercept Qualified Change?</label>
-        <locationX>182</locationX>
-        <locationY>242</locationY>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Should_Clear_Description</targetReference>
+        </defaultConnector>
         <defaultConnectorLabel>No — Allow Save</defaultConnectorLabel>
         <rules>
             <name>Yes_Intercept</name>
@@ -38,9 +84,6 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <!-- Prior flag = false = direct user edit path.
-                     LWC Proceed sets flag false while prior was true — so this condition
-                     fails on Proceed and the flow does not intercept. -->
                 <leftValueReference>$Record__Prior.RES_Pending_Qualified_Review__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
@@ -48,10 +91,6 @@
                 </rightValue>
             </conditions>
             <conditions>
-                <!-- Skip interception during lead conversion. When Salesforce converts the lead
-                     it updates IsConverted = true in the same DML, which re-fires this flow.
-                     At that point prior flag is already false (cleared by LWC Proceed) so without
-                     this guard the flow would incorrectly set the flag back to true. -->
                 <leftValueReference>$Record.IsConverted</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
@@ -61,11 +100,11 @@
             <connector>
                 <targetReference>Assign_Revert_And_Set_Flag</targetReference>
             </connector>
-            <doesRequireRecordChangedToMeetCriteria>false</doesRequireRecordChangedToMeetCriteria>
             <label>Yes — Intercept</label>
         </rules>
     </decisions>
     <description>Before-Save flow on Lead. When a user directly sets Sub Status to Qualified (desktop inline edit or mobile Edit button), reverts the Sub Status and sets RES_Pending_Qualified_Review__c = true. The LWC leadConversionPopup reads this flag via wire and shows the warning popup. On LWC Proceed, the prior flag value is true so this flow skips interception and allows the save.</description>
+    <environments>Default</environments>
     <interviewLabel>RES Lead Before Save - Intercept Qualified {!$Flow.CurrentDateTime}</interviewLabel>
     <label>RES Lead Before Save - Intercept Qualified</label>
     <processMetadataValues>
@@ -82,12 +121,11 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <start>
-        <locationX>56</locationX>
+        <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
             <targetReference>Should_Intercept</targetReference>
         </connector>
-        <doesRequireRecordChangedToMeetCriteria>false</doesRequireRecordChangedToMeetCriteria>
         <object>Lead</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
