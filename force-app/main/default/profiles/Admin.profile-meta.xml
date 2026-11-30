@@ -2411,6 +2411,31 @@
         <field>Event.RES_Is_Overdue_Task__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Type_of_Lease__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Customer_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Required_Space_Range__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_RFP_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
      <fieldPermissions>
         <editable>true</editable>
         <field>Lead.RES_Nationality_Arabic__c</field>
@@ -5428,6 +5453,14 @@
         <recordType>Lead.RES_Individual</recordType>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>Lead-LES Government</layout>
+        <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Lead-LES Non-Government</layout>
+        <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>Product2-Residential Product Layout</layout>
         <recordType>Product2.RES_Residential_Sales</recordType>
     </layoutAssignments>
@@ -6055,6 +6088,12 @@
         <viewAllFields>true</viewAllFields>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
+    <recordTypeVisibilities>
+        <default>true</default>
+        <personAccountDefault>true</personAccountDefault>
+        <recordType>Contract.RES_Residential_Sales</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>true</default>
         <recordType>Quote.RES_Residential_Sales</recordType>

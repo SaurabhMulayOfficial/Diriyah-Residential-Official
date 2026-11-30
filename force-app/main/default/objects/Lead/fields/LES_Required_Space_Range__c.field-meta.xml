@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Required_Space_Range__c</fullName>
+    <label>Required Space Range</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Less than 250 sqm</fullName>
+                <default>false</default>
+                <label>Less than 250 sqm</label>
+            </value>
+            <value>
+                <fullName>250–500 sqm</fullName>
+                <default>false</default>
+                <label>250–500 sqm</label>
+            </value>
+            <value>
+                <fullName>501–1,000 sqm</fullName>
+                <default>false</default>
+                <label>501–1,000 sqm</label>
+            </value>
+            <value>
+                <fullName>1,001–2,000 sqm</fullName>
+                <default>false</default>
+                <label>1,001–2,000 sqm</label>
+            </value>
+            <value>
+                <fullName>2,001–5,000 sqm</fullName>
+                <default>false</default>
+                <label>2,001–5,000 sqm</label>
+            </value>
+            <value>
+                <fullName>5,001–10,000 sqm</fullName>
+                <default>false</default>
+                <label>5,001–10,000 sqm</label>
+            </value>
+            <value>
+                <fullName>More than 10,000 sqm</fullName>
+                <default>false</default>
+                <label>More than 10,000 sqm</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

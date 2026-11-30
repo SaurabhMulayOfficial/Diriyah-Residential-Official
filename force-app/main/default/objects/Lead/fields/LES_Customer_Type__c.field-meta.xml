@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Customer_Type__c</fullName>
+    <label>Customer Type</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Local Customer</fullName>
+                <default>false</default>
+                <label>Local Customer</label>
+            </value>
+            <value>
+                <fullName>Foreign Customer</fullName>
+                <default>false</default>
+                <label>Foreign Customer</label>
+            </value>
+            <value>
+                <fullName>GCC</fullName>
+                <default>false</default>
+                <label>GCC</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
