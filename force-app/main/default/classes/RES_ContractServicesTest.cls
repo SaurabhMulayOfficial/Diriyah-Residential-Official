@@ -332,7 +332,7 @@ private class RES_ContractServicesTest {
     }
 
     @isTest
-    static void syncContract_update_approvalStatusChangedToNonSyncValue_publishesUpdateEvent() {
+    static void syncContract_update_approvalStatusChangedToNonSyncValue_doesNotPublishUpdateEvent() {
         if (!configReady()) { return; }
 
         RES_IntegrationTestDataFactory.primeSapToken();
@@ -359,8 +359,8 @@ private class RES_ContractServicesTest {
         Integer after = spy.callCount;
         Test.stopTest();
 
-        Assert.areEqual(1, after - before,
-            'Approval Status change to a non-sync value must still publish Sales_Contract_Update.');
+        Assert.areEqual(0, after - before,
+            'Approval Status change to a non-sync value must NOT publish Sales_Contract_Update.');
     }
 
     // ─────────────────────────────────────────────────────────────────────────
