@@ -21,64 +21,12 @@
                 <booleanValue>true</booleanValue>
             </value>
         </assignmentItems>
-        <connector>
-            <targetReference>Should_Clear_Description</targetReference>
-        </connector>
     </assignments>
-    <assignments>
-        <name>Clear_Other_Lease_Type_Description</name>
-        <label>Clear Other Lease Type Description</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>$Record.Description</assignToReference>
-            <operator>Assign</operator>
-        </assignmentItems>
-    </assignments>
-    <decisions>
-        <name>Should_Clear_Description</name>
-        <label>Type of Lease Not Other and Description Filled?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnectorLabel>No</defaultConnectorLabel>
-        <rules>
-            <name>Yes_Clear_Description</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>LES_</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.LES_Type_of_Lease__c</leftValueReference>
-                <operator>NotEqualTo</operator>
-                <rightValue>
-                    <stringValue>Other</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.Description</leftValueReference>
-                <operator>IsBlank</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Clear_Other_Lease_Type_Description</targetReference>
-            </connector>
-            <label>Yes — Clear Description</label>
-        </rules>
-    </decisions>
     <decisions>
         <name>Should_Intercept</name>
         <label>Should Intercept Qualified Change?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Should_Clear_Description</targetReference>
-        </defaultConnector>
         <defaultConnectorLabel>No — Allow Save</defaultConnectorLabel>
         <rules>
             <name>Yes_Intercept</name>
@@ -111,7 +59,6 @@
         </rules>
     </decisions>
     <description>Before-Save flow on Lead. When a user directly sets Sub Status to Qualified (desktop inline edit or mobile Edit button), reverts the Sub Status and sets RES_Pending_Qualified_Review__c = true. The LWC leadConversionPopup reads this flag via wire and shows the warning popup. On LWC Proceed, the prior flag value is true so this flow skips interception and allows the save.</description>
-    <environments>Default</environments>
     <interviewLabel>RES Lead Before Save - Intercept Qualified {!$Flow.CurrentDateTime}</interviewLabel>
     <label>RES Lead Before Save - Intercept Qualified</label>
     <processMetadataValues>
