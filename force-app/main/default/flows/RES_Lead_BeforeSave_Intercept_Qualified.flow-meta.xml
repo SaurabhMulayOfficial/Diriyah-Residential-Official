@@ -37,13 +37,20 @@
     </assignments>
     <decisions>
         <name>Should_Clear_Description</name>
-        <label>Type of Leasing Not Other and Description Filled?</label>
+        <label>Type of Lease Not Other and Description Filled?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes_Clear_Description</name>
             <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>LES_</stringValue>
+                </rightValue>
+            </conditions>
             <conditions>
                 <leftValueReference>$Record.LES_Type_of_Lease__c</leftValueReference>
                 <operator>NotEqualTo</operator>
