@@ -42,6 +42,36 @@
         <enabled>false</enabled>
         <flow>RES_Product_Configurator_Flow</flow>
     </flowAccesses>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.LES_Commercial_Leasing_Account__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Config_Switch__c.LES_Flows_Off__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Config_Switch__c.LES_Log_All_Callouts__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Config_Switch__c.LES_Switch_Off_Integrations__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Config_Switch__c.LES_Triggers_Off__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Config_Switch__c.LES_Validation_Rules_Off__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <layoutAssignments>
         <layout>Lead-LES Government</layout>
         <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
@@ -50,6 +80,14 @@
         <layout>Lead-LES Non-Government</layout>
         <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
     </layoutAssignments>
+    <layoutAssignments>
+        <layout>Opportunity-LES_Government_Commercial_Leasing</layout>
+        <recordType>Opportunity.LES_Government_Commercial_Leasing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Opportunity-LES_Non_Government_Commercial_Leasing</layout>
+        <recordType>Opportunity.LES_Non_Government_Commercial_Leasing</recordType>
+    </layoutAssignments>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>true</allowDelete>
@@ -57,6 +95,36 @@
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
         <object>Lead</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>LES_Config_Switch__c</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Account</object>
+        <viewAllFields>false</viewAllFields>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>Opportunity</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
@@ -69,6 +137,16 @@
         <default>true</default>
         <personAccountDefault>true</personAccountDefault>
         <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>false</default>
+        <recordType>Opportunity.LES_Government_Commercial_Leasing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>true</default>
+        <recordType>Opportunity.LES_Non_Government_Commercial_Leasing</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <tabVisibilities>
