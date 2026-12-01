@@ -5,7 +5,12 @@
         <default>true</default>
         <visible>true</visible>
     </applicationVisibilities>
-     <customPermissions>
+    <applicationVisibilities>
+        <application>LES_Commercial_Leasing</application>
+        <default>false</default>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <customPermissions>
         <enabled>true</enabled>
         <name>RES_Generate_Payment_Plan_Button_Visibility</name>
     </customPermissions>
@@ -2404,6 +2409,31 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Event.RES_Is_Overdue_Task__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Type_of_Lease__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Customer_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Account_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Required_Space_Range__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_RFP_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
      <fieldPermissions>
@@ -5423,6 +5453,14 @@
         <recordType>Lead.RES_Individual</recordType>
     </layoutAssignments>
     <layoutAssignments>
+        <layout>Lead-LES Government</layout>
+        <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Lead-LES Non-Government</layout>
+        <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
         <layout>Product2-Residential Product Layout</layout>
         <recordType>Product2.RES_Residential_Sales</recordType>
     </layoutAssignments>
@@ -6052,6 +6090,12 @@
     </objectPermissions>
     <recordTypeVisibilities>
         <default>true</default>
+        <personAccountDefault>true</personAccountDefault>
+        <recordType>Contract.RES_Residential_Sales</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>true</default>
         <recordType>Quote.RES_Residential_Sales</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
@@ -6066,6 +6110,16 @@
         <recordType>Contact.RES_Company</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>false</default>
+        <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>false</default>
+        <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>false</default>
         <recordType>Lead.RES_Company</recordType>
