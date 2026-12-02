@@ -74,4 +74,21 @@ public with sharing class RES_GroupMemberDAOLayer extends RES_BaseDAOLayer{
         return result;
     }
 
+
+    /**
+     * Ids of every Group / Queue that directly contains any of the given users or groups.
+     * Call repeatedly to walk nested groups.
+     */
+    public Set<Id> getParentGroupIds(Set<Id> memberIds) {
+        Set<Id> result = new Set<Id>();
+        if (memberIds == null || memberIds.isEmpty()) {
+            return result;
+        }
+        Map<String, Object> bindVars = new Map<String, Object>{ 'memberIds' => memberIds };
+        String soql = 'SELECT GroupId FROM GroupMember WHERE UserOrGroupId IN :memberIds';
+        for (SObject sobj : executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE)) {
+            result.add((Id) sobj.get('GroupId'));
+        }
+        return result;
+    }
 }
