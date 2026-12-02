@@ -1,0 +1,143 @@
+<template>
+    <div class="shell">
+        <!-- Header -->
+        <header class="head">
+            <div class="head-left">
+                <span class="head-icon">
+                    <lightning-icon icon-name="standard:approval" size="small" alternative-text="Approvals"></lightning-icon>
+                </span>
+                <div>
+                    <h2 class="head-title">{cardTitle}</h2>
+                    <p class="head-sub">{totalLabel}</p>
+                </div>
+            </div>
+            <button class="icon-btn" onclick={handleRefresh} title="Refresh" aria-label="Refresh">
+                <lightning-icon icon-name="utility:refresh" size="x-small" alternative-text="Refresh"></lightning-icon>
+            </button>
+        </header>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <template lwc:if={showScopeToggle}>
+                <div class="seg" role="group" aria-label="Scope">
+                    <button class={recordScopeClass} onclick={handleScopeRecord}>This record</button>
+                    <button class={objectScopeClass} onclick={handleScopeObject}>{objectScopeLabel}</button>
+                </div>
+            </template>
+            <div class="search">
+                <lightning-icon icon-name="utility:search" size="xx-small" class="search-icon"></lightning-icon>
+                <input type="search" class="search-input" placeholder="Search approvals" onkeyup={handleSearch} onchange={handleSearch} />
+            </div>
+        </div>
+
+        <template lwc:if={hasChips}>
+            <div class="chips">
+                <template for:each={stepChips} for:item="c">
+                    <button key={c.key} class={c.cls} data-key={c.key} onclick={handleChip}>
+                        {c.label}<span class="chip-count">{c.count}</span>
+                    </button>
+                </template>
+            </div>
+        </template>
+
+        <!-- Body -->
+        <div class="body">
+            <template lwc:if={isLoading}>
+                <div class="skeleton"></div>
+                <div class="skeleton"></div>
+            </template>
+
+            <template lwc:elseif={errorMessage}>
+                <div class="state state-error">
+                    <lightning-icon icon-name="utility:error" size="small" variant="error"></lightning-icon>
+                    <p>{errorMessage}</p>
+                    <button class="btn btn-ghost" onclick={handleRefresh}>Try again</button>
+                </div>
+            </template>
+
+            <template lwc:elseif={isEmpty}>
+                <div class="state">
+                    <div class="empty-badge">
+                        <lightning-icon icon-name="utility:check" size="small" variant="inverse"></lightning-icon>
+                    </div>
+                    <p>{emptyText}</p>
+                </div>
+            </template>
+
+            <template lwc:else>
+                <ul class="list">
+                    <template for:each={cards} for:item="c">
+                        <li key={c.id}>
+                            <div class={c.cardClass} data-id={c.id} onclick={handleCardClick} role="button" tabindex="0">
+                                <div class="card-top">
+                                    <span class="step-pill">{c.step}</span>
+                                    <span class="obj-pill">{c.relatedObjectLabel}</span>
+                                </div>
+                                <a class="card-title" data-record-id={c.relatedRecordId} onclick={handleOpenRecord}>{c.title}</a>
+                                <template lwc:if={c.requestRemarks}>
+                                    <p class="card-remarks">“{c.requestRemarks}”</p>
+                                </template>
+                                <div class="card-meta">
+                                    <span class="meta"><lightning-icon icon-name="utility:clock" size="xx-small"></lightning-icon>{c.ageLabel}</span>
+                                    <span class="meta"><lightning-icon icon-name="utility:groups" size="xx-small"></lightning-icon>{c.viaLabel}</span>
+                                    <template lwc:if={c.slaLabel}>
+                                        <span class={c.slaClass}>{c.slaLabel}</span>
+                                    </template>
+                                    <span class="review">Review<lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon></span>
+                                </div>
+                            </div>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+        </div>
+    </div>
+
+    <!-- Decision modal -->
+    <template lwc:if={showModal}>
+        <div class="overlay" onclick={handleCloseModal} onkeydown={handleModalKey}>
+            <div class="modal" role="dialog" aria-modal="true" aria-label="Approval decision" onclick={stop}>
+                <div class="modal-head">
+                    <div>
+                        <span class="step-pill">{selected.step}</span>
+                        <h3 class="modal-title">{selected.title}</h3>
+                        <p class="modal-sub">{selected.relatedObjectLabel} · {selected.ageLabel} · {selected.viaLabel}</p>
+                    </div>
+                    <button class="icon-btn" onclick={handleCloseModal} aria-label="Close">
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                    </button>
+                </div>
+
+                <template lwc:if={selected.requestRemarks}>
+                    <div class="remarks-box">
+                        <span class="remarks-label">Submitter’s note</span>
+                        <p>{selected.requestRemarks}</p>
+                    </div>
+                </template>
+
+                <div class="decisions">
+                    <button class={approveClass} onclick={handleChooseApprove}>
+                        <lightning-icon icon-name="utility:success" size="small"></lightning-icon>
+                        <span>Approve</span>
+                    </button>
+                    <button class={rejectClass} onclick={handleChooseReject}>
+                        <lightning-icon icon-name="utility:error" size="small"></lightning-icon>
+                        <span>Reject</span>
+                    </button>
+                </div>
+
+                <label class="field-label" for="awi-comments">{commentLabel}</label>
+                <textarea id="awi-comments" class="textarea" rows="4" maxlength="4000" placeholder="Add your comments…" onchange={handleComments} onkeyup={handleComments}></textarea>
+
+                <template lwc:if={modalError}>
+                    <p class="modal-error" role="alert">{modalError}</p>
+                </template>
+
+                <div class="modal-foot">
+                    <button class="btn btn-ghost" onclick={handleCloseModal} disabled={isSubmitting}>Cancel</button>
+                    <button class={submitClass} onclick={handleSubmit} disabled={submitDisabled}>{submitLabel}</button>
+                </div>
+            </div>
+        </div>
+    </template>
+</template>
