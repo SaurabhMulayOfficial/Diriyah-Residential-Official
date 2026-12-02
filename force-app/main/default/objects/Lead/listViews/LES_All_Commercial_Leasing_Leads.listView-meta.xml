@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_All_Commercial_Leasing_Leads</fullName>
+    <columns>FULL_NAME</columns>
+    <columns>LEAD.COMPANY</columns>
+    <columns>LEAD.LEAD_SOURCE</columns>
+    <columns>LEAD.STATUS</columns>
+    <columns>RES_Lead_Sub_Status__c</columns>
+    <columns>CORE.USERS.FIRST_NAME</columns>
+    <columns>CORE.USERS.LAST_NAME</columns>
+    <columns>LEAD.CREATED_DATE</columns>
+    <columns>LEAD.RECORDTYPE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>LEAD.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Lead.LES_Government_Commercial_Leasing,Lead.LES_Non_Government_Commercial_Leasing</value>
+    </filters>
+    <label>All Commercial Leasing Leads</label>
+    <sharedTo>
+        <role>LES_Commercial_Leasing_Account_Manager</role>
+        <role>LES_Commercial_Leasing_Department_Head</role>
+        <role>LES_Commercial_Leasing_Head</role>
+        <role>LES_Commercial_Leasing_Operation</role>
+        <role>LES_Commercial_Leasing_Operation_Head</role>
+    </sharedTo>
+</ListView>
