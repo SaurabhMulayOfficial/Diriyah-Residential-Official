@@ -96,6 +96,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 'Salutation',
                 'GenderIdentity',
                 'LeadSource',
+                'LES_Type_of_Lease__c',
                 'RES_Identification_Type__c',
                 'RES_Corporate_Title__c'
             ];
@@ -323,8 +324,6 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         if (!this.showEventYear) {
             this.eventYearValue = '';
             this.eventDescriptionValue = '';
-        this.typeOfLeaseValue = '';
-        this.leaseDescriptionValue = '';
             this.clearFieldError('LES_Event_Year__c');
         }
 
@@ -744,6 +743,8 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.eventYearValue = '';
         this.eventDescriptionValue = '';
         this.showEventYear = false;
+        this.typeOfLeaseValue = '';
+        this.leaseDescriptionValue = '';
         this.genderValue = '';
         this.identificationTypeValue = '';
         this.identificationNumberValue = '';
