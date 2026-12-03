@@ -99,4 +99,29 @@ public with sharing class RES_ApprovalWorkItemDAOLayer extends RES_BaseDAOLayer 
                       'WHERE Id = :workItemId AND Status = \'Assigned\' AND AssignedToId IN :assigneeIds LIMIT 1';
         return (List<ApprovalWorkItem>) executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE);
     }
+
+    /** My Approvals (object picker): pending work-item counts per object for the given assignees. */
+    public List<AggregateResult> getAssignedCountsByObject(Set<Id> assigneeIds) {
+        if (assigneeIds == null || assigneeIds.isEmpty()) {
+            return new List<AggregateResult>();
+        }
+        Map<String, Object> bindVars = new Map<String, Object>{ 'assigneeIds' => assigneeIds };
+        String soql = 'SELECT RelatedRecordObjectName objName, COUNT(Id) cnt ' +
+                      'FROM ApprovalWorkItem ' +
+                      'WHERE Status = \'Assigned\' AND AssignedToId IN :assigneeIds ' +
+                      'GROUP BY RelatedRecordObjectName';
+        return (List<AggregateResult>) executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE);
+    }
+
+    /** Bulk eligibility check: one query for every selected work item still assigned to the user / their groups. */
+    public List<ApprovalWorkItem> getAssignedWorkItemsByIds(Set<Id> workItemIds, Set<Id> assigneeIds) {
+        if (workItemIds == null || workItemIds.isEmpty() || assigneeIds == null || assigneeIds.isEmpty()) {
+            return new List<ApprovalWorkItem>();
+        }
+        Map<String, Object> bindVars = new Map<String, Object>{ 'workItemIds' => workItemIds, 'assigneeIds' => assigneeIds };
+        String soql = 'SELECT Id, Status, AssignedToId, RelatedRecordId, RelatedRecordObjectName ' +
+                      'FROM ApprovalWorkItem ' +
+                      'WHERE Id IN :workItemIds AND Status = \'Assigned\' AND AssignedToId IN :assigneeIds';
+        return (List<ApprovalWorkItem>) executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE);
+    }
 }

@@ -17,7 +17,8 @@
         </targetConfig>
         <targetConfig targets="lightning__AppPage,lightning__HomePage">
             <property name="cardTitle" type="String" label="Title" default="My Approvals"/>
-            <property name="objectApiName" type="String" label="Object API Name (optional)" description="Leave blank to show approvals for every object, or enter e.g. Contract to limit to one object."/>
+            <property name="objectApiName" type="String" label="Object API Name (optional)" description="Leave blank to show approvals for every object, or enter e.g. Contract to limit to one object. Ignored when the object picker is on."/>
+            <property name="showObjectPicker" type="Boolean" label="Show object picker + bulk actions" default="false" description="My Approvals page mode: pick an object from a list of approval-enabled objects, then bulk approve / reject."/>
         </targetConfig>
     </targetConfigs>
 </LightningComponentBundle>

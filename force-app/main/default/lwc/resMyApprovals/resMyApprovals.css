@@ -91,7 +91,7 @@ button { font-family: inherit; cursor: pointer; }
     transform: translateY(-2px); border-color: var(--earth);
     box-shadow: 0 6px 18px rgba(166, 91, 59, 0.16); outline: none;
 }
-.card-top { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
+.card-top { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.35rem; }
 .step-pill {
     display: inline-block; background: var(--earth); color: #fff; font-size: 0.68rem; font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.04em; border-radius: 999px; padding: 0.15rem 0.6rem;
@@ -175,3 +175,15 @@ button { font-family: inherit; cursor: pointer; }
 @media (max-width: 480px) {
     .decisions { grid-template-columns: 1fr; }
 }
+
+/* ---- object picker + bulk (My Approvals page) ---- */
+.picker { padding: 0 0 0.75rem; max-width: 22rem; }
+.bulkbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.5rem 0; }
+.bulk-all { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; cursor: pointer; }
+.bulk-count { color: #706e6b; font-size: 0.8125rem; }
+.bulk-actions { margin-left: auto; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.bulk-note { margin: 0 0 0.5rem; font-size: 0.75rem; color: #706e6b; }
+.card-check { width: 1rem; height: 1rem; cursor: pointer; }
+.card-selected { outline: 2px solid #0176d3; outline-offset: -2px; }
+.bulk-failures { margin-top: 0.75rem; padding: 0.625rem 0.75rem; border-radius: 0.5rem; background: #fef1ee; border: 1px solid #ea001e; font-size: 0.8125rem; }
+.bulk-failures ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }

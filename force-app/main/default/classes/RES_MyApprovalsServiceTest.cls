@@ -206,4 +206,92 @@ private class RES_MyApprovalsServiceTest {
         Set<Id> chain = new RES_UserRoleDAOLayer().getRoleAndAncestorIds(child.Id);
         System.assert(chain.contains(parent.Id) && chain.contains(child.Id));
     }
+
+    // ------------------------------------------------------------ picker + bulk
+
+    @isTest
+    static void getPickerConfig_listsOnlyApprovalObjectsWithCounts() {
+        RES_MyApprovalsService.assigneeIdsOverride = new Set<Id>{ UserInfo.getUserId() };
+        RES_MyApprovalsService.countsOverride = new Map<String, Integer>{ 'Contract' => 4 };
+
+        RES_MyApprovalsService.PickerConfig cfg = RES_MyApprovalsController.getPickerConfig();
+
+        System.assertEquals(RES_MyApprovalsService.BULK_BATCH_SIZE, cfg.batchSize);
+        System.assertEquals(RES_MyApprovalsService.BULK_MAX_SELECTION, cfg.maxSelection);
+        Set<String> values = new Set<String>();
+        for (RES_MyApprovalsService.ObjectOption o : cfg.objects) {
+            values.add(o.value);
+            System.assert(RES_MyApprovalsService.APPROVAL_OBJECTS.contains(o.value));
+            if (o.value == 'Contract') {
+                System.assertEquals(4, o.pendingCount);
+            }
+        }
+        System.assert(values.contains('Contract'));
+        System.assert(!values.contains('Account'));
+    }
+
+    @isTest
+    static void getPickerConfig_queriesCountsWhenNoOverride() {
+        RES_MyApprovalsService.assigneeIdsOverride = new Set<Id>{ UserInfo.getUserId() };
+        System.assertNotEquals(null, RES_MyApprovalsService.getPickerConfig().objects);
+    }
+
+    @isTest
+    static void submitBulkDecision_validation() {
+        List<Id> ids = new List<Id>{ '9jR000000000001AAA' };
+        System.assertEquals('Decision must be Approve or Reject.',
+            RES_MyApprovalsController.submitBulkDecision(ids, 'Maybe', 'x').message);
+        System.assertEquals('A comment is required when rejecting.',
+            RES_MyApprovalsController.submitBulkDecision(ids, 'Reject', ' ').message);
+        System.assertEquals('No approval work items were provided.',
+            RES_MyApprovalsController.submitBulkDecision(new List<Id>(), 'Approve', null).message);
+    }
+
+    @isTest
+    static void submitBulkDecision_overBatchSize_isRefused() {
+        List<Id> ids = new List<Id>();
+        for (Integer i = 0; i <= RES_MyApprovalsService.BULK_BATCH_SIZE; i++) {
+            ids.add((Id) ('9jR0000000' + String.valueOf(10000 + i) + 'AAA'));
+        }
+        RES_MyApprovalsService.BulkDecisionResult r = RES_MyApprovalsController.submitBulkDecision(ids, 'Approve', null);
+        System.assertEquals(0, r.results.size());
+        System.assert(r.message.contains('at most ' + RES_MyApprovalsService.BULK_BATCH_SIZE));
+    }
+
+    @isTest
+    static void submitBulkDecision_notEligible_isReportedPerItem() {
+        RES_MyApprovalsService.assigneeIdsOverride = new Set<Id>{ UserInfo.getUserId() };
+        RES_MyApprovalsService.BulkDecisionResult r =
+            RES_MyApprovalsController.submitBulkDecision(new List<Id>{ '9jR000000000001AAA' }, 'Approve', null);
+        System.assertEquals(1, r.results.size());
+        System.assertEquals(1, r.failureCount);
+        System.assertEquals(0, r.successCount);
+        System.assert(r.results[0].message.contains('not assigned to you'));
+    }
+
+    @isTest
+    static void submitBulkDecision_eligible_flowSuccessAndFailure() {
+        RES_MyApprovalsService.assigneeIdsOverride = new Set<Id>{ UserInfo.getUserId() };
+        Id wid = '9jR000000000001AAA';
+        RES_MyApprovalsService.bulkEligibleOverride = new List<ApprovalWorkItem>{ (ApprovalWorkItem) JSON.deserialize('{"Id":"' + wid + '"}', ApprovalWorkItem.class) };
+
+        RES_MyApprovalsService.flowResultOverride = new Map<String, Object>{ 'isSuccess' => true };
+        RES_MyApprovalsService.BulkDecisionResult ok =
+            RES_MyApprovalsController.submitBulkDecision(new List<Id>{ wid }, 'Approve', null);
+        System.assertEquals(1, ok.successCount);
+        System.assertEquals('1 of 1 approved.', ok.message);
+
+        RES_MyApprovalsService.flowResultOverride = new Map<String, Object>{ 'isSuccess' => false, 'message' => 'boom' };
+        RES_MyApprovalsService.BulkDecisionResult bad =
+            RES_MyApprovalsController.submitBulkDecision(new List<Id>{ wid }, 'Reject', 'no');
+        System.assertEquals(1, bad.failureCount);
+        System.assertEquals('boom', bad.results[0].message);
+    }
+
+    @isTest
+    static void controller_pickerAndBulk_wrapExceptions() {
+        RES_MyApprovalsController.forceExceptionForTests = true;
+        try { RES_MyApprovalsController.getPickerConfig(); System.assert(false); } catch (AuraHandledException e) { System.assert(true); }
+        try { RES_MyApprovalsController.submitBulkDecision(null, 'Approve', null); System.assert(false); } catch (AuraHandledException e) { System.assert(true); }
+    }
 }

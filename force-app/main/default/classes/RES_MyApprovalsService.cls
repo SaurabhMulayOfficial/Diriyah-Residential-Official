@@ -33,6 +33,23 @@ public with sharing class RES_MyApprovalsService {
     private static final Integer MAX_GROUP_DEPTH = 6;
     private static final Integer MAX_ITEMS = 200;
 
+    /**
+     * Bulk limits. Every decision starts one flow interview that runs the approval
+     * action plus whatever record-triggered automation hangs off ApprovalWorkItem
+     * (status updates, e-mails, SLA, notifications). That is several SOQL/DML
+     * statements per item against the shared per-transaction ceilings
+     * (100 SOQL, 150 DML, 10s CPU), so one Apex call handles at most
+     * BULK_BATCH_SIZE items. The UI may queue up to BULK_MAX_SELECTION items but
+     * sends them as sequential batches of BULK_BATCH_SIZE, each its own transaction.
+     */
+    public static final Integer BULK_BATCH_SIZE = 10;
+    public static final Integer BULK_MAX_SELECTION = 50;
+
+    /** Objects that have approval flows (RES_*_Approval_Process / DOA / KYC / POC). Only these are offered in the picker. */
+    @TestVisible private static final List<String> APPROVAL_OBJECTS = new List<String>{
+        'Contract', 'Quote', 'Product2', 'Lead', 'RES_Project_Completion_Report__c'
+    };
+
     public class ApprovalItem {
         @AuraEnabled public Id id;
         @AuraEnabled public String name;
@@ -57,6 +74,31 @@ public with sharing class RES_MyApprovalsService {
         @AuraEnabled public Boolean hasRecordContext = false;
     }
 
+    public class ObjectOption {
+        @AuraEnabled public String value;
+        @AuraEnabled public String label;
+        @AuraEnabled public Integer pendingCount;
+    }
+
+    public class PickerConfig {
+        @AuraEnabled public List<ObjectOption> objects = new List<ObjectOption>();
+        @AuraEnabled public Integer batchSize = BULK_BATCH_SIZE;
+        @AuraEnabled public Integer maxSelection = BULK_MAX_SELECTION;
+    }
+
+    public class BulkItemResult {
+        @AuraEnabled public Id workItemId;
+        @AuraEnabled public Boolean isSuccess = false;
+        @AuraEnabled public String message;
+    }
+
+    public class BulkDecisionResult {
+        @AuraEnabled public List<BulkItemResult> results = new List<BulkItemResult>();
+        @AuraEnabled public Integer successCount = 0;
+        @AuraEnabled public Integer failureCount = 0;
+        @AuraEnabled public String message;
+    }
+
     public class DecisionResult {
         @AuraEnabled public Boolean isSuccess = false;
         @AuraEnabled public String message;
@@ -68,6 +110,8 @@ public with sharing class RES_MyApprovalsService {
     @TestVisible private static List<ApprovalWorkItem> workItemsOverride;
     @TestVisible private static List<ApprovalWorkItem> eligibleOverride;
     @TestVisible private static Map<String, Object> flowResultOverride;
+    @TestVisible private static List<ApprovalWorkItem> bulkEligibleOverride;
+    @TestVisible private static Map<String, Integer> countsOverride;
 
     // ------------------------------------------------------------------ queries
 
@@ -153,28 +197,133 @@ public with sharing class RES_MyApprovalsService {
         }
 
         try {
-            Boolean ok;
-            String msg;
-            if (flowResultOverride != null) {
-                ok = (Boolean) flowResultOverride.get('isSuccess');
-                msg = (String) flowResultOverride.get('message');
-            } else {
-                Flow.Interview interview = Flow.Interview.createInterview(DECISION_FLOW, new Map<String, Object>{
-                    'workItemId' => String.valueOf(workItemId),
-                    'decision'   => normalized,
-                    'comments'   => comments
-                });
-                interview.start();
-                ok = (Boolean) interview.getVariableValue('isSuccess');
-                msg = (String) interview.getVariableValue('message');
-            }
-            out.isSuccess = ok == true;
-            out.message = out.isSuccess
-                ? (normalized == 'Approve' ? 'Approved successfully.' : 'Rejected successfully.')
-                : (String.isBlank(msg) ? 'The decision could not be processed.' : msg);
+            return runDecisionFlow(workItemId, normalized, comments);
         } catch (Exception e) {
             out.message = 'The decision could not be processed: ' + e.getMessage();
         }
+        return out;
+    }
+
+    // -------------------------------------------------------------- object picker
+
+    /** Approval-enabled objects the user can see, with the number of items waiting on them. */
+    public static PickerConfig getPickerConfig() {
+        PickerConfig cfg = new PickerConfig();
+        Map<String, Integer> counts = new Map<String, Integer>();
+        if (countsOverride != null) {
+            counts = countsOverride;
+        } else {
+            Set<Id> assigneeIds = resolveAssigneeIds(UserInfo.getUserId());
+            for (AggregateResult ar : new RES_ApprovalWorkItemDAOLayer().getAssignedCountsByObject(assigneeIds)) {
+                counts.put((String) ar.get('objName'), (Integer) ar.get('cnt'));
+            }
+        }
+        Map<String, Schema.SObjectType> gd = Schema.getGlobalDescribe();
+        for (String objName : APPROVAL_OBJECTS) {
+            Schema.SObjectType t = gd.get(objName);
+            if (t == null || !t.getDescribe().isAccessible()) {
+                continue;
+            }
+            ObjectOption o = new ObjectOption();
+            o.value = objName;
+            o.label = t.getDescribe().getLabelPlural();
+            o.pendingCount = counts.containsKey(objName) ? counts.get(objName) : 0;
+            cfg.objects.add(o);
+        }
+        cfg.objects.sort(new ObjectOptionComparator());
+        return cfg;
+    }
+
+    private class ObjectOptionComparator implements System.Comparator<ObjectOption> {
+        public Integer compare(ObjectOption a, ObjectOption b) {
+            return a.label.compareTo(b.label);
+        }
+    }
+
+    // ------------------------------------------------------------ bulk decisions
+
+    /**
+     * Approves / rejects several work items in ONE transaction. Rejects anything over
+     * BULK_BATCH_SIZE up-front (the caller is expected to chunk). Each item is processed
+     * under its own savepoint so one failure never poisons the rest.
+     */
+    public static BulkDecisionResult submitBulkDecision(List<Id> workItemIds, String decision, String comments) {
+        BulkDecisionResult out = new BulkDecisionResult();
+
+        String normalized = normalizeDecision(decision);
+        if (normalized == null) {
+            out.message = 'Decision must be Approve or Reject.';
+            return out;
+        }
+        if (normalized == 'Reject' && String.isBlank(comments)) {
+            out.message = 'A comment is required when rejecting.';
+            return out;
+        }
+        if (workItemIds == null || workItemIds.isEmpty()) {
+            out.message = 'No approval work items were provided.';
+            return out;
+        }
+        Set<Id> requested = new Set<Id>(workItemIds);
+        if (requested.size() > BULK_BATCH_SIZE) {
+            out.message = 'A single request can process at most ' + BULK_BATCH_SIZE + ' approvals (Salesforce governor limits). Please send smaller batches.';
+            return out;
+        }
+
+        Set<Id> assigneeIds = resolveAssigneeIds(UserInfo.getUserId());
+        List<ApprovalWorkItem> eligible = bulkEligibleOverride != null ? bulkEligibleOverride
+            : new RES_ApprovalWorkItemDAOLayer().getAssignedWorkItemsByIds(requested, assigneeIds);
+        Set<Id> eligibleIds = new Set<Id>();
+        for (ApprovalWorkItem w : eligible) {
+            eligibleIds.add(w.Id);
+        }
+
+        for (Id wid : requested) {
+            BulkItemResult r = new BulkItemResult();
+            r.workItemId = wid;
+            if (!eligibleIds.contains(wid)) {
+                r.message = 'No longer pending or not assigned to you.';
+            } else {
+                Savepoint sp = Database.setSavepoint();
+                try {
+                    DecisionResult single = runDecisionFlow(wid, normalized, comments);
+                    r.isSuccess = single.isSuccess;
+                    r.message = single.message;
+                    if (!single.isSuccess) {
+                        Database.rollback(sp);
+                    }
+                } catch (Exception e) {
+                    Database.rollback(sp);
+                    r.message = 'The decision could not be processed: ' + e.getMessage();
+                }
+            }
+            if (r.isSuccess) { out.successCount++; } else { out.failureCount++; }
+            out.results.add(r);
+        }
+        out.message = out.successCount + ' of ' + requested.size() + ' ' + (normalized == 'Approve' ? 'approved' : 'rejected') + '.';
+        return out;
+    }
+
+    private static DecisionResult runDecisionFlow(Id workItemId, String normalized, String comments) {
+        DecisionResult out = new DecisionResult();
+        Boolean ok;
+        String msg;
+        if (flowResultOverride != null) {
+            ok = (Boolean) flowResultOverride.get('isSuccess');
+            msg = (String) flowResultOverride.get('message');
+        } else {
+            Flow.Interview interview = Flow.Interview.createInterview(DECISION_FLOW, new Map<String, Object>{
+                'workItemId' => String.valueOf(workItemId),
+                'decision'   => normalized,
+                'comments'   => comments
+            });
+            interview.start();
+            ok = (Boolean) interview.getVariableValue('isSuccess');
+            msg = (String) interview.getVariableValue('message');
+        }
+        out.isSuccess = ok == true;
+        out.message = out.isSuccess
+            ? (normalized == 'Approve' ? 'Approved successfully.' : 'Rejected successfully.')
+            : (String.isBlank(msg) ? 'The decision could not be processed.' : msg);
         return out;
     }
 

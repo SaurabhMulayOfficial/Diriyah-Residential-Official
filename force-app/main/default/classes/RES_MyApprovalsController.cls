@@ -32,6 +32,26 @@ public with sharing class RES_MyApprovalsController {
         }
     }
 
+    @AuraEnabled
+    public static RES_MyApprovalsService.PickerConfig getPickerConfig() {
+        try {
+            if (forceExceptionForTests) { throw new IllegalArgumentException('forced'); }
+            return RES_MyApprovalsService.getPickerConfig();
+        } catch (Exception ex) {
+            throw createAuraException(ex);
+        }
+    }
+
+    @AuraEnabled
+    public static RES_MyApprovalsService.BulkDecisionResult submitBulkDecision(List<Id> workItemIds, String decision, String comments) {
+        try {
+            if (forceExceptionForTests) { throw new IllegalArgumentException('forced'); }
+            return RES_MyApprovalsService.submitBulkDecision(workItemIds, decision, comments);
+        } catch (Exception ex) {
+            throw createAuraException(ex);
+        }
+    }
+
     private static AuraHandledException createAuraException(Exception ex) {
         AuraHandledException aex = new AuraHandledException(ex.getMessage());
         aex.setMessage(ex.getMessage());

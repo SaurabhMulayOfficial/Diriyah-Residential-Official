@@ -7,14 +7,31 @@
                     <lightning-icon icon-name="standard:approval" size="small" alternative-text="Approvals"></lightning-icon>
                 </span>
                 <div>
-                    <h2 class="head-title">My Pending Approvals</h2>
-                    <p class="head-sub">{totalLabel}</p>
+                    <h2 class="head-title">{headTitle}</h2>
+                    <template lwc:if={showTotal}>
+                        <p class="head-sub">{totalLabel}</p>
+                    </template>
                 </div>
             </div>
             <button class="icon-btn" onclick={handleRefresh} title="Refresh" aria-label="Refresh">
                 <lightning-icon icon-name="utility:refresh" size="x-small" alternative-text="Refresh"></lightning-icon>
             </button>
         </header>
+
+        <!-- Object picker (My Approvals page) -->
+        <template lwc:if={showObjectPicker}>
+            <div class="picker">
+                <lightning-combobox
+                    name="object"
+                    label="Object"
+                    variant="label-hidden"
+                    placeholder={pickerPlaceholder}
+                    options={pickerOptions}
+                    value={selectedObject}
+                    onchange={handleObjectChange}
+                ></lightning-combobox>
+            </div>
+        </template>
 
         <!-- Toolbar -->
         <div class="toolbar">
@@ -55,6 +72,15 @@
                 </div>
             </template>
 
+            <template lwc:elseif={awaitingObject}>
+                <div class="state">
+                    <div class="empty-badge">
+                        <lightning-icon icon-name="utility:list" size="small" variant="inverse"></lightning-icon>
+                    </div>
+                    <p>Select an object above to see the approvals waiting for you.</p>
+                </div>
+            </template>
+
             <template lwc:elseif={isEmpty}>
                 <div class="state">
                     <div class="empty-badge">
@@ -65,11 +91,29 @@
             </template>
 
             <template lwc:else>
+                <template lwc:if={bulkEnabled}>
+                    <div class="bulkbar">
+                        <label class="bulk-all">
+                            <input type="checkbox" checked={allVisibleSelected} onchange={handleToggleAll} />
+                            <span>Select all</span>
+                        </label>
+                        <span class="bulk-count">{selectionLabel}</span>
+                        <div class="bulk-actions">
+                            <button class="btn btn-ghost" onclick={handleClearSelection} disabled={noSelection}>Clear</button>
+                            <button class="btn btn-primary" onclick={handleBulkApprove} disabled={noSelection}>Approve selected</button>
+                            <button class="btn btn-primary btn-danger" onclick={handleBulkReject} disabled={noSelection}>Reject selected</button>
+                        </div>
+                    </div>
+                    <p class="bulk-note">{limitNote}</p>
+                </template>
                 <ul class="list">
                     <template for:each={cards} for:item="c">
                         <li key={c.id}>
                             <div class={c.cardClass} data-id={c.id} onclick={handleCardClick} role="button" tabindex="0">
                                 <div class="card-top">
+                                    <template lwc:if={bulkEnabled}>
+                                        <input type="checkbox" class="card-check" data-id={c.id} checked={c.isChecked} onclick={stopClick} onchange={handleToggleOne} aria-label="Select approval" />
+                                    </template>
                                     <span class="step-pill">{c.step}</span>
                                 </div>
                                 <a class="card-title" data-record-id={c.relatedRecordId} onclick={handleOpenRecord}>{c.title}</a>
@@ -91,6 +135,46 @@
             </template>
         </div>
     </div>
+
+    <!-- Bulk decision modal -->
+    <template lwc:if={showBulkModal}>
+        <div class="overlay" onclick={handleCloseBulk}>
+            <div class="modal" role="dialog" aria-modal="true" aria-label="Bulk approval decision" onclick={stop}>
+                <div class="modal-head">
+                    <div>
+                        <h3 class="modal-title">{bulkTitle}</h3>
+                        <p class="modal-sub">Processed in {bulkBatchCount} batch(es) of up to {batchSize}. The same comment is applied to every item.</p>
+                    </div>
+                    <button class="icon-btn" onclick={handleCloseBulk} aria-label="Close" disabled={isBulkSubmitting}>
+                        <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
+                    </button>
+                </div>
+
+                <label class="field-label" for="awi-bulk-comments">{bulkCommentLabel}</label>
+                <textarea id="awi-bulk-comments" class="textarea" rows="4" maxlength="4000" placeholder="Add your comments…" onchange={handleBulkComments} onkeyup={handleBulkComments}></textarea>
+
+                <template lwc:if={bulkError}>
+                    <p class="modal-error" role="alert">{bulkError}</p>
+                </template>
+
+                <template lwc:if={hasBulkFailures}>
+                    <div class="bulk-failures" role="alert">
+                        <span class="remarks-label">Some items could not be processed</span>
+                        <ul>
+                            <template for:each={bulkFailures} for:item="f">
+                                <li key={f.id}><strong>{f.title}</strong> — {f.message}</li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+
+                <div class="modal-foot">
+                    <button class="btn btn-ghost" onclick={handleCloseBulk} disabled={isBulkSubmitting}>Close</button>
+                    <button class={bulkSubmitClass} onclick={handleBulkSubmit} disabled={isBulkSubmitting}>{bulkSubmitLabel}</button>
+                </div>
+            </div>
+        </div>
+    </template>
 
     <!-- Decision modal -->
     <template lwc:if={showModal}>
