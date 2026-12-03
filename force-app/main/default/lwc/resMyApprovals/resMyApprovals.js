@@ -18,7 +18,7 @@ function humanize(ms) {
 export default class ResMyApprovals extends NavigationMixin(LightningElement) {
     @api recordId;
     @api objectApiName;
-    @api cardTitle = 'My Approvals';
+    @api cardTitle = 'My Pending Approvals';
     @api defaultScope = 'RECORD';
 
     items = [];
@@ -38,7 +38,8 @@ export default class ResMyApprovals extends NavigationMixin(LightningElement) {
     modalError;
 
     connectedCallback() {
-        this.scope = this.recordId ? this.defaultScope : undefined;
+        // 'All' scope tab is hidden for now, so always start in record scope.
+        this.scope = this.recordId ? 'RECORD' : undefined;
         this.load();
     }
 
@@ -71,8 +72,10 @@ export default class ResMyApprovals extends NavigationMixin(LightningElement) {
     }
 
     // --------------------------------------------------------------- scope bar
+    // Temporarily disabled: the "All <object>" tab is hidden. Flip to
+    // `this.hasRecordContext` to bring it back.
     get showScopeToggle() {
-        return this.hasRecordContext;
+        return false;
     }
     get isRecordScope() {
         return this.scope === 'RECORD';

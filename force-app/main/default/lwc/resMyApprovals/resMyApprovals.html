@@ -7,7 +7,7 @@
                     <lightning-icon icon-name="standard:approval" size="small" alternative-text="Approvals"></lightning-icon>
                 </span>
                 <div>
-                    <h2 class="head-title">{cardTitle}</h2>
+                    <h2 class="head-title">My Pending Approvals</h2>
                     <p class="head-sub">{totalLabel}</p>
                 </div>
             </div>
@@ -71,7 +71,6 @@
                             <div class={c.cardClass} data-id={c.id} onclick={handleCardClick} role="button" tabindex="0">
                                 <div class="card-top">
                                     <span class="step-pill">{c.step}</span>
-                                    <span class="obj-pill">{c.relatedObjectLabel}</span>
                                 </div>
                                 <a class="card-title" data-record-id={c.relatedRecordId} onclick={handleOpenRecord}>{c.title}</a>
                                 <template lwc:if={c.requestRemarks}>
