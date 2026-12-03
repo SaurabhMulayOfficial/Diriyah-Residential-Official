@@ -114,7 +114,7 @@
                             </div>
 
                             <!-- Company - Residential Company only -->
-                            <template if:true={isResidentialCompany}>
+                            <template if:true={isCompanyForm}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="company">
                                         <abbr class="slds-required" title="required">*</abbr>Company
@@ -148,8 +148,8 @@
                                 </c-res_-country-mobile>
                             </div>
 
-                            <!-- Residential Individual: Gender -->
-                            <template if:true={isResidentialIndividual}>
+                            <!-- Gender (Residential Individual and Leasing) -->
+                            <template if:true={showGender}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="genderType">Gender Type</label>
                                     <div class="slds-form-element__control">
@@ -203,10 +203,10 @@
                             </template>
 
                             <!-- Lead Source -->
-                            <template if:true={canSeeLeadSource}>
+                            <template if:true={showLeadSource}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="leadSource">
-                                        <abbr class="slds-required" title="required">*</abbr>Lead Source
+                                        <template if:false={isLeasing}><abbr class="slds-required" title="required">*</abbr></template>Lead Source
                                     </label>
                                     <div class="slds-form-element__control">
                                         <div class="slds-select_container">
@@ -215,7 +215,7 @@
                                                 value={leadSourceValue}
                                                 onchange={handleLeadSourceChange}>
                                                 <option value="">--None--</option>
-                                                <template for:each={filteredLeadSourceOptions} for:item="opt">
+                                                <template for:each={activeLeadSourceOptions} for:item="opt">
                                                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                                                 </template>
                                             </select>
@@ -248,6 +248,83 @@
                                     </div>
                                     <template if:true={errors.RES_Cityscape_Year__c}>
                                         <p class="form-error">{errors.RES_Cityscape_Year__c}</p>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- Event Year (leasing) -->
+                            <template if:true={showEventYear}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="eventYear">
+                                        <abbr class="slds-required" title="required">*</abbr>Event Year
+                                    </label>
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-select_container">
+                                            <select class="slds-select" id="eventYear"
+                                                data-field="LES_Event_Year__c"
+                                                value={eventYearValue}
+                                                onchange={handleFieldChange}>
+                                                <option value="">--None--</option>
+                                                <template for:each={eventYearOptions} for:item="opt">
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <template if:true={errors.LES_Event_Year__c}>
+                                        <p class="form-error">{errors.LES_Event_Year__c}</p>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- Event Description (shown when Lead Source is Events) -->
+                            <template if:true={showEventDescription}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="eventDescription">Event Description</label>
+                                    <div class="slds-form-element__control">
+                                        <input type="text" id="eventDescription" class="slds-input"
+                                            placeholder="Event Description" maxlength="255"
+                                            data-field="LES_Event_Description__c"
+                                            value={eventDescriptionValue}
+                                            onchange={handleFieldChange} />
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Type of Lease (leasing) -->
+                            <template if:true={isLeasing}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="typeOfLease">Type of Lease</label>
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-select_container">
+                                            <select class="slds-select" id="typeOfLease"
+                                                data-field="LES_Type_of_Lease__c"
+                                                value={typeOfLeaseValue}
+                                                onchange={handleFieldChange}>
+                                                <option value="">--None--</option>
+                                                <template for:each={typeOfLeaseOptions} for:item="opt">
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Description (required when Type of Lease is Other) -->
+                            <template if:true={showLeaseDescription}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="leaseDescription">
+                                        <abbr class="slds-required" title="required">*</abbr>Description
+                                    </label>
+                                    <div class="slds-form-element__control">
+                                        <textarea id="leaseDescription" class="slds-textarea"
+                                            data-field="Description"
+                                            value={leaseDescriptionValue}
+                                            onchange={handleFieldChange}></textarea>
+                                    </div>
+                                    <template if:true={errors.Description}>
+                                        <p class="form-error">{errors.Description}</p>
                                     </template>
                                 </div>
                             </template>
