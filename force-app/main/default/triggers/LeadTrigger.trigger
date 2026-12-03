@@ -1,10 +1,8 @@
 /*
     * Use Utility/Service classes to implement the logic. And call those methods from Trigger Handler.
+    * RES_LeadMiddleware segregates leads by record type and checks the Residential / Commercial config flags.
 */
 
 trigger LeadTrigger on Lead (after insert, after update, after delete, after undelete, before insert, before update, before delete) {
-    RES_Config_Switch__c config = RES_Config_Switch__c.getOrgDefaults();
-    if(config.RES_Triggers_Off__c == false){  
-        new RES_LeadTriggerHandler().run();   
-    }
+    RES_LeadMiddleware.run();
 }

@@ -1,11 +1,20 @@
 /**
  * @class name         : RES_BaseTriggerHandler
  * @description        : Abstract base class for trigger handlers, providing common trigger execution logic.
-                         Note: Subclasses should implement the specific before/after methods for handling different trigger events.
+                        Note: Subclasses should implement the specific before/after methods for handling different trigger events.
  * @author             : Saurabh
  */
 
 public abstract class RES_BaseTriggerHandler {
+
+    protected List<SObject> newRecords = Trigger.isExecuting ? Trigger.new : null;
+    protected Map<Id, SObject> oldRecordMap = Trigger.isExecuting ? Trigger.oldMap : null;
+
+    public RES_BaseTriggerHandler setContext(List<SObject> newList, Map<Id, SObject> oldMap) {
+        this.newRecords = newList;
+        this.oldRecordMap = oldMap;
+        return this;
+    }
 
     public void run() {
         if (Trigger.isBefore) {
