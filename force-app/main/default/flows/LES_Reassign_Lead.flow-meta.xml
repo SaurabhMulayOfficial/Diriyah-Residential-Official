@@ -32,6 +32,29 @@
             <targetReference>Update_Lead</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Copy_1_of_Assign_Lead_Data</name>
+        <label>Assign Lead Data</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>leadOwner.recordId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Copy_1_of_Update_Lead</targetReference>
+        </connector>
+    </assignments>
     <customProperties>
         <name>ScreenProgressIndicator</name>
         <value>
@@ -85,6 +108,31 @@
             <label>Flow On</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Is_Current_User_HOD</name>
+        <label>Is Current User HOD?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Lead_Data</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not HOD User</defaultConnectorLabel>
+        <rules>
+            <name>HOD_User</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$UserRole.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Commercial_Leasing_Department_Head</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Copy_1_of_Assign_Lead_Data</targetReference>
+            </connector>
+            <label>HOD User</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
     <interviewLabel>LES Reassign Lead {!$Flow.CurrentDateTime}</interviewLabel>
     <label>LES Reassign Lead</label>
@@ -135,6 +183,16 @@
         <object>ApprovalWorkItem</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordUpdates>
+        <name>Copy_1_of_Update_Lead</name>
+        <label>Update Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Send_Email_To_New_Lead_Owner</targetReference>
+        </connector>
+        <inputReference>leadRecordToUpdate</inputReference>
+    </recordUpdates>
     <recordUpdates>
         <name>Update_Lead</name>
         <label>Update Lead</label>
@@ -202,7 +260,7 @@
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
         <connector>
-            <targetReference>Assign_Lead_Data</targetReference>
+            <targetReference>Is_Current_User_HOD</targetReference>
         </connector>
         <fields>
             <name>leadOwner</name>
@@ -247,6 +305,30 @@
         <showFooter>true</showFooter>
         <showHeader>false</showHeader>
     </screens>
+    <screens>
+        <name>Success_Screen</name>
+        <label>Success Screen</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <fields>
+            <name>successText</name>
+            <fieldText>&lt;p&gt;Lead owner has been updated successfully.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+        </fields>
+        <showFooter>false</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -255,6 +337,28 @@
         </connector>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Send_Email_To_New_Lead_Owner</name>
+        <label>Send Email To New Lead Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Success_Screen</targetReference>
+        </connector>
+        <flowName>LES_Send_Email_To_New_Lead_Owner</flowName>
+        <inputAssignments>
+            <name>emailTemplate</name>
+            <value>
+                <stringValue>LES_New_Lead_Assignment_Email</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>recordId</name>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
     <variables>
         <name>leadRecordToUpdate</name>
         <dataType>SObject</dataType>

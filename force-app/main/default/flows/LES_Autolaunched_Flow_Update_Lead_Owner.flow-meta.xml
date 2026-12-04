@@ -33,6 +33,22 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Copy_1_of_Set_Lead_Owner</name>
+        <label>Set Lead Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadOwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Commercial_Leasing_Lead_Queue.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Lead_Owner</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Copy_1_of_Set_Merge_Fields</name>
         <label>Set Merge Fields</label>
         <locationX>0</locationX>
@@ -100,6 +116,22 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Set_Lead_Owner</name>
+        <label>Set Lead Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadOwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Operations_Lead_Queue.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Lead_Owner</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Set_Lead_Owner_As_Proposed_User</name>
         <label>Set Lead Owner As Proposed User</label>
         <locationX>0</locationX>
@@ -124,7 +156,7 @@
             <assignToReference>leadOwner</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>Get_Lead_Queue.Id</elementReference>
+                <elementReference>leadOwnerId</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -230,9 +262,63 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Lead_Queue</targetReference>
+                <targetReference>Check_Lead_Source</targetReference>
             </connector>
             <label>Rejected</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Lead_Source</name>
+        <label>Check Lead Source</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Lead_Owner</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Broker_Lead</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead_Record.LeadSource</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Z05</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Operations_Lead_Queue</targetReference>
+            </connector>
+            <label>Broker Lead</label>
+        </rules>
+        <rules>
+            <name>Non_Broker_Lead</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead_Record.LeadSource</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Z06</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Lead_Record.LeadSource</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Events</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Lead_Record.LeadSource</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Entifa</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Commercial_Leasing_Lead_Queue</targetReference>
+            </connector>
+            <label>Non-Broker Lead</label>
         </rules>
     </decisions>
     <decisions>
@@ -302,6 +388,27 @@
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
+        <name>Get_Commercial_Leasing_Lead_Queue</name>
+        <label>Get Commercial Leasing Lead Queue</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Copy_1_of_Set_Lead_Owner</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>RES_Commercial_Leasing_Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Lead_Owner</name>
         <label>Get Lead Owner</label>
         <locationX>0</locationX>
@@ -323,27 +430,6 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Lead_Queue</name>
-        <label>Get Lead Queue</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Get_Lead_Owner</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>RES_Commercial_Leasing_Queue</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>Group</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>Get_Lead_Record</name>
         <label>Get Lead Record</label>
         <locationX>0</locationX>
@@ -362,6 +448,27 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Lead</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Operations_Lead_Queue</name>
+        <label>Get Operations Lead Queue</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Set_Lead_Owner</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>LES_Commercial_Leasing_Operations_Team_Q</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -498,6 +605,13 @@
     </variables>
     <variables>
         <name>leadOwner</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>leadOwnerId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>false</isInput>
