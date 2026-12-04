@@ -113,15 +113,18 @@ export default class ResMyApprovals extends NavigationMixin(LightningElement) {
         this.isLoading = true;
         this.errorMessage = undefined;
         try {
+            // On a record page the list must always stay pinned to this record,
+            // regardless of what a previous response reported.
+            const onRecordPage = !this.showObjectPicker && !!this.recordId;
             const res = await getMyApprovals({
                 recordId: this.showObjectPicker ? null : this.recordId || null,
                 objectApiName: this.selectedObject || this.objectApiName || null,
-                scope: this.scope || null
+                scope: onRecordPage ? 'RECORD' : this.scope || null
             });
             this.items = res.items || [];
             const live = new Set(this.items.map((i) => i.id));
             this.selectedIds = this.selectedIds.filter((id) => live.has(id));
-            this.scope = res.scope;
+            this.scope = onRecordPage ? 'RECORD' : res.scope;
             this.objectLabel = res.objectLabel;
             this.hasRecordContext = res.hasRecordContext;
             if (this.stepFilter !== 'ALL' && !this.items.some((i) => i.stepName === this.stepFilter)) {
@@ -135,6 +138,12 @@ export default class ResMyApprovals extends NavigationMixin(LightningElement) {
     }
 
     handleRefresh() {
+        if (this.awaitingObject) {
+            // No object chosen yet: refresh only the picker counts, never the list.
+            this.items = [];
+            this.loadPicker();
+            return;
+        }
         this.load();
     }
 
@@ -188,7 +197,8 @@ export default class ResMyApprovals extends NavigationMixin(LightningElement) {
             count: counts[k],
             cls: 'chip' + (this.stepFilter === k ? ' chip-active' : '')
         }));
-        if (chips.length < 2) return [];
+        // Step chips only make sense for the multi-record list, not a single record page.
+        if (!this.showObjectPicker || this.awaitingObject || chips.length < 2) return [];
         return [
             { key: 'ALL', label: 'All', count: this.items.length, cls: 'chip' + (this.stepFilter === 'ALL' ? ' chip-active' : '') },
             ...chips
