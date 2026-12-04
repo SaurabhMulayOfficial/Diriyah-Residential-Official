@@ -10,6 +10,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LES_QuoteCreateController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RES_AccountConvertedLeadService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -66,7 +70,12 @@
         <enabled>true</enabled>
     </classAccesses>
     <custom>true</custom>
-    <fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.LES_RFP_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Account.LES_Commercial_Leasing_Account__c</field>
         <readable>true</readable>
@@ -202,6 +211,16 @@
     </tabVisibilities>
         <tabVisibilities>
         <tab>standard-Quote</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    </tabVisibilities>
+        <tabVisibilities>
+        <tab>standard-ProductCategory</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    </tabVisibilities>
+        <tabVisibilities>
+        <tab>standard-ProductCatalog</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <userLicense>Salesforce</userLicense>
