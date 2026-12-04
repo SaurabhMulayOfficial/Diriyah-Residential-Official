@@ -1,0 +1,65 @@
+<template>
+    <lightning-quick-action-panel header={title}>
+        <template lwc:if={isLoading}>
+            <div class="slds-is-relative slds-p-around_xx-large">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:if={showUnsupportedMessage}>
+            <p class="slds-text-color_error" role="alert">{unsupportedMessage}</p>
+        </template>
+
+        <template lwc:if={showForm}>
+            <template lwc:if={errorMessage}>
+                <p class="slds-text-color_error slds-m-bottom_small" role="alert">{errorMessage}</p>
+            </template>
+
+            <lightning-record-edit-form
+                object-api-name="Quote"
+                record-type-id={quoteRecordTypeId}
+                onsuccess={handleSuccess}
+                onerror={handleError}
+            >
+                <lightning-messages></lightning-messages>
+
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-input-field field-name="Name" required></lightning-input-field>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <div class="slds-form-element">
+                            <span class="slds-form-element__label">Quote Number</span>
+                            <div class="slds-form-element__control slds-form-element__static">
+                                Auto-generated on save
+                            </div>
+                        </div>
+                    </div>
+
+                    <template lwc:if={showRfpNumber}>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-input-field field-name="LES_RFP_Number__c" required></lightning-input-field>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"></div>
+                    </template>
+
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-input-field field-name="LES_Valid_For_Days__c" required></lightning-input-field>
+                    </div>
+                </div>
+            </lightning-record-edit-form>
+        </template>
+
+        <div slot="footer">
+            <lightning-button label="Cancel" onclick={closeAction} class="slds-m-right_x-small"></lightning-button>
+            <template lwc:if={showForm}>
+                <lightning-button
+                    variant="brand"
+                    label="Save"
+                    onclick={handleSave}
+                    disabled={isSaving}
+                ></lightning-button>
+            </template>
+        </div>
+    </lightning-quick-action-panel>
+</template>
