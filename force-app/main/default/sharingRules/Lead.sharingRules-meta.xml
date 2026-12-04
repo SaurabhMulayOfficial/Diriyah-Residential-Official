@@ -39,4 +39,26 @@
             <group>RES_Cross_Functional_Record_Access_Group</group>
         </sharedFrom>
     </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>LES_Commercial_Leasing_Operations_Team_Leads_Sharing_Rule</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Commercial Leasing Operations Team Leads Sharing Rule</label>
+        <sharedTo>
+            <group>LES_Commercial_Leasing_Lead_Sharing</group>
+        </sharedTo>
+        <sharedFrom>
+            <queue>LES_Commercial_Leasing_Operations_Team_Q</queue>
+        </sharedFrom>
+    </sharingOwnerRules>
+    <sharingOwnerRules>
+        <fullName>LES_Commercial_Leasing_Queue_Leads_Sharing_Rule</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Commercial Leasing Queue Leads Sharing Rule</label>
+        <sharedTo>
+            <group>LES_Commercial_Leasing_Lead_Sharing</group>
+        </sharedTo>
+        <sharedFrom>
+            <queue>RES_Commercial_Leasing_Queue</queue>
+        </sharedFrom>
+    </sharingOwnerRules>
 </SharingRules>

@@ -56,43 +56,33 @@
                         <valueListItems>
                             <value>Lead.LES_Accept_Lead</value>
                             <visibilityRule>
-                                <booleanFilter>1 OR 2</booleanFilter>
-                                    <criteria>
-                                        <leftValue>{!$User.UserRole.DeveloperName}</leftValue>
-                                        <operator>EQUAL</operator>
-                                        <rightValue>LES_Commercial_Leasing_Account_Manager</rightValue>
-                                    </criteria>
-                                    <criteria>
-                                        <leftValue>{!$User.Profile.Name}</leftValue>
-                                        <operator>EQUAL</operator>
-                                        <rightValue>Diriyah Residential Sales Standard Profile</rightValue>
-                                        </criteria>
+                                <booleanFilter>1 AND 2</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Diriyah Commercial Leasing Standard Profile</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.LES_Accept_Lead_Button_Visibility}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
                             <value>Lead.LES_Reassign_Lead</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND (2 OR 3 OR 4)</booleanFilter>
-                                    <criteria>
-                                        <leftValue>{!$User.Profile.Name}</leftValue>
-                                        <operator>EQUAL</operator>
-                                        <rightValue>Diriyah Residential Sales Standard Profile</rightValue>
-                                    </criteria>
-                                    <criteria>
-                                        <leftValue>{!$User.UserRole.Name}</leftValue>
-                                        <operator>EQUAL</operator>
-                                        <rightValue>LES_Commercial_Leasing_Operation</rightValue>
-                                    </criteria>
-                                    <criteria>
-                                        <leftValue>{!$User.UserRole.Name}</leftValue>
-                                        <operator>EQUAL</operator>
-                                        <rightValue>LES_Commercial_Leasing_Operation_Head</rightValue>
-                                    </criteria>
-                                    <criteria>
-                                        <leftValue>{!$User.UserRole.Name}</leftValue>
-                                        <operator>EQUAL</operator>
-                                        <rightValue>LES_Commercial_Leasing_Department_Head</rightValue>
-                                    </criteria>
+                                <booleanFilter>1 AND 2</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!$User.Profile.Name}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Diriyah Commercial Leasing Standard Profile</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.LES_Reassign_Lead_Button_Visibility}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
                             </visibilityRule>
                         </valueListItems>
                     </valueList>
@@ -116,6 +106,10 @@
                 <componentInstanceProperties>
                     <name>hideSlackAction</name>
                     <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>numVisibleActions</name>
+                    <value>5</value>
                 </componentInstanceProperties>
                 <componentName>force:highlightsPanel</componentName>
                 <identifier>force_highlightsPanel2</identifier>
