@@ -190,4 +190,37 @@ public with sharing class RES_LeadCreateController {
 
         return options;
     }
+
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, String>> getLeasingLeadSourceValues() {
+        Set<String> allowedValues = new Set<String>{'Z06', 'Events', 'Z13', 'Z05', 'Entifa'};
+        List<Map<String, String>> options = new List<Map<String, String>>();
+
+        for (Schema.PicklistEntry entry : Lead.LeadSource.getDescribe().getPicklistValues()) {
+            if (entry.isActive() && allowedValues.contains(entry.getValue())) {
+                Map<String, String> option = new Map<String, String>();
+                option.put('label', entry.getLabel());
+                option.put('value', entry.getValue());
+                options.add(option);
+            }
+        }
+
+        return options;
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<Map<String, String>> getEventYearValues() {
+        List<Map<String, String>> options = new List<Map<String, String>>();
+
+        for (Schema.PicklistEntry entry : Lead.LES_Event_Year__c.getDescribe().getPicklistValues()) {
+            if (entry.isActive()) {
+                Map<String, String> option = new Map<String, String>();
+                option.put('label', entry.getLabel());
+                option.put('value', entry.getValue());
+                options.add(option);
+            }
+        }
+
+        return options;
+    }
 }

@@ -4,10 +4,21 @@
     <active>true</active>
     <description>Validation rule that checks if a phone number is in E.164 format</description>
     <errorConditionFormula>AND(
-    NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
     OR(
-        $RecordType.DeveloperName = &quot;RES_Company&quot;,
-        $RecordType.DeveloperName = &quot;RES_Individual&quot;
+        AND(
+            NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
+            OR(
+                $RecordType.DeveloperName = &quot;RES_Company&quot;,
+                $RecordType.DeveloperName = &quot;RES_Individual&quot;
+            )
+        ),
+        AND(
+            NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),
+            OR(
+                $RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;,
+                $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;
+            )
+        )
     ),
     NOT(ISBLANK(MobilePhone)),
     OR(

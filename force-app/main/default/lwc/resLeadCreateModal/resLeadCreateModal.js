@@ -10,6 +10,8 @@ import hasLeadSourceAccessByRole from '@salesforce/apex/RES_LeadCreateController
 import createLead from '@salesforce/apex/RES_LeadCreateController.createLead';
 import getFilteredLeadSourceValues from '@salesforce/apex/RES_LeadCreateController.getFilteredLeadSourceValues';
 import getFilteredIdentificationTypeValues from '@salesforce/apex/RES_LeadCreateController.getFilteredIdentificationTypeValues';
+import getLeasingLeadSourceValues from '@salesforce/apex/RES_LeadCreateController.getLeasingLeadSourceValues';
+import getEventYearValues from '@salesforce/apex/RES_LeadCreateController.getEventYearValues';
 import getCityscapeYearValues from '@salesforce/apex/RES_LeadCreateController.getCityscapeYearValues';
 import getRecordTypeById from '@salesforce/apex/RES_LeadCreateController.getRecordTypeById';
 
@@ -40,6 +42,14 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
     @track corporateTitleOptions = [];
     @track filteredLeadSourceOptions = [];
     @track cityscapeYearOptions = [];
+    @track leasingLeadSourceOptions = [];
+    @track eventYearOptions = [];
+    @track eventYearValue = '';
+    @track showEventYear = false;
+    @track eventDescriptionValue = '';
+    @track typeOfLeaseOptions = [];
+    @track typeOfLeaseValue = '';
+    @track leaseDescriptionValue = '';
 
     @track salutationValue = '';
     @track firstNameValue = '';
@@ -86,6 +96,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 'Salutation',
                 'GenderIdentity',
                 'LeadSource',
+                'LES_Type_of_Lease__c',
                 'RES_Identification_Type__c',
                 'RES_Corporate_Title__c'
             ];
@@ -182,6 +193,9 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 identificationTypeValues,
                 corporateTitleValues,
                 cityscapeYearValues,
+                leasingSourceValues,
+                eventYearValues,
+                typeOfLeaseValues,
                 adminUser,
                 hasLeadSourceAccess
             ] = await Promise.all([
@@ -192,6 +206,9 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 getFilteredIdentificationTypeValues(),
                 getPicklistValues({ fieldApiName: 'RES_Corporate_Title__c' }),
                 getCityscapeYearValues(),
+                getLeasingLeadSourceValues(),
+                getEventYearValues(),
+                getPicklistValues({ fieldApiName: 'LES_Type_of_Lease__c' }),
                 isSystemAdmin(),
                 hasLeadSourceAccessByRole()
             ]);
@@ -199,8 +216,14 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             this.salutationOptions = salutationValues || [];
             this.genderOptions = genderValues || [];
             this.identificationTypeOptions = identificationTypeValues || [];
-            this.corporateTitleOptions = corporateTitleValues || [];
+            // Keep the record-type-aware list from the wire; only fall back to all values without a record type.
+            if (!this._rtId) {
+                this.corporateTitleOptions = corporateTitleValues || [];
+            }
             this.cityscapeYearOptions = cityscapeYearValues || [];
+            this.leasingLeadSourceOptions = leasingSourceValues || [];
+            this.eventYearOptions = eventYearValues || [];
+            this.typeOfLeaseOptions = typeOfLeaseValues || [];
             this.canSeeLeadSource = adminUser || hasLeadSourceAccess;
 
             if (adminUser) {
@@ -297,6 +320,12 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
         this.leadSourceValue = value;
         this.showCityscapeYear = value === 'Cityscape';
+        this.showEventYear = this.isLeasing && value === 'Events';
+        if (!this.showEventYear) {
+            this.eventYearValue = '';
+            this.eventDescriptionValue = '';
+            this.clearFieldError('LES_Event_Year__c');
+        }
 
         this.clearFieldError('LeadSource');
 
@@ -409,7 +438,20 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             }
         }
 
-        if (this.canSeeLeadSource && !this.leadSourceValue) {
+        if (this.isLeasing) {
+            if (this.showLeaseDescription && !this.leaseDescriptionValue.trim()) {
+                validationErrors.Description = 'Description is required when Type of Lease is Other.';
+                isValid = false;
+            }
+            if (!this.emailValue.trim() && !this.mobileValue) {
+                validationErrors.Email = 'Provide at least one of Email or Mobile.';
+                isValid = false;
+            }
+            if (this.showEventYear && !this.eventYearValue) {
+                validationErrors.LES_Event_Year__c = 'Event Year is required when Lead Source is Events.';
+                isValid = false;
+            }
+        } else if (this.canSeeLeadSource && !this.leadSourceValue) {
             validationErrors.LeadSource = 'Lead Source is required.';
             isValid = false;
         }
@@ -482,7 +524,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             this.genderValue = '';
         }
 
-        if (this.isResidentialCompany === true) {
+        if (this.isCompanyForm === true) {
             if (!this.companyValue.trim()) {
                 validationErrors.Company = 'Company is required.';
                 isValid = false;
@@ -520,6 +562,26 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             case 'RES_Cityscape_Year__c':
                 this.cityscapeYearValue = value;
                 break;
+            case 'LES_Event_Year__c':
+                this.eventYearValue = value;
+                if (!value) {
+                    this.eventDescriptionValue = '';
+                }
+                break;
+            case 'LES_Type_of_Lease__c':
+                this.typeOfLeaseValue = value;
+                if (value !== 'Other') {
+                    this.leaseDescriptionValue = '';
+                    this.clearFieldError('Description');
+                }
+                break;
+            case 'Description':
+                this.leaseDescriptionValue = value;
+                this.clearFieldError('Description');
+                break;
+            case 'LES_Event_Description__c':
+                this.eventDescriptionValue = value;
+                break;
             case 'GenderIdentity':
                 this.genderValue = value;
                 break;
@@ -547,7 +609,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
     }
 
     setGenderFromSalutation(salutation) {
-        if (!this.isResidentialIndividual) {
+        if (!this.showGender) {
             this.genderValue = '';
             return;
         }
@@ -629,14 +691,27 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.addToPayload(fieldValues, 'LeadSource', this.leadSourceValue);
         this.addToPayload(fieldValues, 'RES_Cityscape_Year__c', this.cityscapeYearValue);
 
-        if (this.isResidentialIndividual === true) {
+        if (this.showGender) {
             this.addToPayload(fieldValues, 'GenderIdentity', this.genderValue);
+        }
+
+        if (this.isResidentialIndividual === true) {
             this.addToPayload(fieldValues, 'RES_Identification_Type__c', this.identificationTypeValue);
             this.addToPayload(fieldValues, 'RES_Identification_Number__c', this.identificationNumberValue);
         }
 
-        if (this.isResidentialCompany === true) {
+        if (this.isLeasing) {
+            this.addToPayload(fieldValues, 'LES_Type_of_Lease__c', this.typeOfLeaseValue);
+            this.addToPayload(fieldValues, 'Description', this.showLeaseDescription ? this.leaseDescriptionValue : '');
+        }
+        this.addToPayload(fieldValues, 'LES_Event_Year__c', this.eventYearValue);
+        this.addToPayload(fieldValues, 'LES_Event_Description__c', this.eventDescriptionValue);
+
+        if (this.isCompanyForm === true) {
             this.addToPayload(fieldValues, 'Company', this.companyValue);
+        }
+
+        if (this.isResidentialCompany === true) {
             this.addToPayload(fieldValues, 'Website', this.websiteValue);
             this.addToPayload(fieldValues, 'RES_Corporate_Title__c', this.corporateTitleValue);
             this.addToPayload(fieldValues, 'RES_CR_Number__c', this.crNumberValue);
@@ -665,6 +740,11 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.emailValue = '';
         this.leadSourceValue = '';
         this.cityscapeYearValue = '';
+        this.eventYearValue = '';
+        this.eventDescriptionValue = '';
+        this.showEventYear = false;
+        this.typeOfLeaseValue = '';
+        this.leaseDescriptionValue = '';
         this.genderValue = '';
         this.identificationTypeValue = '';
         this.identificationNumberValue = '';
@@ -739,5 +819,33 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             this.normalizedRtDevName.includes('residential_company') ||
             this.normalizedRtName.includes('residential_company')
         );
+    }
+
+    get isLeasing() {
+        return this.normalizedRtDevName.startsWith('les_');
+    }
+
+    get isCompanyForm() {
+        return this.isResidentialCompany || this.isLeasing;
+    }
+
+    get showLeadSource() {
+        return this.isLeasing || this.canSeeLeadSource;
+    }
+
+    get activeLeadSourceOptions() {
+        return this.isLeasing ? this.leasingLeadSourceOptions : this.filteredLeadSourceOptions;
+    }
+
+    get showEventDescription() {
+        return this.isLeasing && this.showEventYear;
+    }
+
+    get showLeaseDescription() {
+        return this.isLeasing && this.typeOfLeaseValue === 'Other';
+    }
+
+    get showGender() {
+        return this.isResidentialIndividual || this.isLeasing;
     }
 }

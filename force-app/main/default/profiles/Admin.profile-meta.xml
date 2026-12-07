@@ -55,6 +55,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>LES_QuoteCreateController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RES_IntegrationSyncController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -120,6 +124,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>RES_SendEmailInvocable</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>RES_MyApprovalsController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -2433,6 +2441,16 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Event.RES_Is_Overdue_Task__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+     <fieldPermissions>
+        <editable>false</editable>
+        <field>Lead.LES_Event_Year__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Lead.LES_Event_Description__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5380,6 +5398,26 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Quote.LES_RFP_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.LES_Valid_For_Days__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.QuoteNumber</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.OpportunityId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Lead.RES_Nationality_Arabic__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -5551,6 +5589,14 @@
     <layoutAssignments>
         <layout>Quote-Residential Sales</layout>
         <recordType>Quote.RES_Residential_Sales</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Quote-LES_Government_Commercial_Leasing</layout>
+        <recordType>Quote.LES_Government_Commercial_Leasing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>Quote-LES_Non_Government_Commercial_Leasing</layout>
+        <recordType>Quote.LES_Non_Government_Commercial_Leasing</recordType>
     </layoutAssignments>
     <layoutAssignments>
         <layout>Contract-Residential Sales</layout>
@@ -6197,6 +6243,16 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
+        <default>false</default>
+        <recordType>Quote.LES_Government_Commercial_Leasing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <default>false</default>
+        <recordType>Quote.LES_Non_Government_Commercial_Leasing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
         <default>true</default>
         <personAccountDefault>true</personAccountDefault>
         <recordType>Account.RES_Company</recordType>
@@ -6288,6 +6344,10 @@
         <recordType>Opportunity.LES_Non_Government_Commercial_Leasing</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
+    <tabVisibilities>
+        <tab>My_Approvals</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
     <tabVisibilities>
         <tab>RES_Contract_Installments__c</tab>
         <visibility>DefaultOn</visibility>

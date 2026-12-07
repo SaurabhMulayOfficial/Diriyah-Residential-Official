@@ -58,4 +58,25 @@ public with sharing class RES_GroupDAOLayer extends RES_BaseDAOLayer {
         }
         return groupMapping;
     }
+
+    /**
+     * Implicit role groups for a user: the "Role" group of their own role and the
+     * "RoleAndSubordinates" group of their role and every ancestor role.
+     */
+    public Set<Id> getRoleGroupIds(Id ownRoleId, Set<Id> ownAndAncestorRoleIds) {
+        Set<Id> result = new Set<Id>();
+        if (ownRoleId == null) {
+            return result;
+        }
+        Map<String, Object> bindVars = new Map<String, Object>{
+            'ownRoleId' => ownRoleId,
+            'roleIds' => ownAndAncestorRoleIds
+        };
+        String soql = 'SELECT Id FROM Group WHERE (Type = \'Role\' AND RelatedId = :ownRoleId) ' +
+                      'OR (Type = \'RoleAndSubordinates\' AND RelatedId IN :roleIds)';
+        for (SObject g : executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE)) {
+            result.add(g.Id);
+        }
+        return result;
+    }
 }

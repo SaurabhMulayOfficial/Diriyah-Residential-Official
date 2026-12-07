@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>My Approvals</masterLabel>
+    <description>Generic approval inbox. Shows Approval Work Items assigned to the current user (directly, or via public groups / queues) for the record's object, and lets them approve or reject with a comment.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__Tab</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="cardTitle" type="String" label="Title" default="My Approvals"/>
+            <property name="defaultScope" type="String" label="Default Scope" datasource="RECORD,OBJECT" default="RECORD" description="RECORD = only this record's approvals. OBJECT = all approvals for this record's object."/>
+        </targetConfig>
+        <targetConfig targets="lightning__AppPage,lightning__HomePage">
+            <property name="cardTitle" type="String" label="Title" default="My Approvals"/>
+            <property name="objectApiName" type="String" label="Object API Name (optional)" description="Leave blank to show approvals for every object, or enter e.g. Contract to limit to one object. Ignored when the object picker is on."/>
+            <property name="showObjectPicker" type="Boolean" label="Show object picker + bulk actions" default="false" description="My Approvals page mode: pick an object from a list of approval-enabled objects, then bulk approve / reject."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
