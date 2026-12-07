@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Referral_Type_Required</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
+    OR($RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;, $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;),
+    ISPICKVAL(RES_Lead_Sub_Status__c, &quot;281&quot;),
+    OR(
+        ISBLANK(TEXT(RES_Type_of_Leasing__c)),
+        ISPICKVAL(RES_Type_of_Leasing__c, &quot;Office Leasing&quot;),
+        ISPICKVAL(RES_Type_of_Leasing__c, &quot;Commercial Leasing&quot;)
+    )
+)</errorConditionFormula>
+    <errorDisplayField>RES_Type_of_Leasing__c</errorDisplayField>
+    <errorMessage>Type of Leasing is required when the Sub Status is Referred to Leasing, and cannot be Office or Commercial Leasing.</errorMessage>
+</ValidationRule>

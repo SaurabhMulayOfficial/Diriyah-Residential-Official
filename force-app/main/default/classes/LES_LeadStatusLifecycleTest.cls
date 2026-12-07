@@ -1,0 +1,252 @@
+/**
+ * DIR-2068 - Commercial Leasing lead status / sub-status lifecycle.
+ * Covers the derive-status flow, the conditional-field validation rules,
+ * stale-field clearing and referral routing for both leasing record types.
+ */
+@IsTest
+private class LES_LeadStatusLifecycleTest {
+
+    private static final String RT_GOV = 'LES_Government_Commercial_Leasing';
+    private static final String RT_NON_GOV = 'LES_Non_Government_Commercial_Leasing';
+
+    private static Id rtId(String devName) {
+        return Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get(devName).getRecordTypeId();
+    }
+
+    private static List<Lead> buildLeads(String rtName, Integer count, String prefix, String subStatus) {
+        List<Lead> leads = new List<Lead>();
+        for (Integer i = 0; i < count; i++) {
+            leads.add(new Lead(
+                LastName = prefix + i,
+                Company = prefix + 'Co' + i,
+                Email = prefix.toLowerCase() + i + '@lesdir2068test.com',
+                RecordTypeId = rtId(rtName),
+                RES_Lead_Sub_Status__c = subStatus
+            ));
+        }
+        return leads;
+    }
+
+    private static void insertAllowDuplicates(List<Lead> leads) {
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.DuplicateRuleHeader.AllowSave = true;
+        List<Database.SaveResult> results = Database.insert(leads, opts);
+        for (Database.SaveResult r : results) {
+            System.assert(r.isSuccess(), 'Insert failed: ' + r.getErrors());
+        }
+    }
+
+    private static String statusOf(Id leadId) {
+        return [SELECT Status FROM Lead WHERE Id = :leadId].Status;
+    }
+
+    @IsTest
+    static void insertWithoutSubStatusIsNew() {
+        List<Lead> leads = buildLeads(RT_NON_GOV, 1, 'AaNew', null);
+        insertAllowDuplicates(leads);
+        System.assertEquals('01', statusOf(leads[0].Id));
+    }
+
+    @IsTest
+    static void subStatusMapsToStatusGovernment() {
+        assertMappings(RT_GOV, 'Gv');
+    }
+
+    @IsTest
+    static void subStatusMapsToStatusNonGovernment() {
+        assertMappings(RT_NON_GOV, 'Ng');
+    }
+
+    private static void assertMappings(String rtName, String prefix) {
+        Map<String, String> expected = new Map<String, String>{
+            '131' => '02', '171' => '02', '251' => '05', '221' => 'Archive', '191' => 'Archive'
+        };
+        List<Lead> leads = buildLeads(rtName, 1, prefix + 'Map', null);
+        insertAllowDuplicates(leads);
+        Lead l = leads[0];
+        for (String sub : expected.keySet()) {
+            l.RES_Lead_Sub_Status__c = sub;
+            update l;
+            System.assertEquals(expected.get(sub), statusOf(l.Id), 'Sub-status ' + sub);
+        }
+        l.RES_Lead_Sub_Status__c = null;
+        update l;
+        System.assertEquals('01', statusOf(l.Id), 'Blank sub-status maps to New');
+    }
+
+    @IsTest
+    static void insertWithSubStatusDerivesStatus() {
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'InsSub', '251');
+        insertAllowDuplicates(leads);
+        System.assertEquals('05', statusOf(leads[0].Id));
+    }
+
+    @IsTest
+    static void bulkInsertAndUpdateDeriveStatus() {
+        Integer n = 50;
+        List<Lead> leads = buildLeads(RT_NON_GOV, n, 'Bulk', '251');
+        insertAllowDuplicates(leads);
+        for (Lead l : [SELECT Status FROM Lead WHERE Id IN :leads]) {
+            System.assertEquals('05', l.Status);
+        }
+        for (Lead l : leads) {
+            l.RES_Lead_Sub_Status__c = '131';
+        }
+        update leads;
+        for (Lead l : [SELECT Status FROM Lead WHERE Id IN :leads]) {
+            System.assertEquals('02', l.Status);
+        }
+    }
+
+    @IsTest
+    static void notInterestedRequiresReason() {
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'NiReason', null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = '151';
+        try {
+            update leads[0];
+            System.assert(false, 'Expected validation error');
+        } catch (DmlException e) {
+            System.assert(e.getMessage().contains('Reason is required'), e.getMessage());
+        }
+        leads[0].RES_Reason__c = 'Price';
+        update leads[0];
+        System.assertEquals('05', statusOf(leads[0].Id));
+    }
+
+    @IsTest
+    static void referralRequiresValidTypeOfLeasing() {
+        List<Lead> leads = buildLeads(RT_NON_GOV, 1, 'RefType', null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = '281';
+        try {
+            update leads[0];
+            System.assert(false, 'Expected validation error for blank type');
+        } catch (DmlException e) {
+            System.assert(e.getMessage().contains('Type of Leasing is required'), e.getMessage());
+        }
+        leads[0].RES_Type_of_Leasing__c = 'Office Leasing';
+        try {
+            update leads[0];
+            System.assert(false, 'Expected validation error for Office Leasing');
+        } catch (DmlException e) {
+            // Rejected either by the record-type picklist subset or by the validation rule
+            System.assert(
+                e.getMessage().contains('Type of Leasing is required') || e.getMessage().contains('restricted picklist'),
+                e.getMessage()
+            );
+        }
+    }
+
+    @IsTest
+    static void leavingNotInterestedClearsReason() {
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'ClrReason', null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = '151';
+        leads[0].RES_Reason__c = 'Timing';
+        update leads[0];
+        leads[0].RES_Lead_Sub_Status__c = '131';
+        update leads[0];
+        Lead reloaded = [SELECT Status, RES_Reason__c FROM Lead WHERE Id = :leads[0].Id];
+        System.assertEquals('02', reloaded.Status);
+        System.assertEquals(null, reloaded.RES_Reason__c, 'Reason is cleared when leaving Not Interested');
+    }
+
+    @IsTest
+    static void referralRoutesToConfiguredQueue() {
+        List<Group> retailQueue = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'RES_Retail_Leasing_Queue' LIMIT 1];
+        if (retailQueue.isEmpty()) {
+            return; // queue not present in this org
+        }
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'RefRoute', null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = '281';
+        leads[0].RES_Type_of_Leasing__c = 'Retail Leasing';
+        update leads[0];
+        Lead reloaded = [SELECT Status, OwnerId FROM Lead WHERE Id = :leads[0].Id];
+        System.assertEquals('02', reloaded.Status);
+        System.assertEquals(retailQueue[0].Id, reloaded.OwnerId, 'Retail referral goes to the Retail Leasing queue');
+    }
+
+    @IsTest
+    static void statusCannotBeEditedDirectlyByLeasingUser() {
+        List<Profile> profiles = [SELECT Id FROM Profile WHERE Name = 'Diriyah Commercial Leasing Standard Profile' LIMIT 1];
+        if (profiles.isEmpty()) {
+            return; // profile not present in this org
+        }
+        User u = new User(
+            Alias = 'lesu2068', Email = 'lesu2068@lesdir2068test.com', Username = 'lesu2068@lesdir2068test.com.dir',
+            LastName = 'LesUser', ProfileId = profiles[0].Id, TimeZoneSidKey = 'Asia/Riyadh',
+            LocaleSidKey = 'en_US', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US'
+        );
+        insert u;
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'StatusLock', null);
+        leads[0].OwnerId = u.Id;
+        insertAllowDuplicates(leads);
+        System.runAs(u) {
+            Lead l = new Lead(Id = leads[0].Id, Status = '02');
+            try {
+                update l;
+                System.assert(false, 'Expected the derived-only validation rule to fire');
+            } catch (DmlException e) {
+                System.assert(e.getMessage().contains('derived from the Sub Status'), e.getMessage());
+            }
+            Lead ok = new Lead(Id = leads[0].Id, RES_Lead_Sub_Status__c = '131');
+            update ok;
+        }
+        System.assertEquals('02', statusOf(leads[0].Id));
+    }
+
+    @IsTest
+    static void qualifiedSetsStatusConvertedWithoutConversionGovernment() {
+        assertQualifiedDerivesConverted(RT_GOV, 'QGv');
+    }
+
+    @IsTest
+    static void qualifiedSetsStatusConvertedWithoutConversionNonGovernment() {
+        assertQualifiedDerivesConverted(RT_NON_GOV, 'QNg');
+    }
+
+    // Interim behaviour until the conversion story: Qualified only derives Status = Converted.
+    private static void assertQualifiedDerivesConverted(String rtName, String prefix) {
+        List<Lead> leads = buildLeads(rtName, 1, prefix, null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = 'Qualified';
+        update leads[0];
+        Lead reloaded = [SELECT Status, RES_Lead_Sub_Status__c, IsConverted, ConvertedAccountId, RES_Pending_Qualified_Review__c
+                         FROM Lead WHERE Id = :leads[0].Id];
+        System.assertEquals('Converted', reloaded.Status, 'Qualified maps to Converted');
+        System.assertEquals('Qualified', reloaded.RES_Lead_Sub_Status__c, 'Sub-status is kept (not reverted by the intercept flow)');
+        System.assertEquals(false, reloaded.IsConverted, 'No real conversion is performed yet');
+        System.assertEquals(null, reloaded.ConvertedAccountId);
+        System.assertEquals(false, reloaded.RES_Pending_Qualified_Review__c, 'Leasing leads skip the Residential confirmation popup');
+    }
+
+    @IsTest
+    static void residentialQualifiedIsStillIntercepted() {
+        Id resRt = rtId('RES_Individual');
+        Lead l = new Lead(LastName = 'ResIntercept', Company = 'ResInterceptCo', Email = 'resicpt@lesdir2068test.com',
+            MobilePhone = '+966500000078', LeadSource = 'Z06', RecordTypeId = resRt);
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.DuplicateRuleHeader.AllowSave = true;
+        Database.insert(l, opts);
+        l.RES_Lead_Sub_Status__c = 'Qualified';
+        update l;
+        Lead reloaded = [SELECT RES_Lead_Sub_Status__c, RES_Pending_Qualified_Review__c FROM Lead WHERE Id = :l.Id];
+        System.assertNotEquals('Qualified', reloaded.RES_Lead_Sub_Status__c, 'Residential Qualified is reverted for the popup');
+        System.assertEquals(true, reloaded.RES_Pending_Qualified_Review__c);
+    }
+
+    @IsTest
+    static void residentialLeadsAreNotAffected() {
+        Id resRt = rtId('RES_Individual');
+        Lead l = new Lead(LastName = 'ResReg', Company = 'ResRegCo', Email = 'resreg@lesdir2068test.com',
+            MobilePhone = '+966500000077', LeadSource = 'Z06', RecordTypeId = resRt);
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.DuplicateRuleHeader.AllowSave = true;
+        Database.insert(l, opts);
+        l.RES_Lead_Sub_Status__c = '131';
+        update l;
+        System.assertEquals('02', statusOf(l.Id), 'Residential mapping still resolves its own row');
+    }
+}

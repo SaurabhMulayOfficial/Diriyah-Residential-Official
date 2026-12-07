@@ -252,6 +252,13 @@
                 <elementReference>$Record.RES_Lead_Sub_Status__c</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>RES_Applies_To__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>RES_Lead_Status_Mapping__mdt</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
