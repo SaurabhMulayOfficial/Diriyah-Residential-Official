@@ -18,11 +18,15 @@
     </assignments>
     <assignments>
         <name>Clear_Reason</name>
-        <label>Clear Reason</label>
+        <label>Clear Reason and Reason Details</label>
         <locationX>176</locationX>
         <locationY>450</locationY>
         <assignmentItems>
             <assignToReference>$Record.RES_Reason__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.LES_Reason_Details__c</assignToReference>
             <operator>Assign</operator>
         </assignmentItems>
         <connector>
@@ -150,7 +154,7 @@
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>DIR-2068. Before-save flow for the Commercial Leasing lead record types (Government and Non-Government). Status is derived from the Lead Sub Status using RES_Lead_Status_Mapping__mdt rows where RES_Applies_To__c = Commercial Leasing. Runs on create and whenever the sub-status changes. Clears Reason when the lead leaves Not Interested and Occupancy Type when it leaves Referred to Leasing. A blank sub-status maps to New. Honours RES_Config_Switch__c.RES_Flows_Off__c.</description>
+    <description>DIR-2068. Before-save flow for the Commercial Leasing lead record types (Government and Non-Government). Status is derived from the Lead Sub Status using RES_Lead_Status_Mapping__mdt rows where RES_Applies_To__c = Commercial Leasing. Runs on create and whenever the sub-status changes. Clears Reason and Reason Details when the lead leaves Not Interested and Occupancy Type when it leaves Referred to Leasing. A blank sub-status maps to New. Honours RES_Config_Switch__c.RES_Flows_Off__c.</description>
     <environments>Default</environments>
     <interviewLabel>LES Lead BeforeSave Derive Status From Sub Status {!$Flow.CurrentDateTime}</interviewLabel>
     <label>LES Lead BeforeSave - Derive Status From Sub Status</label>

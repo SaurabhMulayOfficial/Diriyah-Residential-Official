@@ -115,6 +115,56 @@ private class LES_LeadStatusLifecycleTest {
     }
 
     @IsTest
+    static void otherReasonRequiresDetails() {
+        List<Lead> leads = buildLeads(RT_NON_GOV, 1, 'OtherRsn', null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = '151';
+        leads[0].RES_Reason__c = 'Others';
+        try {
+            update leads[0];
+            System.assert(false, 'Expected validation error for missing Reason Details');
+        } catch (DmlException e) {
+            System.assert(e.getMessage().contains('Reason Details is required'), e.getMessage());
+        }
+        leads[0].LES_Reason_Details__c = 'Prefers a different city';
+        update leads[0];
+        System.assertEquals('05', statusOf(leads[0].Id));
+    }
+
+    @IsTest
+    static void leavingNotInterestedClearsReasonDetails() {
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'ClrDetails', null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = '151';
+        leads[0].RES_Reason__c = 'Others';
+        leads[0].LES_Reason_Details__c = 'Some detail';
+        update leads[0];
+        leads[0].RES_Lead_Sub_Status__c = '131';
+        update leads[0];
+        Lead reloaded = [SELECT RES_Reason__c, LES_Reason_Details__c FROM Lead WHERE Id = :leads[0].Id];
+        System.assertEquals(null, reloaded.RES_Reason__c);
+        System.assertEquals(null, reloaded.LES_Reason_Details__c);
+    }
+
+    @IsTest
+    static void optionalFollowUpFieldsSaveWithNewTypes() {
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'OptFlds', null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = '251';
+        leads[0].LES_District__c = 'Diriyah Square';
+        leads[0].LES_Unit__c = 'Unit 12';
+        leads[0].LES_Required_Space_Range__c = '250–500 sqm';
+        leads[0].LES_Notification_Date__c = Date.today().addDays(14);
+        leads[0].LES_Parking_Spaces__c = 4;
+        update leads[0];
+        Lead reloaded = [SELECT Status, LES_District__c, LES_Unit__c, LES_Parking_Spaces__c FROM Lead WHERE Id = :leads[0].Id];
+        System.assertEquals('05', reloaded.Status);
+        System.assertEquals('Diriyah Square', reloaded.LES_District__c);
+        System.assertEquals('Unit 12', reloaded.LES_Unit__c);
+        System.assertEquals(4, reloaded.LES_Parking_Spaces__c);
+    }
+
+    @IsTest
     static void referralRequiresOccupancyType() {
         List<Lead> leads = buildLeads(RT_NON_GOV, 1, 'RefType', null);
         insertAllowDuplicates(leads);

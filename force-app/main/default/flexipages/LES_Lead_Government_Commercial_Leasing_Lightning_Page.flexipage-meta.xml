@@ -85,6 +85,27 @@
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Lead.LES_Broker_Lead_Extension</value>
+                            <visibilityRule>
+                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                                <criteria>
+                                    <leftValue>{!Record.LES_Broker_Lead_Protection_Status__c}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Active</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.LeadSource}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>Z05</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.LES_Extension_Approval_Status__c}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Submit for Approval</rightValue>
+                                </criteria>
+                            </visibilityRule>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -109,7 +130,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>numVisibleActions</name>
-                    <value>5</value>
+                    <value>8</value>
                 </componentInstanceProperties>
                 <componentName>force:highlightsPanel</componentName>
                 <identifier>force_highlightsPanel2</identifier>
@@ -231,7 +252,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>readonly</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Status</fieldItem>
                 <identifier>RecordStatusField</identifier>
@@ -270,13 +291,13 @@
                     <name>uiBehavior</name>
                     <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LES_Occupancy_Type__c</fieldItem>
-                <identifier>RecordLESOccupancyTypecField</identifier>
+                <fieldItem>Record.LES_Reason_Details__c</fieldItem>
+                <identifier>RecordLESReasonDetailscField</identifier>
                 <visibilityRule>
                     <criteria>
-                        <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
+                        <leftValue>{!Record.RES_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>281</rightValue>
+                        <rightValue>Others</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -290,10 +311,21 @@
                 <fieldItem>Record.LES_District__c</fieldItem>
                 <identifier>RecordLESDistrictcField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>251</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>131</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>171</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -332,8 +364,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LES_Space_Sqm__c</fieldItem>
-                <identifier>RecordLESSpaceSqmcField</identifier>
+                <fieldItem>Record.LES_Required_Space_Range__c</fieldItem>
+                <identifier>RecordLESRequiredSpaceRangecField</identifier>
                 <visibilityRule>
                     <booleanFilter>1 OR 2 OR 3</booleanFilter>
                     <criteria>
@@ -360,44 +392,15 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LES_Expected_Date__c</fieldItem>
-                <identifier>RecordLESExpectedDatecField</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>251</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
                 <fieldItem>Record.LES_Parking_Spaces__c</fieldItem>
                 <identifier>RecordLESParkingSpacescField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>251</rightValue>
                     </criteria>
-                </visibilityRule>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LES_Follow_Up_Justification__c</fieldItem>
-                <identifier>RecordLESFollowUpJustificationcField</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
                     <criteria>
                         <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -420,7 +423,12 @@
                 <fieldItem>Record.LES_Notification_Date__c</fieldItem>
                 <identifier>RecordLESNotificationDatecField</identifier>
                 <visibilityRule>
-                    <booleanFilter>1 OR 2</booleanFilter>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>251</rightValue>
+                    </criteria>
                     <criteria>
                         <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
                         <operator>EQUAL</operator>
@@ -438,15 +446,15 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>none</value>
+                    <value>required</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LES_AM_Confirmation__c</fieldItem>
-                <identifier>RecordLESAMConfirmationcField</identifier>
+                <fieldItem>Record.LES_Occupancy_Type__c</fieldItem>
+                <identifier>RecordLESOccupancyTypecField</identifier>
                 <visibilityRule>
                     <criteria>
                         <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
                         <operator>EQUAL</operator>
-                        <rightValue>191</rightValue>
+                        <rightValue>281</rightValue>
                     </criteria>
                 </visibilityRule>
             </fieldInstance>
@@ -632,16 +640,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.RES_CR_Number__c</fieldItem>
                 <identifier>RecordRES_CR_Number_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LES_Required_Space_Range__c</fieldItem>
-                <identifier>RecordLES_Required_Space_Range_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
