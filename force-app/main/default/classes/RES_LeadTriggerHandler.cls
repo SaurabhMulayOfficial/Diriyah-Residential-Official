@@ -6,7 +6,7 @@ public with sharing class RES_LeadTriggerHandler extends RES_BaseTriggerHandler 
 
     protected override void beforeInsert() {
         RES_LeadServices.selectLeadRecordType((List<Lead>) newRecords); 
-        RES_LeadServices.applyDeduplicationRules((List<Lead>) newRecords);
+        RES_LeadServices.applyDeduplicationRules((List<Lead>) newRecords, 'Residential Sales');
         RES_LeadServices.runReassignmentRule((List<Lead>) newRecords);
         RES_LeadServices.setUpdateSLATimeOnLead((List<Lead>) newRecords, null, false, null); 
     }
