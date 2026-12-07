@@ -64,6 +64,87 @@ public with sharing class RES_ContractItemPriceServices {
 
     }
 
+    /**
+     * Before insert/update: spells Price out in English and Arabic
+     * Only for CIPs of type 'Unit'. On update it only recalculates when Price changed.
+     */
+    public static void populatePriceInWords(List<ContractItemPrice> cips, Map<Id, ContractItemPrice> oldMap) {
+        for (ContractItemPrice cip : cips) {
+            if (cip.RES_CIP_Type__c != 'Unit') continue;
+            if (oldMap != null) {
+                ContractItemPrice old = oldMap.get(cip.Id);
+                if (old != null && old.Price == cip.Price) continue;
+            }
+            cip.RES_Price_In_Words_English__c = cip.Price == null ? null : RES_NumberToWordsService.toEnglishWords(cip.Price);
+            cip.RES_Price_In_Words_Arabic__c = cip.Price == null ? null : RES_NumberToWordsService.toArabicWords(cip.Price);
+        }
+    }
+
+
+    // Role developer names (record Label) and the GCEO price threshold come from RES_Contract_Signer_Config__mdt records GCEO / CBDU.
+    private static Decimal signatureThreshold() {
+        RES_Contract_Signer_Config__mdt cfg = RES_Contract_Signer_Config__mdt.getInstance('GCEO');
+        return cfg == null ? null : cfg.RES_Signature_Threshold__c;
+    }
+
+    private static String signerRole(String configName) {
+        RES_Contract_Signer_Config__mdt cfg = RES_Contract_Signer_Config__mdt.getInstance(configName);
+        return cfg == null ? null : cfg.MasterLabel;
+    }
+
+    /**
+     * Unit CIP after insert / Price change: sets the Contract's Company Signed By by Unit price
+     * (>= 100M -> GCEO, otherwise CBDU) and Company Signed Date (Contract creation date) at the moment Company Signed By is populated.
+     */
+    public static void populateCompanySigner(List<ContractItemPrice> cips, Map<Id, ContractItemPrice> oldMap) {
+        Map<Id, Decimal> unitPriceByContract = new Map<Id, Decimal>();
+        for (ContractItemPrice cip : cips) {
+            if (cip.ContractId == null || cip.RES_CIP_Type__c != 'Unit' || cip.Price == null) continue;
+            if (oldMap != null) {
+                ContractItemPrice old = oldMap.get(cip.Id);
+                if (old != null && old.Price == cip.Price) continue;
+            }
+            unitPriceByContract.put(cip.ContractId, cip.Price);
+        }
+        if (unitPriceByContract.isEmpty()) return;
+
+        String gceoRole = signerRole('GCEO');
+        String cbduRole = signerRole('CBDU');
+        Decimal gceoThreshold = signatureThreshold();
+        if (String.isBlank(gceoRole) || String.isBlank(cbduRole) || gceoThreshold == null) return;
+        Map<String, List<User>> usersByRole = new Map<String, List<User>>{ gceoRole => new List<User>(), cbduRole => new List<User>() };
+        for (User u : [SELECT Id, UserRole.DeveloperName FROM User
+                       WHERE IsActive = true AND UserRole.DeveloperName IN :usersByRole.keySet() WITH SYSTEM_MODE]) {
+            usersByRole.get(u.UserRole.DeveloperName).add(u);
+        }
+        Id gceoId = usersByRole.get(gceoRole).size() == 1 ? usersByRole.get(gceoRole)[0].Id : null;
+        Id cbduId = usersByRole.get(cbduRole).size() == 1 ? usersByRole.get(cbduRole)[0].Id : null;
+
+        List<Contract> toUpdate = new List<Contract>();
+        for (Contract c : [SELECT Id, CompanySignedId, CompanySignedDate, CreatedDate FROM Contract
+                           WHERE Id IN :unitPriceByContract.keySet() WITH SYSTEM_MODE]) {
+            Id signer = unitPriceByContract.get(c.Id) >= gceoThreshold ? gceoId : cbduId;
+            Id otherSigner = signer == gceoId ? cbduId : gceoId;
+            Contract upd = new Contract(Id = c.Id);
+            Boolean changed = false;
+            if (signer != null && c.CompanySignedId != signer
+                    && (c.CompanySignedId == null || c.CompanySignedId == otherSigner)) {
+                upd.CompanySignedId = signer;
+                changed = true;
+            }
+            // Date is set to the Contract creation date at the moment Company Signed By is populated.
+            if (upd.CompanySignedId != null && c.CompanySignedDate == null) {
+                upd.CompanySignedDate = c.CreatedDate.date();
+            }
+            if (changed) toUpdate.add(upd);
+        }
+        if (!toUpdate.isEmpty()) {
+            for (Database.SaveResult sr : Database.update(toUpdate, false, AccessLevel.SYSTEM_MODE)) {
+                if (!sr.isSuccess()) System.debug(LoggingLevel.ERROR, 'Company signer update failed: ' + sr.getErrors()[0].getMessage());
+            }
+        }
+    }
+
     public static void updateFinalPaymentOnContract(List<ContractItemPrice> CIPList) {
         if (CIPList == null || CIPList.isEmpty()) return;
 
@@ -109,11 +190,6 @@ public with sharing class RES_ContractItemPriceServices {
         }
 
         if (!contractsToUpdate.isEmpty()) {
-            // Final Payment is a system-calculated value, so it is written in explicit system
-            // mode (same convention as RES_OpportunityStageUpdateValidation) and does not depend on
-            // the running user's field access. Partial-success DML: a failure here must never
-            // roll back the Contract Item Price insert that triggered it (e.g. the installment
-            // generator's bulk insert), so failures are captured instead of thrown.
             finalPaymentUpdateErrors = new List<String>();
             List<Database.SaveResult> saveResults =
                 Database.update(contractsToUpdate, false, AccessLevel.SYSTEM_MODE);

@@ -520,7 +520,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                     }
                 }
             }
-        } else {
+        } else if (!this.showGender) {
             this.genderValue = '';
         }
 

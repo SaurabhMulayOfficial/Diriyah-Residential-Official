@@ -47,6 +47,14 @@
             <contextNodeMappings>
                 <contextAttributeMappings>
                     <contextAttrHydrationDetails>
+                        <objectName>Contract</objectName>
+                        <queryAttribute>RES_CreatedDate_Arabic__c</queryAttribute>
+                    </contextAttrHydrationDetails>
+                    <contextAttribute>RES_CreatedDateAR</contextAttribute>
+                    <contextInputAttributeName>RES_CreatedDateAR</contextInputAttributeName>
+                </contextAttributeMappings>
+                <contextAttributeMappings>
+                    <contextAttrHydrationDetails>
                         <contextAttrHydrationDetails>
                             <objectName>Contact</objectName>
                             <queryAttribute>MailingCountry</queryAttribute>
@@ -396,30 +404,6 @@
                 <contextAttributeMappings>
                     <contextAttrHydrationDetails>
                         <contextAttrHydrationDetails>
-                            <objectName>Quote</objectName>
-                            <queryAttribute>RES_Total_Price_In_Words_Arabic__c</queryAttribute>
-                        </contextAttrHydrationDetails>
-                        <objectName>Contract</objectName>
-                        <queryAttribute>SourceQuote</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>RES_TotalPriceAR</contextAttribute>
-                    <contextInputAttributeName>RES_TotalPriceAR</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
-                        <contextAttrHydrationDetails>
-                            <objectName>Quote</objectName>
-                            <queryAttribute>RES_Total_Price_In_Words__c</queryAttribute>
-                        </contextAttrHydrationDetails>
-                        <objectName>Contract</objectName>
-                        <queryAttribute>SourceQuote</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>RES_TotalPriceEN</contextAttribute>
-                    <contextInputAttributeName>RES_TotalPriceEN</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
-                        <contextAttrHydrationDetails>
                             <objectName>User</objectName>
                             <queryAttribute>RES_Name_Arabic__c</queryAttribute>
                         </contextAttrHydrationDetails>
@@ -693,18 +677,6 @@
                     <contextAttrHydrationDetails>
                         <contextAttrHydrationDetails>
                             <objectName>Quote</objectName>
-                            <queryAttribute>RES_Document_Total_Price__c</queryAttribute>
-                        </contextAttrHydrationDetails>
-                        <objectName>Contract</objectName>
-                        <queryAttribute>SourceQuote</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>RES_TotalPrice</contextAttribute>
-                    <contextInputAttributeName>RES_TotalPrice</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
-                        <contextAttrHydrationDetails>
-                            <objectName>Quote</objectName>
                             <queryAttribute>RES_Financial_Compensation__c</queryAttribute>
                         </contextAttrHydrationDetails>
                         <objectName>Contract</objectName>
@@ -776,15 +748,43 @@
                 <contextAttributeMappings>
                     <contextAttrHydrationDetails>
                         <objectName>Contract</objectName>
-                        <queryAttribute>RES_Document_CreatedDate_Arabic__c</queryAttribute>
+                        <queryAttribute>RES_Document_Final_Payment__c</queryAttribute>
                     </contextAttrHydrationDetails>
-                    <contextAttribute>RES_CreatedDateAR</contextAttribute>
-                    <contextInputAttributeName>RES_CreatedDateAR</contextInputAttributeName>
+                    <contextAttribute>RES_FinalAmount</contextAttribute>
+                    <contextInputAttributeName>RES_FinalAmount</contextInputAttributeName>
                 </contextAttributeMappings>
                 <contextNode>Contract</contextNode>
                 <object>Contract</object>
             </contextNodeMappings>
             <contextNodeMappings>
+                <contextAttributeMappings>
+                    <contextAttrHydrationDetails>
+                        <objectName>ContractItemPrice</objectName>
+                        <queryAttribute>RES_Price_In_Words_Arabic__c</queryAttribute>
+                    </contextAttrHydrationDetails>
+                    <contextAttribute>RES_TotalPriceAR</contextAttribute>
+                    <contextInputAttributeName>RES_CIPTotalPriceAR</contextInputAttributeName>
+                </contextAttributeMappings>
+                <contextAttributeMappings>
+                    <contextAttrHydrationDetails>
+                        <objectName>ContractItemPrice</objectName>
+                        <queryAttribute>RES_Price_In_Words_English__c</queryAttribute>
+                    </contextAttrHydrationDetails>
+                    <contextAttribute>RES_TotalPriceEN</contextAttribute>
+                    <contextInputAttributeName>RES_CIPTotalPriceEN</contextInputAttributeName>
+                </contextAttributeMappings>
+                <contextAttributeMappings>
+                    <contextAttrHydrationDetails>
+                        <contextAttrHydrationDetails>
+                            <objectName>Product2</objectName>
+                            <queryAttribute>RES_Document_Unit_Share__c</queryAttribute>
+                        </contextAttrHydrationDetails>
+                        <objectName>ContractItemPrice</objectName>
+                        <queryAttribute>RES_Product__r</queryAttribute>
+                    </contextAttrHydrationDetails>
+                    <contextAttribute>RES_Unit_Share</contextAttribute>
+                    <contextInputAttributeName>RES_Unit_Share</contextInputAttributeName>
+                </contextAttributeMappings>
                 <contextAttributeMappings>
                     <contextAttrHydrationDetails>
                         <objectName>ContractItemPrice</objectName>
@@ -1281,18 +1281,6 @@
                     <contextAttrHydrationDetails>
                         <contextAttrHydrationDetails>
                             <objectName>Product2</objectName>
-                            <queryAttribute>RES_Document_Final_Payment_Check__c</queryAttribute>
-                        </contextAttrHydrationDetails>
-                        <objectName>ContractItemPrice</objectName>
-                        <queryAttribute>RES_Product__r</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>IF_RES_FinalPayment_Check</contextAttribute>
-                    <contextInputAttributeName>IF_RES_FinalPayment_Check</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
-                        <contextAttrHydrationDetails>
-                            <objectName>Product2</objectName>
                             <queryAttribute>RES_Document_Reservation_Check__c</queryAttribute>
                         </contextAttrHydrationDetails>
                         <objectName>ContractItemPrice</objectName>
@@ -1364,26 +1352,6 @@
                     </contextAttrHydrationDetails>
                     <contextAttribute>RES_NetSaleableArea</contextAttribute>
                     <contextInputAttributeName>RES_NetSaleableArea</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
-                        <objectName>ContractItemPrice</objectName>
-                        <queryAttribute>RES_Installment_Sort_Key__c</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>RES_Installment_Sort_Key</contextAttribute>
-                    <contextInputAttributeName>RES_Installment_Sort_Key</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
-                        <contextAttrHydrationDetails>
-                            <objectName>Product2</objectName>
-                            <queryAttribute>RES_Document_Unit_Share__c</queryAttribute>
-                        </contextAttrHydrationDetails>
-                        <objectName>ContractItemPrice</objectName>
-                        <queryAttribute>RES_Product__r</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>RES_Unit_Share</contextAttribute>
-                    <contextInputAttributeName>RES_Unit_Share</contextInputAttributeName>
                 </contextAttributeMappings>
                 <contextNode>ContractItemPrice</contextNode>
                 <object>ContractItemPrice</object>
@@ -1680,26 +1648,6 @@
                     </contextAttrHydrationDetails>
                     <contextAttribute>RES_QProjectName</contextAttribute>
                     <contextInputAttributeName>RES_QProjectName</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
-                        <contextAttrHydrationDetails>
-                            <objectName>Product2</objectName>
-                            <queryAttribute>RES_Net_Saleable_Area__c</queryAttribute>
-                        </contextAttrHydrationDetails>
-                        <objectName>QuoteLineItem</objectName>
-                        <queryAttribute>Product2</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>RES_QNetSaleableArea</contextAttribute>
-                    <contextInputAttributeName>RES_QNetSaleableArea</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
-                        <objectName>QuoteLineItem</objectName>
-                        <queryAttribute>RES_Installment_Sort_Key__c</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>RES_QInstallment_Sort_Key</contextAttribute>
-                    <contextInputAttributeName>RES_QInstallment_Sort_Key</contextInputAttributeName>
                 </contextAttributeMappings>
                 <contextNode>QuoteLineItem</contextNode>
                 <object>QuoteLineItem</object>
@@ -2091,38 +2039,51 @@
                 <transient>false</transient>
                 <value>false</value>
             </contextAttributes>
-            <contextAttributes>
-                <contextTags>
-                    <title>RES_QNetSaleableArea</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>number</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>RES_QNetSaleableArea</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
-            <contextAttributes>
-                <contextTags>
-                    <title>RES_QInstallment_Sort_Key</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>string</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>RES_QInstallment_Sort_Key</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
             <customMappingAllowed>false</customMappingAllowed>
             <displayName>QuoteLineItem</displayName>
             <title>QuoteLineItem</title>
             <transposable>false</transposable>
         </contextNodes>
         <contextNodes>
+            <contextAttributes>
+                <contextTags>
+                    <title>RES_CreatedDateAR</title>
+                </contextTags>
+                <customMappingAllowed>false</customMappingAllowed>
+                <dataType>string</dataType>
+                <fieldType>inputoutput</fieldType>
+                <key>false</key>
+                <localizationDisabled>false</localizationDisabled>
+                <title>RES_CreatedDateAR</title>
+                <transient>false</transient>
+                <value>false</value>
+            </contextAttributes>
+            <contextAttributes>
+                <contextTags>
+                    <title>RES_DepositAmount</title>
+                </contextTags>
+                <customMappingAllowed>false</customMappingAllowed>
+                <dataType>string</dataType>
+                <fieldType>inputoutput</fieldType>
+                <key>false</key>
+                <localizationDisabled>false</localizationDisabled>
+                <title>RES_DepositAmount</title>
+                <transient>false</transient>
+                <value>false</value>
+            </contextAttributes>
+            <contextAttributes>
+                <contextTags>
+                    <title>RES_FinalAmount</title>
+                </contextTags>
+                <customMappingAllowed>false</customMappingAllowed>
+                <dataType>string</dataType>
+                <fieldType>inputoutput</fieldType>
+                <key>false</key>
+                <localizationDisabled>false</localizationDisabled>
+                <title>RES_FinalAmount</title>
+                <transient>false</transient>
+                <value>false</value>
+            </contextAttributes>
             <contextAttributes>
                 <contextTags>
                     <title>RES_S4_Contract_Id</title>
@@ -2146,19 +2107,6 @@
                 <key>false</key>
                 <localizationDisabled>false</localizationDisabled>
                 <title>RES_Financial_Compensation</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
-            <contextAttributes>
-                <contextTags>
-                    <title>RES_TotalPrice</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>string</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>RES_TotalPrice</title>
                 <transient>false</transient>
                 <value>false</value>
             </contextAttributes>
@@ -2687,32 +2635,6 @@
             </contextAttributes>
             <contextAttributes>
                 <contextTags>
-                    <title>RES_TotalPriceAR</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>string</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>RES_TotalPriceAR</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
-            <contextAttributes>
-                <contextTags>
-                    <title>RES_TotalPriceEN</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>string</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>RES_TotalPriceEN</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
-            <contextAttributes>
-                <contextTags>
                     <title>RES_PO_Box</title>
                 </contextTags>
                 <customMappingAllowed>false</customMappingAllowed>
@@ -2958,25 +2880,38 @@
                 <transient>false</transient>
                 <value>false</value>
             </contextAttributes>
-            <contextAttributes>
-                <contextTags>
-                    <title>RES_CreatedDateAR</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>string</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>RES_CreatedDateAR</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
             <customMappingAllowed>false</customMappingAllowed>
             <displayName>Contract</displayName>
             <title>Contract</title>
             <transposable>false</transposable>
         </contextNodes>
         <contextNodes>
+            <contextAttributes>
+                <contextTags>
+                    <title>RES_TotalPriceAR</title>
+                </contextTags>
+                <customMappingAllowed>false</customMappingAllowed>
+                <dataType>string</dataType>
+                <fieldType>inputoutput</fieldType>
+                <key>false</key>
+                <localizationDisabled>false</localizationDisabled>
+                <title>RES_TotalPriceAR</title>
+                <transient>false</transient>
+                <value>false</value>
+            </contextAttributes>
+            <contextAttributes>
+                <contextTags>
+                    <title>RES_TotalPriceEN</title>
+                </contextTags>
+                <customMappingAllowed>false</customMappingAllowed>
+                <dataType>string</dataType>
+                <fieldType>inputoutput</fieldType>
+                <key>false</key>
+                <localizationDisabled>false</localizationDisabled>
+                <title>RES_TotalPriceEN</title>
+                <transient>false</transient>
+                <value>false</value>
+            </contextAttributes>
             <contextAttributes>
                 <customMappingAllowed>false</customMappingAllowed>
                 <dataType>reference</dataType>
@@ -3549,19 +3484,6 @@
             </contextAttributes>
             <contextAttributes>
                 <contextTags>
-                    <title>IF_RES_FinalPayment_Check</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>boolean</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>IF_RES_FinalPayment_Check</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
-            <contextAttributes>
-                <contextTags>
                     <title>IF_RES_Reservation_Check</title>
                 </contextTags>
                 <customMappingAllowed>false</customMappingAllowed>
@@ -3583,33 +3505,20 @@
                 <transient>false</transient>
                 <value>false</value>
             </contextAttributes>
-            <contextAttributes>
-                <contextTags>
-                    <title>RES_Installment_Sort_Key</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>string</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>RES_Installment_Sort_Key</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
             <customMappingAllowed>false</customMappingAllowed>
             <displayName>ContractItemPrice</displayName>
             <title>ContractItemPrice</title>
             <transposable>false</transposable>
         </contextNodes>
-        <isActive>true</isActive>
+        <isActive>false</isActive>
         <startDate>2026-10-13 00:00:00</startDate>
-        <versionNumber>42</versionNumber>
+        <versionNumber>44</versionNumber>
     </contextDefinitionVersions>
     <contextTtl>10</contextTtl>
     <hasSystemTags>false</hasSystemTags>
     <isProtected>false</isProtected>
     <isTransformationEnabled>false</isTransformationEnabled>
     <masterLabel>RES_Documents_Definition</masterLabel>
-    <releaseVersion>264.12.6</releaseVersion>
+    <releaseVersion>264.14.2</releaseVersion>
     <title>RES_Documents_Definition</title>
 </ContextDefinition>
