@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Unit__c</fullName>
+    <description>Interim list. Replace with the Inventory-based unit list when Inventory is available.</description>
+    <externalId>false</externalId>
+    <label>Unit</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Unit A</fullName>
+                <default>false</default>
+                <label>Unit A</label>
+            </value>
+            <value>
+                <fullName>Unit B</fullName>
+                <default>false</default>
+                <label>Unit B</label>
+            </value>
+            <value>
+                <fullName>Unit C</fullName>
+                <default>false</default>
+                <label>Unit C</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
