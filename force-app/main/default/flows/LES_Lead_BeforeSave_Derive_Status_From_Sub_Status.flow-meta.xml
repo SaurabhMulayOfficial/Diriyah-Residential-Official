@@ -30,12 +30,12 @@
         </connector>
     </assignments>
     <assignments>
-        <name>Clear_Type_of_Leasing</name>
-        <label>Clear Type of Leasing</label>
+        <name>Clear_Occupancy_Type</name>
+        <label>Clear Occupancy Type</label>
         <locationX>176</locationX>
         <locationY>650</locationY>
         <assignmentItems>
-            <assignToReference>$Record.RES_Type_of_Leasing__c</assignToReference>
+            <assignToReference>$Record.LES_Occupancy_Type__c</assignToReference>
             <operator>Assign</operator>
         </assignmentItems>
         <connector>
@@ -145,12 +145,12 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Clear_Type_of_Leasing</targetReference>
+                <targetReference>Clear_Occupancy_Type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
     </decisions>
-    <description>DIR-2068. Before-save flow for the Commercial Leasing lead record types (Government and Non-Government). Status is derived from the Lead Sub Status using RES_Lead_Status_Mapping__mdt rows where RES_Applies_To__c = Commercial Leasing. Runs on create and whenever the sub-status changes. Clears Reason when the lead leaves Not Interested and Type of Leasing when it leaves Referred to Leasing. A blank sub-status maps to New. Honours RES_Config_Switch__c.RES_Flows_Off__c.</description>
+    <description>DIR-2068. Before-save flow for the Commercial Leasing lead record types (Government and Non-Government). Status is derived from the Lead Sub Status using RES_Lead_Status_Mapping__mdt rows where RES_Applies_To__c = Commercial Leasing. Runs on create and whenever the sub-status changes. Clears Reason when the lead leaves Not Interested and Occupancy Type when it leaves Referred to Leasing. A blank sub-status maps to New. Honours RES_Config_Switch__c.RES_Flows_Off__c.</description>
     <environments>Default</environments>
     <interviewLabel>LES Lead BeforeSave Derive Status From Sub Status {!$Flow.CurrentDateTime}</interviewLabel>
     <label>LES Lead BeforeSave - Derive Status From Sub Status</label>
