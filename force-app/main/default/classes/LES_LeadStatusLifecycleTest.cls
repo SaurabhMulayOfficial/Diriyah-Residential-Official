@@ -115,27 +115,19 @@ private class LES_LeadStatusLifecycleTest {
     }
 
     @IsTest
-    static void referralRequiresValidTypeOfLeasing() {
+    static void referralRequiresOccupancyType() {
         List<Lead> leads = buildLeads(RT_NON_GOV, 1, 'RefType', null);
         insertAllowDuplicates(leads);
         leads[0].RES_Lead_Sub_Status__c = '281';
         try {
             update leads[0];
-            System.assert(false, 'Expected validation error for blank type');
+            System.assert(false, 'Expected validation error for blank Occupancy Type');
         } catch (DmlException e) {
-            System.assert(e.getMessage().contains('Type of Leasing is required'), e.getMessage());
+            System.assert(e.getMessage().contains('Occupancy Type is required'), e.getMessage());
         }
-        leads[0].RES_Type_of_Leasing__c = 'Office Leasing';
-        try {
-            update leads[0];
-            System.assert(false, 'Expected validation error for Office Leasing');
-        } catch (DmlException e) {
-            // Rejected either by the record-type picklist subset or by the validation rule
-            System.assert(
-                e.getMessage().contains('Type of Leasing is required') || e.getMessage().contains('restricted picklist'),
-                e.getMessage()
-            );
-        }
+        leads[0].LES_Occupancy_Type__c = 'Residential Sales';
+        update leads[0];
+        System.assertEquals('02', statusOf(leads[0].Id));
     }
 
     @IsTest
@@ -153,6 +145,20 @@ private class LES_LeadStatusLifecycleTest {
     }
 
     @IsTest
+    static void leavingReferralClearsOccupancyType() {
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'ClrOcc', null);
+        insertAllowDuplicates(leads);
+        leads[0].RES_Lead_Sub_Status__c = '281';
+        leads[0].LES_Occupancy_Type__c = 'Specialty Leasing';
+        update leads[0];
+        leads[0].RES_Lead_Sub_Status__c = '131';
+        update leads[0];
+        Lead reloaded = [SELECT Status, LES_Occupancy_Type__c FROM Lead WHERE Id = :leads[0].Id];
+        System.assertEquals('02', reloaded.Status);
+        System.assertEquals(null, reloaded.LES_Occupancy_Type__c, 'Occupancy Type is cleared when leaving Referred to Leasing');
+    }
+
+    @IsTest
     static void referralRoutesToConfiguredQueue() {
         List<Group> retailQueue = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'RES_Retail_Leasing_Queue' LIMIT 1];
         if (retailQueue.isEmpty()) {
@@ -161,7 +167,7 @@ private class LES_LeadStatusLifecycleTest {
         List<Lead> leads = buildLeads(RT_GOV, 1, 'RefRoute', null);
         insertAllowDuplicates(leads);
         leads[0].RES_Lead_Sub_Status__c = '281';
-        leads[0].RES_Type_of_Leasing__c = 'Retail Leasing';
+        leads[0].LES_Occupancy_Type__c = 'Retail Leasing';
         update leads[0];
         Lead reloaded = [SELECT Status, OwnerId FROM Lead WHERE Id = :leads[0].Id];
         System.assertEquals('02', reloaded.Status);

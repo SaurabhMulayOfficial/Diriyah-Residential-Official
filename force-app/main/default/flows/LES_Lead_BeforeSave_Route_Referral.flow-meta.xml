@@ -116,7 +116,7 @@
             <label>Yes, Queue Found</label>
         </rules>
     </decisions>
-    <description>DIR-2068. When a Commercial Leasing lead is set to Referred to Leasing, the owner becomes the queue configured for the chosen Type of Leasing in LES_Referral_Routing__mdt (row Default is the fallback). If the queue is not found the owner is left unchanged. Honours RES_Config_Switch__c.RES_Flows_Off__c.</description>
+    <description>DIR-2068. When a Commercial Leasing lead is set to Referred to Leasing, the owner becomes the queue configured for the chosen Occupancy Type in LES_Referral_Routing__mdt (row Default is the fallback). If the queue is not found the owner is left unchanged. Honours RES_Config_Switch__c.RES_Flows_Off__c.</description>
     <environments>Default</environments>
     <interviewLabel>LES Lead BeforeSave Route Referral {!$Flow.CurrentDateTime}</interviewLabel>
     <label>LES Lead BeforeSave - Route Referral</label>
@@ -202,7 +202,7 @@
             <field>LES_Type_of_Leasing__c</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>$Record.RES_Type_of_Leasing__c</elementReference>
+                <elementReference>$Record.LES_Occupancy_Type__c</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -221,11 +221,11 @@
         {!$Record.RecordType.DeveloperName} = &quot;LES_Non_Government_Commercial_Leasing&quot;
     ),
     ISPICKVAL({!$Record.RES_Lead_Sub_Status__c}, &quot;281&quot;),
-    NOT(ISPICKVAL({!$Record.RES_Type_of_Leasing__c}, &quot;&quot;)),
+    NOT(ISPICKVAL({!$Record.LES_Occupancy_Type__c}, &quot;&quot;)),
     OR(
         ISNEW(),
         ISCHANGED({!$Record.RES_Lead_Sub_Status__c}),
-        ISCHANGED({!$Record.RES_Type_of_Leasing__c})
+        ISCHANGED({!$Record.LES_Occupancy_Type__c})
     )
 )</filterFormula>
         <object>Lead</object>
