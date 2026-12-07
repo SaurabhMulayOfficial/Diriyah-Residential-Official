@@ -44,9 +44,8 @@ public without sharing class RES_SendEmailPlatformEventService {
             }
         }
 
-        // Template is dynamic: event.Template__c, falling back to the default label
-        String defaultTemplate = SYSTEM.Label.RES_Deduplication_Templates;
-        Set<String> templates = new Set<String>{defaultTemplate};
+        // Template is metadata driven: event.Template__c comes from Lead_Deduplication_Rule__mdt.Notification_Template__c
+        Set<String> templates = new Set<String>();
         for(RES_Send_Email__e e: eventsToProcess){
             if(String.isNotBlank(e.Template__c)) templates.add(e.Template__c);
         }
@@ -57,9 +56,8 @@ public without sharing class RES_SendEmailPlatformEventService {
             if(event.OrgWideAddressID__c == null ){
                 continue;
             }
-            Boolean customTemplate = String.isNotBlank(event.Template__c);
-            String templateName = customTemplate ? event.Template__c : defaultTemplate;
-            if(!apexTemplates.containsKey(templateName)){
+            String templateName = event.Template__c;
+            if(String.isBlank(templateName) || !apexTemplates.containsKey(templateName)){
                 continue;
             }
             RES_Apex_Email_Template__mdt emailTemplate = apexTemplates.get(templateName);
@@ -68,7 +66,7 @@ public without sharing class RES_SendEmailPlatformEventService {
 
             List<String> mergeFields = String.isBlank(event.Merge_Fields__c)
                     ? new List<String>()
-                    : event.Merge_Fields__c.split(customTemplate ? '\\~\\|\\~' : ',');
+                    : event.Merge_Fields__c.split('\\~\\|\\~');
 
             Set<String> emails = new Set<String>();
             if(event.Group__c != null && groupToEmailsMapping.containsKey(event.Group__c)){

@@ -257,7 +257,8 @@ public without sharing class RES_LeadDeduplicationHandler {
 
         String incomingName = inputLead.FirstName + ' ' + inputLead.LastName;
         if(String.isBlank(rule.Notification_Template__c)){
-            event.Merge_Fields__c = incomingName + ',' + inputLead.MobilePhone + ',' + inputLead.Email;
+            event.Template__c = rule.Notification_Template__c;
+            event.Merge_Fields__c = String.join(new List<String>{incomingName, inputLead.MobilePhone, inputLead.Email}, MERGE_DELIMITER);
         } else {
             Lead existing = existingLeads[0];
             String existingUrl = URL.getOrgDomainUrl().toExternalForm() + '/' + existing.Id;
@@ -389,7 +390,10 @@ public without sharing class RES_LeadDeduplicationHandler {
                         if(newAndActiveLeads.size() > 0){
                             if(orgWideEmailAddressId != null){
                                 RES_Send_Email__e event = new RES_Send_Email__e();
-                                event.Merge_Fields__c = inputLead.FirstName + ' ' + inputLead.LastName + ',' + inputLead.MobilePhone + ',' + inputLead.Email;
+                                event.Template__c = rule.Notification_Template__c;
+                                event.Merge_Fields__c = String.join(new List<String>{
+                                    inputLead.FirstName + ' ' + inputLead.LastName, inputLead.MobilePhone, inputLead.Email
+                                }, MERGE_DELIMITER);
                                 event.Group__c = rule.Block_Notification_Queue__c;
                                 event.Type__c = 'Lead Duplication';
                                 event.OrgWideAddressID__c = orgWideEmailAddressId;
