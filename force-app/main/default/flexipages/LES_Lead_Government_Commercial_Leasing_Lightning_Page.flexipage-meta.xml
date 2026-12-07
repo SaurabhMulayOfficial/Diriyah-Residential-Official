@@ -85,27 +85,6 @@
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
-                        <valueListItems>
-                            <value>Lead.LES_Broker_Lead_Extension</value>
-                            <visibilityRule>
-                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
-                                <criteria>
-                                    <leftValue>{!Record.LES_Broker_Lead_Protection_Status__c}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Active</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.LeadSource}</leftValue>
-                                    <operator>EQUAL</operator>
-                                    <rightValue>Z05</rightValue>
-                                </criteria>
-                                <criteria>
-                                    <leftValue>{!Record.LES_Extension_Approval_Status__c}</leftValue>
-                                    <operator>NE</operator>
-                                    <rightValue>Submit for Approval</rightValue>
-                                </criteria>
-                            </visibilityRule>
-                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
