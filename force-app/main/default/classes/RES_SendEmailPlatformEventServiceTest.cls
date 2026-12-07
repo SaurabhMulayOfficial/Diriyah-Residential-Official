@@ -268,4 +268,73 @@ private class RES_SendEmailPlatformEventServiceTest {
 
         Assert.isNull(caughtEx, 'Custom and default template events should coexist');
     }
+
+    // ─── Email building path (real template + org-wide address) ──────────────
+
+    private static final String FAKE_ORG_WIDE_ID = '0D2000000000001AAA';
+    private static final String REAL_TEMPLATE    = 'LES_Dup_Notify_Existing_Owner';
+
+    @IsTest
+    static void testProcessEvents_realTemplate_recipientUsers_buildsAndSendsEmails() {
+        RES_Send_Email__e evt = new RES_Send_Email__e();
+        evt.Type__c               = 'Lead Duplication';
+        evt.Template__c           = REAL_TEMPLATE;
+        evt.Recipient_User_Ids__c = UserInfo.getUserId();
+        evt.OrgWideAddressID__c   = FAKE_ORG_WIDE_ID;
+        evt.Merge_Fields__c       = 'a~|~b~|~c~|~d~|~e~|~f~|~g';
+
+        Exception caughtEx = null;
+        Test.startTest();
+        try {
+            RES_SendEmailPlatformEventService.processEventsForDuplicationEmails(new List<RES_Send_Email__e>{ evt });
+        } catch (Exception e) {
+            caughtEx = e;
+        }
+        Test.stopTest();
+
+        Assert.isNull(caughtEx, 'Email building with a real template should not throw');
+    }
+
+    @IsTest
+    static void testProcessEvents_realTemplate_groupMembers_buildsEmails() {
+        User runner = new User(Id = UserInfo.getUserId());
+        Group g = new Group(Name = 'RES Dedup Test Group', DeveloperName = 'RES_Dedup_Test_Group', Type = 'Regular');
+        System.runAs(runner) {
+            insert g;
+            insert new GroupMember(GroupId = g.Id, UserOrGroupId = UserInfo.getUserId());
+        }
+
+        RES_Send_Email__e evt = new RES_Send_Email__e();
+        evt.Type__c             = 'Lead Duplication';
+        evt.Template__c         = REAL_TEMPLATE;
+        evt.Group__c            = 'RES_Dedup_Test_Group';
+        evt.OrgWideAddressID__c = FAKE_ORG_WIDE_ID;
+        evt.Merge_Fields__c     = '';
+
+        Exception caughtEx = null;
+        Test.startTest();
+        try {
+            RES_SendEmailPlatformEventService.processEventsForDuplicationEmails(new List<RES_Send_Email__e>{ evt });
+        } catch (Exception e) {
+            caughtEx = e;
+        }
+        Test.stopTest();
+
+        Assert.isNull(caughtEx, 'Group member emails should be built without throwing');
+    }
+
+    @IsTest
+    static void testProcessEvents_realTemplate_noRecipients_noEmailSent() {
+        RES_Send_Email__e evt = new RES_Send_Email__e();
+        evt.Type__c             = 'Lead Duplication';
+        evt.Template__c         = REAL_TEMPLATE;
+        evt.OrgWideAddressID__c = FAKE_ORG_WIDE_ID;
+
+        Test.startTest();
+        RES_SendEmailPlatformEventService.processEventsForDuplicationEmails(new List<RES_Send_Email__e>{ evt });
+        Integer invocations = Limits.getEmailInvocations();
+        Test.stopTest();
+
+        Assert.areEqual(0, invocations, 'No recipients means no email invocation');
+    }
 }
