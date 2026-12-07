@@ -4,6 +4,10 @@
     <objectMapping>
         <inputObject>Lead</inputObject>
         <mappingFields>
+            <inputField>LES_Account_Type__c</inputField>
+            <outputField>LES_Account_Type__c</outputField>
+        </mappingFields>
+        <mappingFields>
             <inputField>RES_BP_Role__c</inputField>
             <outputField>RES_BP_Role__c</outputField>
         </mappingFields>
@@ -38,6 +42,10 @@
         <mappingFields>
             <inputField>RES_Country_Arabic__c</inputField>
             <outputField>RES_Country_Arabic__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>LES_Customer_Type__c</inputField>
+            <outputField>LES_Customer_Type__c</outputField>
         </mappingFields>
         <mappingFields>
             <inputField>RES_Form_Submission_ID__c</inputField>
@@ -103,6 +111,14 @@
             <inputField>RES_Zakat_License_Expiry_Date__c</inputField>
             <outputField>RES_Zakat_License_Expiry_Date__c</outputField>
         </mappingFields>
+        <mappingFields>
+            <inputField>LES_Event_Description__c</inputField>
+            <outputField>LES_Event_Description__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>LES_Event_Year__c</inputField>
+            <outputField>LES_Event_Year__c</outputField>
+        </mappingFields>
         <outputObject>Account</outputObject>
     </objectMapping>
     <objectMapping>
@@ -151,6 +167,14 @@
             <inputField>RES_PO_Box__c</inputField>
             <outputField>RES_PO_Box__c</outputField>
         </mappingFields>
+        <mappingFields>
+            <inputField>LES_Event_Description__c</inputField>
+            <outputField>LES_Event_Description__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>LES_Event_Year__c</inputField>
+            <outputField>LES_Event_Year__c</outputField>
+        </mappingFields>
         <outputObject>Contact</outputObject>
     </objectMapping>
     <objectMapping>
@@ -170,6 +194,18 @@
         <mappingFields>
             <inputField>RES_Project__c</inputField>
             <outputField>RES_Project__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>LES_RFP_Number__c</inputField>
+            <outputField>LES_RFP_Number__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>LES_Event_Description__c</inputField>
+            <outputField>LES_Event_Description__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>LES_Event_Year__c</inputField>
+            <outputField>LES_Event_Year__c</outputField>
         </mappingFields>
         <outputObject>Opportunity</outputObject>
     </objectMapping>
