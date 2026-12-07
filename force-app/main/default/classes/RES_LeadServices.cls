@@ -188,8 +188,8 @@ public with sharing class RES_LeadServices {
         RES_ReassignmentLogicHandler.runLeadReassignment(leadList, routingUpdates);
     }
 
-    public static void applyDeduplicationRules(List<Lead> leadList){
-        RES_LeadDeduplicationHandler.apply(leadList);
+    public static void applyDeduplicationRules(List<Lead> leadList, String recordTypeName){
+        RES_LeadDeduplicationHandler.apply(leadList,recordTypeName);
     }
 
     public static void processDuplicationEmails(){

@@ -172,4 +172,100 @@ private class RES_SendEmailPlatformEventServiceTest {
 
         Assert.isNull(caughtEx, 'Multiple Lead Duplication events should be processed without throwing');
     }
+
+    // ─── Recipient_User_Ids__c / Template__c paths ───────────────────────────
+
+    private static Id anyOrgWideId() {
+        List<OrgWideEmailAddress> addrs = [SELECT Id FROM OrgWideEmailAddress LIMIT 1];
+        return addrs.isEmpty() ? null : addrs[0].Id;
+    }
+
+    @IsTest
+    static void testProcessEvents_recipientUserIds_noThrow() {
+        RES_Send_Email__e evt = new RES_Send_Email__e();
+        evt.Type__c               = 'Lead Duplication';
+        evt.Recipient_User_Ids__c = UserInfo.getUserId() + ', ' + UserInfo.getUserId();
+        evt.OrgWideAddressID__c   = anyOrgWideId();
+        evt.Merge_Fields__c       = 'Name,123,a@b.com';
+
+        Exception caughtEx = null;
+        Test.startTest();
+        try {
+            RES_SendEmailPlatformEventService.processEventsForDuplicationEmails(new List<RES_Send_Email__e>{ evt });
+        } catch (Exception e) {
+            caughtEx = e;
+        }
+        Test.stopTest();
+
+        Assert.isNull(caughtEx, 'Owner recipients should be resolved without throwing');
+    }
+
+    @IsTest
+    static void testProcessEvents_recipientUserIds_blankEntriesIgnored() {
+        RES_Send_Email__e evt = new RES_Send_Email__e();
+        evt.Type__c               = 'Lead Duplication';
+        evt.Recipient_User_Ids__c = ' , ,';
+        evt.OrgWideAddressID__c   = anyOrgWideId();
+
+        Exception caughtEx = null;
+        Test.startTest();
+        try {
+            RES_SendEmailPlatformEventService.processEventsForDuplicationEmails(new List<RES_Send_Email__e>{ evt });
+        } catch (Exception e) {
+            caughtEx = e;
+        }
+        Test.stopTest();
+
+        Assert.isNull(caughtEx, 'Blank recipient entries should be ignored: ' + (caughtEx != null ? caughtEx.getTypeName() + ' - ' + caughtEx.getMessage() + ' @ ' + caughtEx.getStackTraceString() : ''));
+    }
+
+    @IsTest
+    static void testProcessEvents_unknownCustomTemplate_skipped() {
+        RES_Send_Email__e evt = new RES_Send_Email__e();
+        evt.Type__c             = 'Lead Duplication';
+        evt.Template__c         = 'Template_That_Does_Not_Exist';
+        evt.Group__c            = 'SomeGroup';
+        evt.OrgWideAddressID__c = anyOrgWideId();
+        evt.Merge_Fields__c     = 'a~|~b~|~c';
+
+        Exception caughtEx = null;
+        Test.startTest();
+        try {
+            RES_SendEmailPlatformEventService.processEventsForDuplicationEmails(new List<RES_Send_Email__e>{ evt });
+        } catch (Exception e) {
+            caughtEx = e;
+        }
+        Test.stopTest();
+
+        Assert.isNull(caughtEx, 'Event whose template is not found should be skipped');
+    }
+
+    @IsTest
+    static void testProcessEvents_customTemplateWithRecipients_noThrow() {
+        RES_Send_Email__e evt = new RES_Send_Email__e();
+        evt.Type__c               = 'Lead Duplication';
+        evt.Template__c           = 'Template_That_Does_Not_Exist';
+        evt.Recipient_User_Ids__c = UserInfo.getUserId();
+        evt.OrgWideAddressID__c   = anyOrgWideId();
+        evt.Merge_Fields__c       = 'a~|~b~|~c~|~d~|~e~|~f~|~g';
+
+        RES_Send_Email__e defaultEvt = new RES_Send_Email__e();
+        defaultEvt.Type__c               = 'Lead Duplication';
+        defaultEvt.Recipient_User_Ids__c = UserInfo.getUserId();
+        defaultEvt.OrgWideAddressID__c   = anyOrgWideId();
+        defaultEvt.Merge_Fields__c       = 'Name,123,a@b.com';
+
+        Exception caughtEx = null;
+        Test.startTest();
+        try {
+            RES_SendEmailPlatformEventService.processEventsForDuplicationEmails(
+                new List<RES_Send_Email__e>{ evt, defaultEvt }
+            );
+        } catch (Exception e) {
+            caughtEx = e;
+        }
+        Test.stopTest();
+
+        Assert.isNull(caughtEx, 'Custom and default template events should coexist');
+    }
 }
