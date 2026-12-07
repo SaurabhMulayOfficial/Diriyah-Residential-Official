@@ -37,7 +37,7 @@ public without sharing class RES_LeadDeduplicationHandler {
 
     public static Map<String, Id> queueMapping = new Map<String, Id>();
 
-    public static void apply(List<lead> leadList){
+    public static void apply(List<lead> leadList, String RecordTypeName){
         if(leadList.isEmpty())return;
         List<LeadDuplicateWrapper> duplicateLeadsWrapper = getDuplicateLeads(leadList);
         duplicateLeadsWrapper = hydrateDuplicateWrapper(duplicateLeadsWrapper);
@@ -58,7 +58,7 @@ public without sharing class RES_LeadDeduplicationHandler {
         }
 
         System.debug(' Hydrated Duplicate Lead Wrapper ' + duplicateLeadsWrapper + 'Queue Names are ' + queueMapping);
-        runRuleEngine(duplicateLeadsWrapper);
+        runRuleEngine(duplicateLeadsWrapper, recordTypeName);
     }
 
     public static List<LeadDuplicateWrapper> getDuplicateLeads(List<Lead> inputLeads) {
@@ -68,13 +68,14 @@ public without sharing class RES_LeadDeduplicationHandler {
         if (inputLeads == null || inputLeads.isEmpty()) {
             return response;
         }
-        Id rtId_company = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('RES_Company').getRecordTypeId();
-        Id rtId_individual = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('RES_Individual').getRecordTypeId();
+
+        // Id rtId_company = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('RES_Company').getRecordTypeId();
+        // Id rtId_individual = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('RES_Individual').getRecordTypeId();
         
         for (Lead l : inputLeads) {
-            if(l.RecordTypeId != rtId_company && l.RecordTypeId != rtId_individual){
-                continue;
-            }
+            // if(l.RecordTypeId != rtId_company && l.RecordTypeId != rtId_individual){
+            //     continue;
+            // }
             response.add(new LeadDuplicateWrapper(l));
         }
 
@@ -181,7 +182,8 @@ public without sharing class RES_LeadDeduplicationHandler {
             String.isBlank(rule.Assigned_To__c) &&
             String.isBlank(rule.Block_Notification_Queue__c) &&
             String.isBlank(rule.Allow_Creation_Notify_Queue__c) &&
-            String.isBlank(rule.Lead_Status__c);
+            String.isBlank(rule.Lead_Status__c) &&
+            rule.Notify_Existing_Owner__c != true;
     }
 
     public static Boolean isBlockAndNotifyRule(Lead_Deduplication_Rule__mdt rule){
@@ -197,6 +199,16 @@ public without sharing class RES_LeadDeduplicationHandler {
                 String.isNotBlank(rule.Allow_Creation_Notify_User__c) &&
                 String.isNotBlank(rule.Allow_Creation_Notify_Queue__c) && 
                 String.isNotBlank(rule.Action__c) && String.isBlank(rule.Assigned_To__c) &&
+                String.isBlank(rule.Lead_Status__c));
+    }
+
+    // Block in every existing-lead status and notify the Block_Notification_Queue__c group (no fallback queue/assignment).
+    public static Boolean isBlockAlwaysAndNotifyRule(Lead_Deduplication_Rule__mdt rule){
+        return ((String.isNotBlank(rule.Block_Notification_Queue__c) || rule.Notify_Existing_Owner__c == true) &&
+                String.isBlank(rule.Allow_Creation_Notify_Queue__c) &&
+                String.isBlank(rule.Allow_Creation_Notify_User__c) &&
+                String.isNotBlank(rule.Action__c) && rule.Action__c.toUpperCase() == 'BLOCK' &&
+                String.isBlank(rule.Assigned_To__c) &&
                 String.isBlank(rule.Lead_Status__c));
     }
 
@@ -228,8 +240,53 @@ public without sharing class RES_LeadDeduplicationHandler {
         }
     }
 
-    public static void runRuleEngine(List<LeadDuplicateWrapper> input){
-        List<Lead_Deduplication_Rule__mdt> rules = new RES_LeadDeduplicationDAOLayer().getAllRules();
+    private static final String MERGE_DELIMITER = '~|~';
+
+    private static String getStatusLabel(String status){
+        Map<String, String> labels = new Map<String, String>{'01' => 'New', '02' => 'Active', '05' => 'Retired', 'Archive' => 'Archive'};
+        return labels.containsKey(status) ? labels.get(status) : status;
+    }
+
+    public static void publishBlockNotification(Lead_Deduplication_Rule__mdt rule, Lead inputLead, List<Lead> existingLeads, String displayExistingSource){
+        if(orgWideEmailAddressId == null) return;
+
+        RES_Send_Email__e event = new RES_Send_Email__e();
+        event.Group__c = rule.Block_Notification_Queue__c;
+        event.Type__c = 'Lead Duplication';
+        event.OrgWideAddressID__c = orgWideEmailAddressId;
+
+        String incomingName = inputLead.FirstName + ' ' + inputLead.LastName;
+        if(String.isBlank(rule.Notification_Template__c)){
+            event.Merge_Fields__c = incomingName + ',' + inputLead.MobilePhone + ',' + inputLead.Email;
+        } else {
+            Lead existing = existingLeads[0];
+            String existingUrl = URL.getOrgDomainUrl().toExternalForm() + '/' + existing.Id;
+            event.Template__c = rule.Notification_Template__c;
+            event.Merge_Fields__c = String.join(new List<String>{
+                incomingName, inputLead.MobilePhone, inputLead.Email,
+                existing.Name, displayExistingSource, getStatusLabel(existing.Status), existingUrl
+            }, MERGE_DELIMITER);
+        }
+
+        if(rule.Notify_Existing_Owner__c == true){
+            Set<String> ownerIds = new Set<String>();
+            for(Lead l : existingLeads){
+                if(String.valueOf(l.OwnerId).startsWith('005')){
+                    ownerIds.add(String.valueOf(l.OwnerId));
+                }
+            }
+            event.Recipient_User_Ids__c = String.join(new List<String>(ownerIds), ',');
+        }
+
+        try{
+            EventBus.publish(event);
+        }catch(Exception e){
+            System.debug('Error Publishing Send Email Platform Event ' + e.getMessage());
+        }
+    }
+
+    public static void runRuleEngine(List<LeadDuplicateWrapper> input, String recordTypeName){
+        List<Lead_Deduplication_Rule__mdt> rules = new RES_LeadDeduplicationDAOLayer().getAllRules(recordTypeName);
 
         Map<String, String> leadSourceMap = getLeadSourceMap();
 
@@ -299,6 +356,20 @@ public without sharing class RES_LeadDeduplicationHandler {
                     if(isOnlyBlockRule(rule)){
                         System.debug('Simply Blocking by rule');
                         inputLead.addError('Please review duplicates, The incoming Lead has '+ displayIncomingSource +' as Source and the existing duplicate Lead has ' + displayExistingSource + ' as a Source.');
+                        break;
+                    }
+
+                    //Block (any existing status) + Notify group
+                    if(isBlockAlwaysAndNotifyRule(rule)){
+                        if(incomingSource == 'Z09' && existingSource == 'Z09'){
+                            String existingRM = getRmId(existingLeadsByExistingSource);
+                            if(String.isNotBlank(existingRM) && String.valueOf(inputLead.OwnerId) == existingRM){
+                                inputLead.addError('Please review duplicates, The incoming Lead has '+ displayIncomingSource +' as Source and the existing duplicate Lead has ' + displayExistingSource + ' as a Source.');
+                                break;
+                            }
+                        }
+                        publishBlockNotification(rule, inputLead, existingLeadsByExistingSource, displayExistingSource);
+                        inputLead.addError(SYSTEM.Label.RES_Duplicate_Lead_Block_Notification);
                         break;
                     }
 

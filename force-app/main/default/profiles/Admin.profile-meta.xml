@@ -286,11 +286,11 @@
         <apexClass>RES_DefaultPlanPriceServiceTest</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-     <flowAccesses>
+    <flowAccesses>
         <flow>RES_Contract_AfterSave_Populate_CompanySignedDate_Hijri</flow>
         <enabled>true</enabled>
     </flowAccesses>
-     <flowAccesses>
+    <flowAccesses>
         <flow>RES_Generate_SPA</flow>
         <enabled>true</enabled>
     </flowAccesses>
@@ -1688,7 +1688,7 @@
         <field>ContractItemPrice.Price</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>ContractItemPrice.RES_Product__c</field>
         <readable>true</readable>
@@ -1793,7 +1793,7 @@
         <field>Quote.RES_Cancellation_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Quote.RES_Financial_Compensation__c</field>
         <readable>true</readable>
@@ -1898,7 +1898,7 @@
         <field>ContentVersion.RES_Document_Label__c</field>
         <readable>true</readable>
     </fieldPermissions>
-      <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Account.RES_Country_Arabic__c</field>
         <readable>true</readable>
@@ -2458,7 +2458,7 @@
         <field>Event.RES_Is_Overdue_Task__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Lead.LES_Event_Year__c</field>
         <readable>true</readable>
@@ -2493,7 +2493,7 @@
         <field>Lead.LES_RFP_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Lead.RES_Nationality_Arabic__c</field>
         <readable>true</readable>
@@ -3158,10 +3158,24 @@
         <field>RES_File_Type__mdt.RES_Object_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
-
     <fieldPermissions>
         <editable>true</editable>
         <field>Lead_Deduplication_Rule__mdt.Action__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead_Deduplication_Rule__mdt.Notify_Existing_Owner__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead_Deduplication_Rule__mdt.Notification_Template__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead_Deduplication_Rule__mdt.Record_Types__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3202,7 +3216,7 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Opportunity.ExpectedRevenue  </field>
+        <field>Opportunity.ExpectedRevenue </field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -3525,6 +3539,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>RES_Send_Email__e.Group__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>RES_Send_Email__e.Template__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>RES_Send_Email__e.Recipient_User_Ids__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6283,16 +6307,10 @@
         <recordType>Contact.RES_Company</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
-    <recordTypeVisibilities>
-        <default>false</default>
-        <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
-        <visible>true</visible>
-    </recordTypeVisibilities>
-    <recordTypeVisibilities>
-        <default>false</default>
-        <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
-        <visible>true</visible>
-    </recordTypeVisibilities>
+    <recordTypeVisibilities>         <default>false</default>         <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
+            <visible>true</visible>     </recordTypeVisibilities>     <recordTypeVisibilities>
+            <default>false</default>         <recordType>Lead.LES_Non_Government_Commercial_Leasing</recordType>
+            <visible>true</visible>     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>false</default>
         <recordType>Lead.RES_Company</recordType>
@@ -6383,7 +6401,7 @@
     <tabVisibilities>
         <tab>RES_Project_Completion_Report__c</tab>
         <visibility>DefaultOn</visibility>
-    </tabVisibilities>    
+    </tabVisibilities>
     <tabVisibilities>
         <tab>RES_Integration_Log__c</tab>
         <visibility>DefaultOn</visibility>

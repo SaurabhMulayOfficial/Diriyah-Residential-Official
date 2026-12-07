@@ -45,9 +45,11 @@ public without sharing class RES_LeadDeduplicationDAOLayer extends RES_BaseDAOLa
         return 'Lead_Deduplication_Rule__mdt';
     }
 
-    public List<Lead_Deduplication_Rule__mdt> getAllRules(){
-        String soql = 'SELECT Action__c , Lead_Status__c, Assigned_To__c , Source__c, Allow_Creation_Notify_Queue__c, Block_Notification_Queue__c, Allow_Creation_Notify_User__c FROM Lead_Deduplication_Rule__mdt';
-        return (List<Lead_Deduplication_Rule__mdt>) executeQuery(soql, 'getAllRules', true, null, AccessLevel.SYSTEM_MODE);
+    public List<Lead_Deduplication_Rule__mdt> getAllRules(String recordTypeName){
+        Map<String, Object> bindVars = new Map<String, Object>();
+        bindVars.put('recordTypeName', recordTypeName);
+        String soql = 'SELECT Action__c , Record_Types__c, Lead_Status__c, Assigned_To__c , Source__c, Allow_Creation_Notify_Queue__c, Block_Notification_Queue__c, Allow_Creation_Notify_User__c, Notify_Existing_Owner__c, Notification_Template__c FROM Lead_Deduplication_Rule__mdt WHERE Record_Types__c = :recordTypeName';
+        return (List<Lead_Deduplication_Rule__mdt>) executeQuery(soql, 'getAllRules'+recordTypeName, true, bindVars, AccessLevel.SYSTEM_MODE);
     }
     
 }

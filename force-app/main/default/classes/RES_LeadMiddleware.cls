@@ -39,12 +39,22 @@ public with sharing class RES_LeadMiddleware {
                 resLeads.add(l);
             }
         }
-
-        if (!resLeads.isEmpty() && !RES_Config_Switch__c.getOrgDefaults().RES_Triggers_Off__c) {
-            new RES_LeadTriggerHandler().setContext(resLeads, oldMapFor(resLeads)).run();
+        try{
+            if (!resLeads.isEmpty() && !RES_Config_Switch__c.getOrgDefaults().RES_Triggers_Off__c) {
+                new RES_LeadTriggerHandler().setContext(resLeads, oldMapFor(resLeads)).run();
+            }
         }
-        if (!lesLeads.isEmpty() && !LES_Config_Switch__c.getOrgDefaults().LES_Triggers_Off__c) {
-            new LES_LeadTriggerHandler().setContext(lesLeads, oldMapFor(lesLeads)).run();
+        catch (Exception e) {
+            System.debug('Error occurred while processing residential leads: ' + e.getMessage());
+        }
+
+        try{
+            if (!lesLeads.isEmpty() && !LES_Config_Switch__c.getOrgDefaults().LES_Triggers_Off__c) {
+                new LES_LeadTriggerHandler().setContext(lesLeads, oldMapFor(lesLeads)).run();
+            }
+        }
+        catch (Exception e) {
+            System.debug('Error occurred while processing commercial leads: ' + e.getMessage());
         }
     }
 
