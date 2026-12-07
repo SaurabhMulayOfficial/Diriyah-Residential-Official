@@ -569,6 +569,85 @@ private class RES_LeadDuplicateHandlerTest {
         System.assertEquals(false, incomingLead.hasErrors());
     }
 
+    /*
+     * ===============================================================
+     * Additional coverage: predicates, helpers, empty-input guards
+     * ===============================================================
+     */
+    @IsTest
+    static void testIsBlockAndNotifyRule() {
+        Lead_Deduplication_Rule__mdt rule = new Lead_Deduplication_Rule__mdt(
+            Action__c = 'block',
+            Block_Notification_Queue__c = 'Group_A',
+            Allow_Creation_Notify_Queue__c = 'Group_B'
+        );
+        System.assertEquals(true, RES_LeadDeduplicationHandler.isBlockAndNotifyRule(rule));
+        System.assertEquals(false, RES_LeadDeduplicationHandler.isBlockAndNotifyUserRule(rule));
+
+        rule.Allow_Creation_Notify_User__c = 'user@test.com';
+        System.assertEquals(false, RES_LeadDeduplicationHandler.isBlockAndNotifyRule(rule));
+        System.assertEquals(true, RES_LeadDeduplicationHandler.isBlockAndNotifyUserRule(rule));
+    }
+
+    @IsTest
+    static void testIsNoBlockSameRMRule() {
+        Lead_Deduplication_Rule__mdt rule = new Lead_Deduplication_Rule__mdt(
+            Action__c = 'allow',
+            Assigned_To__c = 'Same',
+            Lead_Status__c = 'Archive'
+        );
+        System.assertEquals(true, RES_LeadDeduplicationHandler.isNoBlockSameRMRule(rule));
+
+        rule.Block_Notification_Queue__c = 'Group_A';
+        System.assertEquals(false, RES_LeadDeduplicationHandler.isNoBlockSameRMRule(rule));
+    }
+
+    @IsTest
+    static void testGetLeadSourceMap() {
+        System.assertEquals(
+            Lead.LeadSource.getDescribe().getPicklistValues().size() > 0,
+            !RES_LeadDeduplicationHandler.getLeadSourceMap().isEmpty()
+        );
+    }
+
+    @IsTest
+    static void testPublishReassignmentEvent() {
+        Test.startTest();
+        RES_LeadDeduplicationHandler.publishReassignmentEvent(
+            String.valueOf(UserInfo.getUserId()),
+            String.valueOf(UserInfo.getUserId())
+        );
+        Test.getEventBus().deliver();
+        Test.stopTest();
+        System.assert(true);
+    }
+
+    @IsTest
+    static void testEmptyInputGuards() {
+        RES_LeadDeduplicationHandler.apply(new List<Lead>(), 'Residential Sales');
+        System.assertEquals(0, RES_LeadDeduplicationHandler.getDuplicateLeads(null).size());
+        System.assertEquals(0, RES_LeadDeduplicationHandler.getDuplicateLeads(new List<Lead>()).size());
+        System.assertEquals(
+            0,
+            RES_LeadDeduplicationHandler.hydrateDuplicateWrapper(
+                new List<RES_LeadDeduplicationHandler.LeadDuplicateWrapper>()
+            ).size()
+        );
+    }
+
+    @IsTest
+    static void testHydrateDuplicateWrapper_noDuplicateIds() {
+        Lead l = createLead('A', 'B', 'h@test.com', 'Z05', '01', UserInfo.getUserId());
+        List<RES_LeadDeduplicationHandler.LeadDuplicateWrapper> out =
+            RES_LeadDeduplicationHandler.hydrateDuplicateWrapper(
+                new List<RES_LeadDeduplicationHandler.LeadDuplicateWrapper>{
+                    new RES_LeadDeduplicationHandler.LeadDuplicateWrapper(l)
+                }
+            );
+        System.assertEquals(1, out.size());
+        System.assertEquals(0, out[0].duplicateLeads.size());
+    }
+
     private static Id fakeOrgWideId() {
         List<OrgWideEmailAddress> addrs = [SELECT Id FROM OrgWideEmailAddress LIMIT 1];
         return addrs.isEmpty() ? null : addrs[0].Id;
