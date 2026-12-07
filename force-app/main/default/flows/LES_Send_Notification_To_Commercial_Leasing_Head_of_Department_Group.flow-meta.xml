@@ -3,6 +3,22 @@
     <apiVersion>67.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
+        <name>Copy_1_of_Set_Lead_Owner_Name</name>
+        <label>Set Lead Owner Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>ownerName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Lead_Owner_Queue.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Proposed_User</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Populate_Merge_Fields</name>
         <label>Populate Merge Fields</label>
         <locationX>0</locationX>
@@ -25,7 +41,7 @@
             <assignToReference>mergeFields</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>Get_Lead_Owner.Name</elementReference>
+                <elementReference>ownerName</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -46,6 +62,72 @@
             <targetReference>Send_Notification_To_Public_Group</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Set_Lead_Owner_Name</name>
+        <label>Set Lead Owner Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>ownerName</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Lead_Owner_User.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Lead_Owner_Queue</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Copy_1_of_Null_Check</name>
+        <label>Null Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Proposed_User</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Copy_1_of_Not_Null</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead_Owner_Queue</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Copy_1_of_Set_Lead_Owner_Name</targetReference>
+            </connector>
+            <label>Not Null</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Null_Check</name>
+        <label>Null Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Lead_Owner_Queue</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Not_Null</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead_Owner_User</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Lead_Owner_Name</targetReference>
+            </connector>
+            <label>Not Null</label>
+        </rules>
+    </decisions>
     <environments>Default</environments>
     <formulas>
         <name>approvalWorkItemURL</name>
@@ -67,7 +149,7 @@
     <formulas>
         <name>currentLeadOwnerName</name>
         <dataType>String</dataType>
-        <expression>{!Get_Lead_Owner.Name}</expression>
+        <expression>{!Get_Lead_Owner_User.Name}</expression>
     </formulas>
     <formulas>
         <name>recordURL</name>
@@ -137,7 +219,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Lead_Owner</targetReference>
+            <targetReference>Get_Lead_Owner_User</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -152,13 +234,34 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
-        <name>Get_Lead_Owner</name>
-        <label>Get Lead Owner</label>
+        <name>Get_Lead_Owner_Queue</name>
+        <label>Get Lead Owner (Queue)</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Proposed_User</targetReference>
+            <targetReference>Copy_1_of_Null_Check</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Lead.OwnerId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Lead_Owner_User</name>
+        <label>Get Lead Owner (User)</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Null_Check</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -290,6 +393,13 @@
         <name>mergeFields</name>
         <dataType>String</dataType>
         <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>ownerName</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>

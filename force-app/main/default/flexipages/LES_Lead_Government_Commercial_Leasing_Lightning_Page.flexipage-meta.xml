@@ -56,7 +56,7 @@
                         <valueListItems>
                             <value>Lead.LES_Accept_Lead</value>
                             <visibilityRule>
-                                <booleanFilter>1 AND 2</booleanFilter>
+                                <booleanFilter>1 AND 2 AND 3</booleanFilter>
                                 <criteria>
                                     <leftValue>{!$User.Profile.Name}</leftValue>
                                     <operator>EQUAL</operator>
@@ -66,6 +66,11 @@
                                     <leftValue>{!$Permission.CustomPermission.LES_Accept_Lead_Button_Visibility}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>true</rightValue>
+                                </criteria>
+                                <criteria>
+                                    <leftValue>{!Record.LeadSource}</leftValue>
+                                    <operator>NE</operator>
+                                    <rightValue>Z05</rightValue>
                                 </criteria>
                             </visibilityRule>
                         </valueListItems>
