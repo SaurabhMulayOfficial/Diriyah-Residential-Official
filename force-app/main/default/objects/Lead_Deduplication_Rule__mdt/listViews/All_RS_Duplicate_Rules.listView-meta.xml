@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All_RS_Duplicate_Rules</fullName>
+    <columns>MasterLabel</columns>
+    <columns>DeveloperName</columns>
+    <columns>Action__c</columns>
+    <columns>Allow_Creation_Notify_Queue__c</columns>
+    <columns>Allow_Creation_Notify_User__c</columns>
+    <columns>Assigned_To__c</columns>
+    <columns>Block_Notification_Queue__c</columns>
+    <columns>Lead_Status__c</columns>
+    <columns>Source__c</columns>
+    <columns>Record_Types__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Record_Types__c</field>
+        <operation>contains</operation>
+        <value>Residential Sales</value>
+    </filters>
+    <label>All RS Duplicate Rules</label>
+    <language>en_US</language>
+</ListView>
