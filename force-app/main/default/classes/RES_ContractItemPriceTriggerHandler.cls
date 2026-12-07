@@ -5,6 +5,12 @@ public with sharing class RES_ContractItemPriceTriggerHandler extends RES_BaseTr
     protected override void beforeInsert() {
         RES_InstallmentDueDateService.populateContractItemPriceDueDates((List<ContractItemPrice>) Trigger.new);
         RES_ContractItemPriceServices.populateServiceChargePrices((List<ContractItemPrice>) Trigger.new);
+        RES_ContractItemPriceServices.populatePriceInWords((List<ContractItemPrice>) Trigger.new, null);
+    }
+
+    protected override void beforeUpdate() {
+        RES_ContractItemPriceServices.populatePriceInWords(
+            (List<ContractItemPrice>) Trigger.new, (Map<Id, ContractItemPrice>) Trigger.oldMap);
     }
 
     protected override void afterInsert() {
@@ -28,6 +34,7 @@ public with sharing class RES_ContractItemPriceTriggerHandler extends RES_BaseTr
         // No isRunning guard: the services only write to Contract, and CIPs are inserted in several
         // DMLs per transaction (CreateContract action, then the installment flow).
         RES_ContractItemPriceServices.updateFinalPaymentOnContract(newCIPs);
+        RES_ContractItemPriceServices.populateCompanySigner(newCIPs, null);
         RES_ContractItemPriceServices.syncContracts(newCIPs);
     }
 
@@ -36,6 +43,7 @@ public with sharing class RES_ContractItemPriceTriggerHandler extends RES_BaseTr
         if (isRunning) return;
         isRunning = true;
         RES_ContractItemPriceServices.updateFinalPaymentOnContract(newCIPs);
+        RES_ContractItemPriceServices.populateCompanySigner(newCIPs, Trigger.oldMap == null ? null : (Map<Id, ContractItemPrice>) Trigger.oldMap);
     }
 
     @TestVisible
