@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <hasActivationRequired>false</hasActivationRequired>
-    <label>Diriyah Commercial Leasing Department Head</label>
-    <license>Salesforce</license>
-    <classAccesses>
-        <apexClass>RES_FileTypeMdtService</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>RES_UploadDocumentClass</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
-        <name>RES_File_Type__mdt</name>
-    </customMetadataTypeAccesses>
+	<hasActivationRequired>false</hasActivationRequired>
+	<label>Diriyah Commercial Leasing Department Head</label>
+	<license>Salesforce</license>
+	<classAccesses>
+		<apexClass>RES_FileTypeMdtService</apexClass>
+		<enabled>true</enabled>
+	</classAccesses>
+	<classAccesses>
+		<apexClass>RES_UploadDocumentClass</apexClass>
+		<enabled>true</enabled>
+	</classAccesses>
+	<customMetadataTypeAccesses>
+		<enabled>true</enabled>
+		<name>RES_File_Type__mdt</name>
+	</customMetadataTypeAccesses>
     <customPermissions>
         <enabled>true</enabled>
-        <name>RES_Show_Document_Section</name>
+        <name>LES_Reassign_Lead_Button_Visibility</name>
     </customPermissions>
     <fieldPermissions>
         <editable>false</editable>
