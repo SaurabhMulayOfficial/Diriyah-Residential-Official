@@ -1,27 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Convert_Created_Date_to_Hijri</name>
-        <label>Convert Created Date to Hijri</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>RES_HijriDateUtility</actionName>
-        <actionType>apex</actionType>
-        <connector>
-            <targetReference>Assign_Created_Date_Hijri</targetReference>
-        </connector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>gregorianDateTime</name>
-            <value>
-                <elementReference>$Record.CreatedDate</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>RES_HijriDateUtility</nameSegment>
-        <offset>0</offset>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </actionCalls>
-    <actionCalls>
         <name>Convert_to_Hijri_Date</name>
         <label>Convert to Hijri Date</label>
         <locationX>0</locationX>
@@ -79,22 +58,6 @@
         </connector>
     </assignments>
     <assignments>
-        <name>Assign_Created_Date_Hijri</name>
-        <label>Assign Created Date (Hijri)</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>$Record.RES_CreatedDate_Arabic__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Convert_Created_Date_to_Hijri.hijriDateText</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Logic_To_Run</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
         <name>Clear_Company_Signed_Date_Hijri</name>
         <label>Clear Company Signed Date (Hijri)</label>
         <locationX>0</locationX>
@@ -107,38 +70,6 @@
             <targetReference>Update_Triggering_Contract</targetReference>
         </connector>
     </assignments>
-    <decisions>
-        <name>Check_Created_Date_Arabic</name>
-        <label>Check Created Date Arabic</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Logic_To_Run</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Already Populated</defaultConnectorLabel>
-        <rules>
-            <name>Created_Date_Arabic_Empty</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.CreatedDate</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.RES_CreatedDate_Arabic__c</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Convert_Created_Date_to_Hijri</targetReference>
-            </connector>
-            <label>Created Date Arabic Empty</label>
-        </rules>
-    </decisions>
     <decisions>
         <name>Check_Flow_Switch</name>
         <label>Check Flow Switch</label>
@@ -156,7 +87,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Check_Created_Date_Arabic</targetReference>
+                <targetReference>Logic_To_Run</targetReference>
             </connector>
             <label>Flow Switch is On</label>
         </rules>
@@ -173,6 +104,13 @@
         <rules>
             <name>Hijri_Date</name>
             <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <conditions>
                 <leftValueReference>$Record.CompanySignedDate</leftValueReference>
                 <operator>IsNull</operator>
@@ -195,6 +133,13 @@
         <rules>
             <name>Hijri_Date_Cleared</name>
             <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
             <conditions>
                 <leftValueReference>$Record.CompanySignedDate</leftValueReference>
                 <operator>IsNull</operator>
@@ -272,14 +217,7 @@
         <connector>
             <targetReference>Check_Flow_Switch</targetReference>
         </connector>
-        <filterLogic>(1 OR 2 OR 3 OR 4 OR 5) And 6</filterLogic>
-        <filters>
-            <field>CompanySignedDate</field>
-            <operator>IsNull</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
+        <filterLogic>(1 OR 2 OR 3) And 4</filterLogic>
         <filters>
             <field>RES_PAR_Nationality__c</field>
             <operator>IsNull</operator>
@@ -297,13 +235,6 @@
         <filters>
             <field>CompanySignedDate</field>
             <operator>IsChanged</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <filters>
-            <field>RES_CreatedDate_Arabic__c</field>
-            <operator>IsNull</operator>
             <value>
                 <booleanValue>true</booleanValue>
             </value>

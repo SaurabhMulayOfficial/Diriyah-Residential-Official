@@ -48,7 +48,7 @@
                 <contextAttributeMappings>
                     <contextAttrHydrationDetails>
                         <objectName>Contract</objectName>
-                        <queryAttribute>RES_CreatedDate_Arabic__c</queryAttribute>
+                        <queryAttribute>RES_Document_CreatedDate_Arabic__c</queryAttribute>
                     </contextAttrHydrationDetails>
                     <contextAttribute>RES_CreatedDateAR</contextAttribute>
                     <contextInputAttributeName>RES_CreatedDateAR</contextInputAttributeName>
@@ -752,6 +752,22 @@
                     </contextAttrHydrationDetails>
                     <contextAttribute>RES_FinalAmount</contextAttribute>
                     <contextInputAttributeName>RES_FinalAmount</contextInputAttributeName>
+                </contextAttributeMappings>
+                <contextAttributeMappings>
+                    <contextAttrHydrationDetails>
+                        <objectName>Contract</objectName>
+                        <queryAttribute>RES_Document_Reservation_Amount__c</queryAttribute>
+                    </contextAttrHydrationDetails>
+                    <contextAttribute>RES_ReservationAmount</contextAttribute>
+                    <contextInputAttributeName>RES_ReservationAmount</contextInputAttributeName>
+                </contextAttributeMappings>
+                <contextAttributeMappings>
+                    <contextAttrHydrationDetails>
+                        <objectName>Contract</objectName>
+                        <queryAttribute>RES_Document_Total_Amount_Received__c</queryAttribute>
+                    </contextAttrHydrationDetails>
+                    <contextAttribute>RES_DepositAmount</contextAttribute>
+                    <contextInputAttributeName>RES_DepositAmount</contextInputAttributeName>
                 </contextAttributeMappings>
                 <contextNode>Contract</contextNode>
                 <object>Contract</object>
@@ -2880,6 +2896,16 @@
                 <transient>false</transient>
                 <value>false</value>
             </contextAttributes>
+            <contextAttributes>
+                <customMappingAllowed>false</customMappingAllowed>
+                <dataType>string</dataType>
+                <fieldType>inputoutput</fieldType>
+                <key>false</key>
+                <localizationDisabled>false</localizationDisabled>
+                <title>RES_ReservationAmount</title>
+                <transient>false</transient>
+                <value>false</value>
+            </contextAttributes>
             <customMappingAllowed>false</customMappingAllowed>
             <displayName>Contract</displayName>
             <title>Contract</title>
@@ -3512,13 +3538,13 @@
         </contextNodes>
         <isActive>false</isActive>
         <startDate>2026-10-13 00:00:00</startDate>
-        <versionNumber>44</versionNumber>
+        <versionNumber>19</versionNumber>
     </contextDefinitionVersions>
     <contextTtl>10</contextTtl>
     <hasSystemTags>false</hasSystemTags>
     <isProtected>false</isProtected>
     <isTransformationEnabled>false</isTransformationEnabled>
     <masterLabel>RES_Documents_Definition</masterLabel>
-    <releaseVersion>264.14.2</releaseVersion>
+    <releaseVersion>264.14.3</releaseVersion>
     <title>RES_Documents_Definition</title>
 </ContextDefinition>

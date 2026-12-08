@@ -439,6 +439,10 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         }
 
         if (this.isLeasing) {
+            if (!this.leadSourceValue) {
+                validationErrors.LeadSource = 'Lead Source is required.';
+                isValid = false;
+            }
             if (this.showLeaseDescription && !this.leaseDescriptionValue.trim()) {
                 validationErrors.Description = 'Description is required when Type of Lease is Other.';
                 isValid = false;

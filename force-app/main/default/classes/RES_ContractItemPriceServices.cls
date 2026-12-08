@@ -92,6 +92,28 @@ public with sharing class RES_ContractItemPriceServices {
         return cfg == null ? null : cfg.MasterLabel;
     }
 
+    // Email set on the config record (per org); used only to choose between several active users in the same role.
+    private static String signerEmail(String configName) {
+        RES_Contract_Signer_Config__mdt cfg = RES_Contract_Signer_Config__mdt.getInstance(configName);
+        return cfg == null || String.isBlank(cfg.RES_Signer_Email__c) ? null : cfg.RES_Signer_Email__c.trim();
+    }
+
+    // One active user in the role -> that user. Several -> the one whose email matches the config email, only if exactly one matches. Otherwise null.
+    @TestVisible
+    private static Id pickSigner(List<User> roleUsers, String configEmail) {
+        if (roleUsers == null || roleUsers.isEmpty()) return null;
+        if (roleUsers.size() == 1) return roleUsers[0].Id;
+        if (String.isBlank(configEmail)) return null;
+        Id match;
+        for (User u : roleUsers) {
+            if (u.Email != null && u.Email.equalsIgnoreCase(configEmail)) {
+                if (match != null) return null;
+                match = u.Id;
+            }
+        }
+        return match;
+    }
+
     /**
      * Unit CIP after insert / Price change: sets the Contract's Company Signed By by Unit price
      * (>= 100M -> GCEO, otherwise CBDU) and Company Signed Date (Contract creation date) at the moment Company Signed By is populated.
@@ -113,12 +135,12 @@ public with sharing class RES_ContractItemPriceServices {
         Decimal gceoThreshold = signatureThreshold();
         if (String.isBlank(gceoRole) || String.isBlank(cbduRole) || gceoThreshold == null) return;
         Map<String, List<User>> usersByRole = new Map<String, List<User>>{ gceoRole => new List<User>(), cbduRole => new List<User>() };
-        for (User u : [SELECT Id, UserRole.DeveloperName FROM User
+        for (User u : [SELECT Id, Email, UserRole.DeveloperName FROM User
                        WHERE IsActive = true AND UserRole.DeveloperName IN :usersByRole.keySet() WITH SYSTEM_MODE]) {
             usersByRole.get(u.UserRole.DeveloperName).add(u);
         }
-        Id gceoId = usersByRole.get(gceoRole).size() == 1 ? usersByRole.get(gceoRole)[0].Id : null;
-        Id cbduId = usersByRole.get(cbduRole).size() == 1 ? usersByRole.get(cbduRole)[0].Id : null;
+        Id gceoId = pickSigner(usersByRole.get(gceoRole), signerEmail('GCEO'));
+        Id cbduId = pickSigner(usersByRole.get(cbduRole), signerEmail('CBDU'));
 
         List<Contract> toUpdate = new List<Contract>();
         for (Contract c : [SELECT Id, CompanySignedId, CompanySignedDate, CreatedDate FROM Contract
@@ -135,6 +157,7 @@ public with sharing class RES_ContractItemPriceServices {
             // Date is set to the Contract creation date at the moment Company Signed By is populated.
             if (upd.CompanySignedId != null && c.CompanySignedDate == null) {
                 upd.CompanySignedDate = c.CreatedDate.date();
+                upd.RES_CompanySignedDate_Arabic__c = RES_HijriDateUtility.toHijriString(c.CreatedDate.date());
             }
             if (changed) toUpdate.add(upd);
         }

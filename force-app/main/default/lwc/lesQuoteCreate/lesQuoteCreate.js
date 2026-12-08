@@ -4,6 +4,7 @@ import { CloseActionScreenEvent } from 'lightning/actions';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import getQuoteRecordTypeId from '@salesforce/apex/LES_QuoteCreateController.getQuoteRecordTypeId';
+import RFP_REQUIRED_MESSAGE from '@salesforce/label/c.LES_RFP_Number_Required_For_Quote';
 import OPPORTUNITY_RECORD_TYPE_NAME from '@salesforce/schema/Opportunity.RecordType.DeveloperName';
 import OPPORTUNITY_RFP_NUMBER from '@salesforce/schema/Opportunity.LES_RFP_Number__c';
 
@@ -75,8 +76,12 @@ export default class LesQuoteCreate extends NavigationMixin(LightningElement) {
         return !this.errorMessage && !this.isDataLoaded;
     }
 
+    get isRfpMissing() {
+        return this.showRfpNumber && !this.rfpNumber;
+    }
+
     get showForm() {
-        return this.isDataLoaded && !!this.quoteRecordTypeId;
+        return this.isDataLoaded && !!this.quoteRecordTypeId && !this.isRfpMissing;
     }
 
     get showUnsupportedMessage() {
@@ -84,6 +89,9 @@ export default class LesQuoteCreate extends NavigationMixin(LightningElement) {
     }
 
     get unsupportedMessage() {
+        if (this.config && this.quoteRecordTypeId && this.isRfpMissing) {
+            return RFP_REQUIRED_MESSAGE;
+        }
         return this.config ? ERROR_QUOTE_RECORD_TYPE_UNAVAILABLE : ERROR_UNSUPPORTED_RECORD_TYPE;
     }
 
