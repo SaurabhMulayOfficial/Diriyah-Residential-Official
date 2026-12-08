@@ -1,5 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Add_Working_Days</name>
+        <label>Add Working Days</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>LES_AddWorkingDays</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Assignment_Populate_Broker_Lead_Protection_Fields</targetReference>
+        </connector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>baseDate</name>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>workingDays</name>
+        </inputParameters>
+        <nameSegment>LES_AddWorkingDays</nameSegment>
+        <offset>0</offset>
+        <outputParameters>
+            <assignToReference>varProtectionEndDate</assignToReference>
+            <name>output</name>
+        </outputParameters>
+    </actionCalls>
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
@@ -30,6 +58,43 @@
         </assignmentItems>
         <connector>
             <targetReference>Update_Lead</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Assignment_Populate_Broker_Lead_Protection_Fields</name>
+        <label>Assignment Populate Broker Lead Protection Fields</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.LES_Broker_Lead_Protection_Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Active</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.LES_Protection_Start_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.LES_Protection_End_Date__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>varProtectionEndDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Assign_Lead_Data</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -229,7 +294,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Assign_Lead_Data</targetReference>
+            <targetReference>Decision_Populate_Broker_Lead_Protection_Fields</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -376,6 +441,38 @@
                 <targetReference>Copy_1_of_Set_Lead_Owner_Name</targetReference>
             </connector>
             <label>Not null</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Decision_Populate_Broker_Lead_Protection_Fields</name>
+        <label>Decision Populate Broker Lead Protection Fields?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Assign_Lead_Data</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Required</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead_Record.LeadSource</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Z05</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>Get_Lead_Record.LES_Broker_Lead_Protection_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Not Started</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Add_Working_Days</targetReference>
+            </connector>
+            <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
@@ -758,5 +855,12 @@
         <value>
             <stringValue>Lead Owner Change Request Rejected</stringValue>
         </value>
+    </variables>
+    <variables>
+        <name>varProtectionEndDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
     </variables>
 </Flow>
