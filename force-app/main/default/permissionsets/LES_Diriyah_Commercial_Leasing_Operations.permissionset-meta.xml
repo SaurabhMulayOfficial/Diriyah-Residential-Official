@@ -274,6 +274,41 @@
         <field>Lead.RES_Proposed_User__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.LES_RFP_Number__c</field>
+        <readable>true</readable>
+     </fieldPermissions>
+     <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.LES_Event_Year__c</field>
+        <readable>true</readable>
+        </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.LES_Event_Description__c</field>
+         <readable>true</readable>
+     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.LeadSource</field>
+        <readable>true</readable>
+    </fieldPermissions>
+      <fieldPermissions>
+          <editable>true</editable>
+          <field>Account.LES_Account_Type__c</field>
+          <readable>true</readable>
+       </fieldPermissions>
+        <fieldPermissions>
+            <editable>true</editable>
+            <field>Account.LES_Customer_Type__c</field>
+            <readable>true</readable>
+        </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Account.LES_Commercial_Leasing_Account__c</field>
+            <readable>true</readable>
+        </fieldPermissions>
     <recordTypeVisibilities>
         <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
         <visible>true</visible>

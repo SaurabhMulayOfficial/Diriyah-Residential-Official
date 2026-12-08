@@ -5,6 +5,7 @@ import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import getQuoteRecordTypeId from '@salesforce/apex/LES_QuoteCreateController.getQuoteRecordTypeId';
 import OPPORTUNITY_RECORD_TYPE_NAME from '@salesforce/schema/Opportunity.RecordType.DeveloperName';
+import OPPORTUNITY_RFP_NUMBER from '@salesforce/schema/Opportunity.LES_RFP_Number__c';
 
 const RECORD_TYPE_CONFIG = {
     LES_Government_Commercial_Leasing: {
@@ -31,12 +32,14 @@ export default class LesQuoteCreate extends NavigationMixin(LightningElement) {
     errorMessage = '';
 
     recordTypeDeveloperName;
+    rfpNumber;
     isOpportunityLoaded = false;
 
-    @wire(getRecord, { recordId: '$recordId', fields: [OPPORTUNITY_RECORD_TYPE_NAME] })
+    @wire(getRecord, { recordId: '$recordId', fields: [OPPORTUNITY_RECORD_TYPE_NAME, OPPORTUNITY_RFP_NUMBER] })
     wiredOpportunity({ data, error }) {
         if (data) {
             this.recordTypeDeveloperName = getFieldValue(data, OPPORTUNITY_RECORD_TYPE_NAME);
+            this.rfpNumber = getFieldValue(data, OPPORTUNITY_RFP_NUMBER);
             this.isOpportunityLoaded = true;
         } else if (error) {
             this.errorMessage = 'Unable to read the opportunity. Please refresh and try again.';

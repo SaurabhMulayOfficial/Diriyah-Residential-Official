@@ -298,7 +298,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
     handleMobileChange(event) {
         this.mobileLocalValue = event.detail.phone || '';
         this.mobileCountryCode = event.detail.countryCode || '+966';
-        this.mobileValue = event.detail.fullPhoneNumber || '';
+        this.mobileValue = event.detail.phone ? (event.detail.fullPhoneNumber || '') : '';
         this.clearFieldError('MobilePhone');
     }
 
@@ -420,7 +420,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
             this.mobileLocalValue = mobileComponent.phone || '';
             this.mobileCountryCode = mobileComponent.countryCode || '+966';
-            this.mobileValue = mobileComponent.fullPhoneNumber || '';
+            this.mobileValue = mobileComponent.phone ? (mobileComponent.fullPhoneNumber || '') : '';
 
             if (!mobileValidation.isValid) {
                 isValid = false;
@@ -843,6 +843,11 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
     get showLeaseDescription() {
         return this.isLeasing && this.typeOfLeaseValue === 'Other';
+    }
+
+    // Leasing leads need Email OR Mobile (checked in validate); Residential keeps Mobile mandatory.
+    get isMobileRequired() {
+        return !this.isLeasing;
     }
 
     get showGender() {
