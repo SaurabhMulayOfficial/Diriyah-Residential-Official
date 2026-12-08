@@ -3,19 +3,6 @@
     <apiVersion>65.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
-        <name>Set_Referral_Owner</name>
-        <label>Set Referral Owner</label>
-        <locationX>176</locationX>
-        <locationY>683</locationY>
-        <assignmentItems>
-            <assignToReference>$Record.OwnerId</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Get_Referral_Queue.Id</elementReference>
-            </value>
-        </assignmentItems>
-    </assignments>
-    <assignments>
         <name>Use_Default_Row</name>
         <label>Use Default Row</label>
         <locationX>380</locationX>
@@ -111,15 +98,15 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Set_Referral_Owner</targetReference>
+                <targetReference>Publish_Ownership_Reassignment_Event</targetReference>
             </connector>
             <label>Yes, Queue Found</label>
         </rules>
     </decisions>
-    <description>DIR-2068. When a Commercial Leasing lead is set to Referred to Leasing, the owner becomes the queue configured for the chosen Occupancy Type in LES_Referral_Routing__mdt (row Default is the fallback). If the queue is not found the owner is left unchanged. Honours RES_Config_Switch__c.RES_Flows_Off__c.</description>
+    <description>DIR-2068. After-save flow. When a Commercial Leasing lead is set to Referred to Leasing, publishes RES_Ownership_Reassignment_Event__e with the queue configured for the chosen Occupancy Type in LES_Referral_Routing__mdt (row Default is the fallback), so the owner is changed by the platform event subscriber in system context. If the queue is not found nothing is published and the owner is left unchanged. Honours RES_Config_Switch__c.RES_Flows_Off__c.</description>
     <environments>Default</environments>
-    <interviewLabel>LES Lead BeforeSave Route Referral {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>LES Lead BeforeSave - Route Referral</label>
+    <interviewLabel>LES Lead AfterSave Route Referral {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>LES Lead AfterSave - Route Referral</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -139,6 +126,26 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <description>Publish an Ownership Reassignment Event so the Automated Process user (system context) sets the lead owner to the referral queue. The owner change is not done in the user's context, so the governed reassignment rule LES_Restrict_Lead_Owner_Change is not triggered. Same pattern as RES_Lead_After_Create_Update_Lead_SLA_management.</description>
+        <name>Publish_Ownership_Reassignment_Event</name>
+        <label>Publish Ownership Reassignment Event</label>
+        <locationX>380</locationX>
+        <locationY>683</locationY>
+        <inputAssignments>
+            <field>RES_LeadId__c</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>RES_OwnerId__c</field>
+            <value>
+                <elementReference>Get_Referral_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>RES_Ownership_Reassignment_Event__e</object>
+    </recordCreates>
     <recordLookups>
         <name>Get_Default_Routing</name>
         <label>Get Default Routing</label>
@@ -230,7 +237,7 @@
 )</filterFormula>
         <object>Lead</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
-        <triggerType>RecordBeforeSave</triggerType>
+        <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
     <variables>

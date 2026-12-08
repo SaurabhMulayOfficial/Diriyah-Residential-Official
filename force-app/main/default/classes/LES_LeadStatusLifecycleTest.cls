@@ -216,12 +216,45 @@ private class LES_LeadStatusLifecycleTest {
         }
         List<Lead> leads = buildLeads(RT_GOV, 1, 'RefRoute', null);
         insertAllowDuplicates(leads);
+        Test.startTest();
         leads[0].RES_Lead_Sub_Status__c = '281';
         leads[0].LES_Occupancy_Type__c = 'Retail Leasing';
         update leads[0];
+        Test.getEventBus().deliver(); // owner change is done by the Ownership Reassignment platform event
+        Test.stopTest();
         Lead reloaded = [SELECT Status, OwnerId FROM Lead WHERE Id = :leads[0].Id];
         System.assertEquals('02', reloaded.Status);
         System.assertEquals(retailQueue[0].Id, reloaded.OwnerId, 'Retail referral goes to the Retail Leasing queue');
+    }
+
+    // Regression for the UAT error: a leasing user who owns the lead must be able to refer it.
+    // The owner change is made by the platform event (system context), so LES_Restrict_Lead_Owner_Change is not hit.
+    @IsTest
+    static void referralByLeasingUserMovesLeadToQueue() {
+        List<Profile> profiles = [SELECT Id FROM Profile WHERE Name = 'Diriyah Commercial Leasing Standard Profile' LIMIT 1];
+        List<Group> retailQueue = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'RES_Retail_Leasing_Queue' LIMIT 1];
+        if (profiles.isEmpty() || retailQueue.isEmpty()) {
+            return; // profile or queue not present in this org
+        }
+        User u = new User(
+            Alias = 'lesref', Email = 'lesref@lesdir2068test.com', Username = 'lesref@lesdir2068test.com.dir',
+            LastName = 'LesRefUser', ProfileId = profiles[0].Id, TimeZoneSidKey = 'Asia/Riyadh',
+            LocaleSidKey = 'en_US', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US'
+        );
+        insert u;
+        List<Lead> leads = buildLeads(RT_GOV, 1, 'RefByUser', null);
+        leads[0].OwnerId = u.Id;
+        insertAllowDuplicates(leads);
+        Test.startTest();
+        System.runAs(u) {
+            Lead x = new Lead(Id = leads[0].Id, RES_Lead_Sub_Status__c = '281', LES_Occupancy_Type__c = 'Retail Leasing');
+            update x; // must not throw: the user is not changing the owner directly
+        }
+        Test.getEventBus().deliver();
+        Test.stopTest();
+        Lead reloaded = [SELECT Status, OwnerId FROM Lead WHERE Id = :leads[0].Id];
+        System.assertEquals('02', reloaded.Status);
+        System.assertEquals(retailQueue[0].Id, reloaded.OwnerId, 'Lead is moved to the Retail Leasing queue');
     }
 
     @IsTest
