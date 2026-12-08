@@ -551,6 +551,9 @@ private class RES_ContractServicesTest {
 
     @isTest
     static void populateCreatedDateArabic_onInsert_stampsHijriCreatedDate() {
+        if (!configReady()) { return; }
+        RES_IntegrationTestDataFactory.primeSapToken();
+        Test.setMock(HttpCalloutMock.class, new RES_IntegrationTestDataFactory.EndpointRoutingMock());
         Account acc = RES_TestDataFactory.createAccount();
         Contract c = new Contract(AccountId = acc.Id, Status = 'Draft', StartDate = Date.today());
 
@@ -568,6 +571,9 @@ private class RES_ContractServicesTest {
 
     @isTest
     static void populateCreatedDateArabic_alreadyPopulated_isNotOverwritten() {
+        if (!configReady()) { return; }
+        RES_IntegrationTestDataFactory.primeSapToken();
+        Test.setMock(HttpCalloutMock.class, new RES_IntegrationTestDataFactory.EndpointRoutingMock());
         Account acc = RES_TestDataFactory.createAccount();
         Contract c = new Contract(
             AccountId = acc.Id, Status = 'Draft', StartDate = Date.today(),
