@@ -9,7 +9,6 @@ public with sharing class LES_LeadTriggerHandler extends RES_BaseTriggerHandler 
     }
 
     protected override void afterInsert(){
-        RES_LeadServices.updateRoutingRecordResults();
     }
 
     protected override void beforeUpdate() {
