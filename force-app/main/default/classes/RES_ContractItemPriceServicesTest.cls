@@ -766,10 +766,11 @@ private class RES_ContractItemPriceServicesTest {
 
         Test.startTest();
         ContractItemPrice cip = insertUnitCip(c.Id, 150000000);
-        Contract afterHigh = [SELECT CompanySignedId, CompanySignedDate FROM Contract WHERE Id = :c.Id];
+        Contract afterHigh = [SELECT CompanySignedId, CompanySignedDate, RES_CompanySignedDate_Arabic__c FROM Contract WHERE Id = :c.Id];
         if (created.containsKey(GCEO_ROLE_DEV)) {
             Assert.areEqual(created.get(GCEO_ROLE_DEV), afterHigh.CompanySignedId, 'High price signs as GCEO.');
             Assert.isNotNull(afterHigh.CompanySignedDate);
+            Assert.areEqual(RES_HijriDateUtility.toHijriString(afterHigh.CompanySignedDate), afterHigh.RES_CompanySignedDate_Arabic__c, 'Company Signed Date Arabic is stamped with the signer.');
         }
 
         cip.Price = 50000000;
@@ -794,5 +795,20 @@ private class RES_ContractItemPriceServicesTest {
         Assert.areEqual(UserInfo.getUserId(),
             [SELECT CompanySignedId FROM Contract WHERE Id = :c.Id].CompanySignedId,
             'A manually chosen signer must not be overwritten.');
+    }
+
+    @isTest
+    static void pickSigner_coversAllBranches() {
+        User a = new User(Id = UserInfo.getUserId(), Email = 'a@x.com');
+        User b = new User(Id = '005000000000001AAA', Email = 'b@x.com');
+        User b2 = new User(Id = '005000000000002AAA', Email = 'B@x.com');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(null, null), 'null list');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>(), null), 'empty list');
+        Assert.areEqual(a.Id, RES_ContractItemPriceServices.pickSigner(new List<User>{ a }, null), 'single user');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, null), 'several, no config email');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, 'none@x.com'), 'several, no match');
+        Assert.areEqual(b.Id, RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, 'B@X.com'), 'single match, case-insensitive');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b, b2 }, 'b@x.com'), 'ambiguous match');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ new User(Id = a.Id), b }, 'b2@x.com'), 'user with null email');
     }
 }

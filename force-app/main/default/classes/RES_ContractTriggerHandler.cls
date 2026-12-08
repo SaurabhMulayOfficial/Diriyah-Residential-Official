@@ -20,6 +20,7 @@ public with sharing class RES_ContractTriggerHandler extends RES_BaseTriggerHand
     @TestVisible
     private static void handleAfterInsert(List<Contract> newContracts) {
         RES_AccountServices.handleContractAccountSync(newContracts);
+        RES_ContractServices.populateCreatedDateArabic(newContracts);
     }
 
     @TestVisible
