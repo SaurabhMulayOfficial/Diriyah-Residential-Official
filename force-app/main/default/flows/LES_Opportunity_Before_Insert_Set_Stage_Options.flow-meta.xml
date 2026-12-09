@@ -11,7 +11,7 @@
             <assignToReference>$Record.StageName</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>Options</stringValue>
+                <stringValue>Options CL</stringValue>
             </value>
         </assignmentItems>
     </assignments>
@@ -51,7 +51,7 @@
             <label>Flow On</label>
         </rules>
     </decisions>
-    <description>Before-insert: sets Opportunity Stage to Options for Commercial Leasing record types. Controlled by LES_Config_Switch__c.LES_Flows_Off__c.</description>
+    <description>Before-insert: sets Opportunity Stage to Options CL (DIR-2069) for Commercial Leasing record types. Controlled by LES_Config_Switch__c.LES_Flows_Off__c.</description>
     <environments>Default</environments>
     <interviewLabel>LES Opportunity Before Insert Set Stage Options {!$Flow.CurrentDateTime}</interviewLabel>
     <label>LES Opportunity Before Insert Set Stage Options</label>

@@ -130,15 +130,23 @@ public without sharing class RES_LeadDAOLayer extends RES_BaseDAOLayer {
         Map<String, Object> bindVars = new Map<String, Object>();
         bindVars.put('leadIds', leadIds);
         
+        // SLA fields are only selected when the running user can read them: Commercial Leasing users
+        // have no access to the Residential SLA fields and a USER_MODE query would otherwise fail.
+        Map<String, Schema.SObjectField> leadFields = Schema.SObjectType.Lead.fields.getMap();
+        String slaFields = '';
+        for (String slaField : new List<String>{ 'RES_SLA_Status__c', 'RES_SLA_Due_Time__c', 'RES_SLA_Cycle_Count__c',
+                                                 'RES_SLA_Start_Time__c', 'RES_SLA_Breach_Time__c' }) {
+            Schema.SObjectField f = leadFields.get(slaField);
+            if (f != null && f.getDescribe().isAccessible()) {
+                slaFields += slaField + ', ';
+            }
+        }
+
         String soql = 'SELECT Id, ' +
                                 'Name, ' +
                                 'Status, ' +
                                 'RecordTypeId, ' +
-                                'RES_SLA_Status__c, ' +
-                                'RES_SLA_Due_Time__c, ' +
-                                'RES_SLA_Cycle_Count__c, ' +
-                                'RES_SLA_Start_Time__c, ' +
-                                'RES_SLA_Breach_Time__c, ' +
+                                slaFields +
                                 'OwnerId, ' +
                                 'Email, ' +
                                 'MobilePhone, ' +
@@ -148,7 +156,9 @@ public without sharing class RES_LeadDAOLayer extends RES_BaseDAOLayer {
                         'FROM Lead ' +
                         'WHERE Id IN :leadIds ' +
                         'AND (RecordType.DeveloperName = \'RES_Company\' ' +
-                        'OR RecordType.DeveloperName = \'RES_Individual\')';
+                        'OR RecordType.DeveloperName = \'RES_Individual\' ' +
+                        'OR RecordType.DeveloperName = \'LES_Government_Commercial_Leasing\' ' +
+                        'OR RecordType.DeveloperName = \'LES_Non_Government_Commercial_Leasing\')';
         
         List<Lead> results = (List<Lead>) executeQuery(soql, '', false, bindVars, AccessLevel.USER_MODE);
         return results;

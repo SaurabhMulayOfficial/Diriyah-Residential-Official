@@ -3,6 +3,7 @@ import { NavigationMixin }              from 'lightning/navigation';
 import { CurrentPageReference }         from 'lightning/navigation';
 import { subscribe, unsubscribe, onError } from 'lightning/empApi';
 import { getRecord, getFieldValue, updateRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { getPicklistValues } from 'lightning/uiObjectInfoApi';
 import { refreshApex } from '@salesforce/apex';
 import getPendingQualifiedFlag from '@salesforce/apex/RES_LeadConversionHandler.getPendingQualifiedFlag';
 import ID_FIELD from '@salesforce/schema/Lead.Id';
@@ -12,6 +13,8 @@ import USER_ID from '@salesforce/user/Id';
 import SUB_STATUS_FIELD      from '@salesforce/schema/Lead.RES_Lead_Sub_Status__c';
 import STATUS_FIELD          from '@salesforce/schema/Lead.Status';
 import OWNER_FIELD           from '@salesforce/schema/Lead.OwnerId';
+import SPACE_RANGE_FIELD     from '@salesforce/schema/Lead.LES_Required_Space_Range__c';
+import RECORD_TYPE_DEV_NAME  from '@salesforce/schema/Lead.RecordType.DeveloperName';
 import PENDING_QUALIFIED_FIELD from '@salesforce/schema/Lead.RES_Pending_Qualified_Review__c';
 export default class LeadConversionPopup extends NavigationMixin(LightningElement) {
     @api recordId;
@@ -62,9 +65,28 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
     // ── Wire: watch Sub-Status + Status — show warning on Qualified ──
     _ownerId = '';
 
+    // Commercial Leasing (LES_*) leads must have a Required Space Range to be qualified (DIR-2069).
+    // It is collected in the confirmation popup because the page field only shows for the saved sub-status.
+    @track isLeasingLead  = false;
+    @track spaceRange     = '';
+    @track spaceRangeError = '';
+    _recordTypeId         = undefined;
+
+    @wire(getPicklistValues, { recordTypeId: '$_recordTypeId', fieldApiName: SPACE_RANGE_FIELD })
+    spaceRangeValues;
+
+    get spaceRangeOptions() {
+        return this.spaceRangeValues && this.spaceRangeValues.data ? this.spaceRangeValues.data.values : [];
+    }
+
+    handleSpaceRangeChange(event) {
+        this.spaceRange      = event.detail.value;
+        this.spaceRangeError = '';
+    }
+
     _wiredLeadResult; // stored so refreshApex can force a server re-fetch
 
-    @wire(getRecord, { recordId: '$recordId', fields: [PENDING_QUALIFIED_FIELD, SUB_STATUS_FIELD, STATUS_FIELD, OWNER_FIELD] })
+    @wire(getRecord, { recordId: '$recordId', fields: [PENDING_QUALIFIED_FIELD, SUB_STATUS_FIELD, STATUS_FIELD, OWNER_FIELD, SPACE_RANGE_FIELD, RECORD_TYPE_DEV_NAME] })
     wiredLead(result) {
         this._wiredLeadResult = result;
         const { data } = result;
@@ -73,6 +95,12 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
         const subStatus        = getFieldValue(data, SUB_STATUS_FIELD)        || '';
         const status           = getFieldValue(data, STATUS_FIELD)            || '';
         this._ownerId          = getFieldValue(data, OWNER_FIELD)             || '';
+        const rtDevName        = getFieldValue(data, RECORD_TYPE_DEV_NAME)    || '';
+        this.isLeasingLead     = rtDevName.startsWith('LES_');
+        this._recordTypeId     = data.recordTypeId;
+        if (!this.showWarningModal) {
+            this.spaceRange = getFieldValue(data, SPACE_RANGE_FIELD) || '';
+        }
 
         this._currentSubStatus = subStatus;
         this._currentStatus    = status;
@@ -259,17 +287,25 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
             this._proceedError = 'This lead is assigned to a Queue. Please reassign it to a User before converting.';
             return;
         }
+        if (this.isLeasingLead && !this.spaceRange) {
+            this.spaceRangeError = 'Required Space Range is mandatory to qualify a lead.';
+            return;
+        }
         this.showWarningModal = false;
         this._isProceedSave   = true;
         // Set Sub Status = Qualified + Status = Qualified + clear the server flag.
         // Prior flag = true → Before-Save flow detects this as the Proceed path and allows the save.
+        const proceedFields = {
+            [ID_FIELD.fieldApiName]               : this.recordId,
+            [STATUS_FIELD.fieldApiName]           : '04',
+            [SUB_STATUS_FIELD.fieldApiName]       : 'Qualified',
+            [PENDING_QUALIFIED_FIELD.fieldApiName]: false
+        };
+        if (this.isLeasingLead) {
+            proceedFields[SPACE_RANGE_FIELD.fieldApiName] = this.spaceRange;
+        }
         updateRecord({
-            fields: {
-                [ID_FIELD.fieldApiName]               : this.recordId,
-                [STATUS_FIELD.fieldApiName]           : '04',
-                [SUB_STATUS_FIELD.fieldApiName]       : 'Qualified',
-                [PENDING_QUALIFIED_FIELD.fieldApiName]: false
-            }
+            fields: proceedFields
         }).then(() => {
             this._previousSubStatus = 'Qualified';
             this._previousStatus    = '04';
@@ -296,6 +332,7 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
     handleCancelWarning() {
         this.showWarningModal = false;
         this._proceedError    = '';
+        this.spaceRangeError  = '';
         this._isReverting     = true;
         updateRecord({
             fields: {
