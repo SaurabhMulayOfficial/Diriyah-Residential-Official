@@ -799,16 +799,16 @@ private class RES_ContractItemPriceServicesTest {
 
     @isTest
     static void pickSigner_coversAllBranches() {
-        User a = new User(Id = UserInfo.getUserId(), Email = 'a@x.com');
-        User b = new User(Id = '005000000000001AAA', Email = 'b@x.com');
-        User b2 = new User(Id = '005000000000002AAA', Email = 'B@x.com');
+        User a = new User(Id = UserInfo.getUserId(), Username = 'a@x.com');
+        User b = new User(Id = '005000000000001AAA', Username = 'b@x.com');
+        User b2 = new User(Id = '005000000000002AAA', Username = 'B@x.com');
         Assert.isNull(RES_ContractItemPriceServices.pickSigner(null, null), 'null list');
         Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>(), null), 'empty list');
         Assert.areEqual(a.Id, RES_ContractItemPriceServices.pickSigner(new List<User>{ a }, null), 'single user');
-        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, null), 'several, no config email');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, null), 'several, no config username');
         Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, 'none@x.com'), 'several, no match');
         Assert.areEqual(b.Id, RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, 'B@X.com'), 'single match, case-insensitive');
         Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b, b2 }, 'b@x.com'), 'ambiguous match');
-        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ new User(Id = a.Id), b }, 'b2@x.com'), 'user with null email');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ new User(Id = a.Id), b }, 'b2@x.com'), 'user with null username');
     }
 }

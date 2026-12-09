@@ -92,21 +92,21 @@ public with sharing class RES_ContractItemPriceServices {
         return cfg == null ? null : cfg.MasterLabel;
     }
 
-    // Email set on the config record (per org); used only to choose between several active users in the same role.
-    private static String signerEmail(String configName) {
+    // Username set on the config record (per org); used only to choose between several active users in the same role.
+    private static String signerUsername(String configName) {
         RES_Contract_Signer_Config__mdt cfg = RES_Contract_Signer_Config__mdt.getInstance(configName);
-        return cfg == null || String.isBlank(cfg.RES_Signer_Email__c) ? null : cfg.RES_Signer_Email__c.trim();
+        return cfg == null || String.isBlank(cfg.RES_Signer_Username__c) ? null : cfg.RES_Signer_Username__c.trim();
     }
 
-    // One active user in the role -> that user. Several -> the one whose email matches the config email, only if exactly one matches. Otherwise null.
+    // One active user in the role -> that user. Several -> the one whose username matches the config username, only if exactly one matches. Otherwise null.
     @TestVisible
-    private static Id pickSigner(List<User> roleUsers, String configEmail) {
+    private static Id pickSigner(List<User> roleUsers, String configUsername) {
         if (roleUsers == null || roleUsers.isEmpty()) return null;
         if (roleUsers.size() == 1) return roleUsers[0].Id;
-        if (String.isBlank(configEmail)) return null;
+        if (String.isBlank(configUsername)) return null;
         Id match;
         for (User u : roleUsers) {
-            if (u.Email != null && u.Email.equalsIgnoreCase(configEmail)) {
+            if (u.Username != null && u.Username.equalsIgnoreCase(configUsername)) {
                 if (match != null) return null;
                 match = u.Id;
             }
@@ -135,12 +135,12 @@ public with sharing class RES_ContractItemPriceServices {
         Decimal gceoThreshold = signatureThreshold();
         if (String.isBlank(gceoRole) || String.isBlank(cbduRole) || gceoThreshold == null) return;
         Map<String, List<User>> usersByRole = new Map<String, List<User>>{ gceoRole => new List<User>(), cbduRole => new List<User>() };
-        for (User u : [SELECT Id, Email, UserRole.DeveloperName FROM User
+        for (User u : [SELECT Id, Username, UserRole.DeveloperName FROM User
                        WHERE IsActive = true AND UserRole.DeveloperName IN :usersByRole.keySet() WITH SYSTEM_MODE]) {
             usersByRole.get(u.UserRole.DeveloperName).add(u);
         }
-        Id gceoId = pickSigner(usersByRole.get(gceoRole), signerEmail('GCEO'));
-        Id cbduId = pickSigner(usersByRole.get(cbduRole), signerEmail('CBDU'));
+        Id gceoId = pickSigner(usersByRole.get(gceoRole), signerUsername('GCEO'));
+        Id cbduId = pickSigner(usersByRole.get(cbduRole), signerUsername('CBDU'));
 
         List<Contract> toUpdate = new List<Contract>();
         for (Contract c : [SELECT Id, CompanySignedId, CompanySignedDate, CreatedDate FROM Contract
