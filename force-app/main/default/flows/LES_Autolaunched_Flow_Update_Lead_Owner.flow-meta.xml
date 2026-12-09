@@ -197,6 +197,22 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Copy_2_of_Set_Lead_Owner</name>
+        <label>Set Lead Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadOwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Lead_Record.CreatedById</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Assign_Lead_Data</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Set_Lead_Owner</name>
         <label>Set Lead Owner</label>
         <locationX>0</locationX>
@@ -209,7 +225,6 @@
             </value>
         </assignmentItems>
         <connector>
-            <isGoTo>true</isGoTo>
             <targetReference>Assign_Lead_Data</targetReference>
         </connector>
     </assignments>
@@ -355,7 +370,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Get_Lead_Owner_User</targetReference>
+            <targetReference>Copy_2_of_Set_Lead_Owner</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
@@ -586,7 +601,7 @@
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Lead_Record.OwnerId</elementReference>
+                <elementReference>leadOwnerId</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -607,7 +622,7 @@
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Lead_Record.OwnerId</elementReference>
+                <elementReference>leadOwnerId</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
