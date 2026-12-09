@@ -544,4 +544,59 @@ private class RES_ContractServicesTest {
 
         Assert.isFalse(threw, 'syncContract returning early on no changes must not throw.');
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // populateCreatedDateArabic
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void populateCreatedDateArabic_onInsert_stampsHijriCreatedDate() {
+        if (!configReady()) { return; }
+        RES_IntegrationTestDataFactory.primeSapToken();
+        Test.setMock(HttpCalloutMock.class, new RES_IntegrationTestDataFactory.EndpointRoutingMock());
+        Account acc = RES_TestDataFactory.createAccount();
+        Contract c = new Contract(AccountId = acc.Id, Status = 'Draft', StartDate = Date.today());
+
+        Test.startTest();
+        insert c;
+        Test.stopTest();
+
+        Contract result = [SELECT CreatedDate, RES_CreatedDate_Arabic__c FROM Contract WHERE Id = :c.Id];
+        Assert.areEqual(
+            RES_HijriDateUtility.toHijriString(result.CreatedDate),
+            result.RES_CreatedDate_Arabic__c,
+            'Created Date Arabic should be the Hijri conversion of CreatedDate.'
+        );
+    }
+
+    @isTest
+    static void populateCreatedDateArabic_alreadyPopulated_isNotOverwritten() {
+        if (!configReady()) { return; }
+        RES_IntegrationTestDataFactory.primeSapToken();
+        Test.setMock(HttpCalloutMock.class, new RES_IntegrationTestDataFactory.EndpointRoutingMock());
+        Account acc = RES_TestDataFactory.createAccount();
+        Contract c = new Contract(
+            AccountId = acc.Id, Status = 'Draft', StartDate = Date.today(),
+            RES_CreatedDate_Arabic__c = '1400-01-01'
+        );
+
+        Test.startTest();
+        insert c;
+        Test.stopTest();
+
+        Assert.areEqual(
+            '1400-01-01',
+            [SELECT RES_CreatedDate_Arabic__c FROM Contract WHERE Id = :c.Id].RES_CreatedDate_Arabic__c,
+            'An existing value must be preserved.'
+        );
+    }
+
+    @isTest
+    static void populateCreatedDateArabic_emptyList_doesNothing() {
+        Test.startTest();
+        RES_ContractServices.populateCreatedDateArabic(new List<Contract>());
+        Test.stopTest();
+
+        Assert.areEqual(0, Limits.getDmlStatements(), 'No DML expected for an empty list.');
+    }
 }

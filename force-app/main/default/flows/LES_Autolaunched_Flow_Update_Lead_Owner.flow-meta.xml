@@ -46,7 +46,7 @@
             <assignToReference>leadRecordToUpdate.OwnerId</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>leadOwner</elementReference>
+                <elementReference>leadOwnerId</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -94,7 +94,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Assign_Lead_Data</targetReference>
+            <targetReference>Send_Notification_To_Public_Group</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -110,7 +110,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Lead_Owner_User</targetReference>
+            <targetReference>Assign_Lead_Data</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -126,7 +126,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Set_Lead_Owner_As_Queue</targetReference>
+            <targetReference>Copy_1_of_Set_Notification_Fields</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -163,7 +163,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Assign_Lead_Data</targetReference>
+            <targetReference>Send_Notification_To_Public_Group</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -197,6 +197,22 @@
         </connector>
     </assignments>
     <assignments>
+        <name>Copy_2_of_Set_Lead_Owner</name>
+        <label>Set Lead Owner</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadOwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Get_Lead_Record.CreatedById</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Assign_Lead_Data</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Set_Lead_Owner</name>
         <label>Set Lead Owner</label>
         <locationX>0</locationX>
@@ -209,7 +225,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Get_Lead_Owner_User</targetReference>
+            <targetReference>Assign_Lead_Data</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -226,22 +242,6 @@
         </assignmentItems>
         <connector>
             <targetReference>Set_Notification_Fields</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
-        <name>Set_Lead_Owner_As_Queue</name>
-        <label>Set Lead Owner As Queue</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>leadOwner</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>leadOwnerId</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Copy_1_of_Set_Notification_Fields</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -370,7 +370,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Get_Lead_Owner_User</targetReference>
+            <targetReference>Copy_2_of_Set_Lead_Owner</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
@@ -424,7 +424,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Set_Lead_Owner_As_Queue</targetReference>
+            <targetReference>Copy_1_of_Set_Notification_Fields</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
@@ -449,7 +449,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Assign_Lead_Data</targetReference>
+            <targetReference>Send_Notification_To_Public_Group</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -601,7 +601,7 @@
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Lead_Record.OwnerId</elementReference>
+                <elementReference>leadOwnerId</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -622,7 +622,7 @@
             <field>Id</field>
             <operator>EqualTo</operator>
             <value>
-                <elementReference>Get_Lead_Record.OwnerId</elementReference>
+                <elementReference>leadOwnerId</elementReference>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
@@ -698,7 +698,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Send_Notification_To_Public_Group</targetReference>
+            <targetReference>Get_Lead_Owner_User</targetReference>
         </connector>
         <inputReference>leadRecordToUpdate</inputReference>
     </recordUpdates>

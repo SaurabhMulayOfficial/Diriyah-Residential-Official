@@ -27,7 +27,52 @@
         <enabled>true</enabled>
         <name>RES_Approval_Work_Item_Visibility</name>
     </customPermissions>
-    <fieldPermissions>
+        <fieldPermissions>
+        <editable>false</editable>
+        <field>Contact.GenderIdentity</field>
+        <readable>true</readable>
+    </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Contact.Phone</field>
+            <readable>true</readable>
+        </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Contact.MobilePhone</field>
+            <readable>true</readable>
+        </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Contact.MailingAddress</field>
+            <readable>true</readable>
+        </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Contact.RES_City_Arabic__c</field>
+            <readable>true</readable>
+        </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Contact.RES_Country_Arabic__c</field>
+            <readable>true</readable>
+        </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Contact.RES_PO_Box__c</field>
+            <readable>true</readable>
+        </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Contact.RES_Full_Arabic_Name__c</field>
+            <readable>true</readable>
+        </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Contact.AccountId</field>
+            <readable>true</readable>
+        </fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.LES_RFP_Number__c</field>
         <readable>true</readable>
@@ -47,6 +92,11 @@
         <field>Opportunity.LES_Event_Description__c</field>
          <readable>true</readable>
      </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.AccountId</field>
+        <readable>true</readable>
+    </fieldPermissions>
       <fieldPermissions>
           <editable>true</editable>
           <field>Account.LES_Account_Type__c</field>
@@ -62,34 +112,64 @@
             <field>Account.LES_Commercial_Leasing_Account__c</field>
             <readable>true</readable>
         </fieldPermissions>
-        <fieldPermissions>
-            <editable>true</editable>
-            <field>Account.LES_Government_Account__c</field>
-            <readable>true</readable>
-        </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>Account.ParentId</field>
+        <field>Account.CompanyMobilePhone__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Account.RES_CR_number__c</field>
+        <editable>true</editable>
+        <field>Account.Phone</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Account.RES_VAT_Registration_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Account.RES_Identification_Type__c</field>
+        <editable>true</editable>
+        <field>Account.RES_CR_number__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Account.NumberOfEmployees</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.RES_Corporate_Title__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.RES_Position__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.RES_Full_Arabic_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.BillingAddress</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.RES_City_Arabic__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.RES_Country_Arabic__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.RES_PO_Box__c</field>
         <readable>true</readable>
     </fieldPermissions>
      <fieldPermissions>
@@ -378,20 +458,35 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
-        <field>Lead.RES_Pending_Qualified_Review__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Lead.Status</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>false</editable>
         <field>ApprovalWorkItem.RES_Proposed_Record_Owner__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.LES_Government_Account__c</field>
+        <readable>true</readable>
+            </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Account.ParentId</field>
+        <readable>true</readable>
+            </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Account.RES_Identification_Type__c</field>
+        <readable>true</readable>
+            </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.RES_Pending_Qualified_Review__c</field>
+        <readable>true</readable>
+            </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.Status</field>
+        <readable>true</readable>
+            </fieldPermissions>
     <recordTypeVisibilities>
         <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
         <visible>true</visible>
@@ -419,11 +514,11 @@
     <recordTypeVisibilities>
         <recordType>Account.RES_Company</recordType>
         <visible>true</visible>
-    </recordTypeVisibilities>
+            </recordTypeVisibilities>
     <recordTypeVisibilities>
         <recordType>Contact.RES_Company</recordType>
         <visible>true</visible>
-    </recordTypeVisibilities>
+            </recordTypeVisibilities>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
@@ -557,7 +652,7 @@
         <object>RES_Lead_Conversion_Event__e</object>
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>false</viewAllRecords>
-    </objectPermissions>
+            </objectPermissions>
     <tabSettings>
         <tab>standard-Order</tab>
         <visibility>Visible</visibility>
@@ -569,23 +664,19 @@
     <tabSettings>
         <tab>standard-Account</tab>
         <visibility>Visible</visibility>
-    </tabSettings>
+            </tabSettings>
     <tabSettings>
         <tab>standard-Contact</tab>
         <visibility>Visible</visibility>
-    </tabSettings>
+            </tabSettings>
     <tabSettings>
         <tab>standard-Opportunity</tab>
         <visibility>Visible</visibility>
-    </tabSettings>
+            </tabSettings>
     <applicationVisibilities>
         <application>LES_Commercial_Leasing</application>
         <visible>true</visible>
     </applicationVisibilities>
-    <userPermissions>
-        <enabled>true</enabled>
-        <name>ConvertLeads</name>
-    </userPermissions>
     <userPermissions>
         <enabled>true</enabled>
         <name>TransferAnyEntity</name>
@@ -594,4 +685,8 @@
         <enabled>true</enabled>
         <name>RunFlow</name>
     </userPermissions>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>ConvertLeads</name>
+            </userPermissions>
 </PermissionSet>
