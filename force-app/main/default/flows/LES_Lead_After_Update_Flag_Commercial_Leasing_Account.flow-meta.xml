@@ -35,28 +35,26 @@
         </rules>
     </decisions>
     <decisions>
+        <description>Honours LES_Config_Switch__c.LES_Flows_Off__c directly, so the flow has no dependency on a shared sub-flow that is not deployed to every org.</description>
         <name>Commercial_Record</name>
-        <label>Commercial Record</label>
-        <locationX>611</locationX>
-        <locationY>431</locationY>
-        <defaultConnector>
-            <targetReference>Record_Type_Check</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <label>Leasing Flows On?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Flows Off</defaultConnectorLabel>
         <rules>
             <name>IsCommercial</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>isValidRecord</leftValueReference>
+                <leftValueReference>$Setup.LES_Config_Switch__c.LES_Flows_Off__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>Record_Type_Check</targetReference>
             </connector>
-            <label>IsCommercial</label>
+            <label>Flows On</label>
         </rules>
     </decisions>
     <decisions>
@@ -239,50 +237,11 @@
         <locationX>485</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Check_RecordType_and_Switch</targetReference>
+            <targetReference>Commercial_Record</targetReference>
         </connector>
         <object>Lead</object>
         <recordTriggerType>Update</recordTriggerType>
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
-    <subflows>
-        <name>Check_RecordType_and_Switch</name>
-        <label>Check RecordType and Switch</label>
-        <locationX>611</locationX>
-        <locationY>323</locationY>
-        <connector>
-            <targetReference>Commercial_Record</targetReference>
-        </connector>
-        <flowName>DIR_SubFlow_Record_Type_Switch_Check</flowName>
-        <inputAssignments>
-            <name>leadRecord</name>
-            <value>
-                <elementReference>$Record</elementReference>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <name>objectName</name>
-            <value>
-                <stringValue>Lead</stringValue>
-            </value>
-        </inputAssignments>
-        <inputAssignments>
-            <name>recordTypeName</name>
-            <value>
-                <stringValue>LES_</stringValue>
-            </value>
-        </inputAssignments>
-        <outputAssignments>
-            <assignToReference>isValidRecord</assignToReference>
-            <name>isEligible</name>
-        </outputAssignments>
-    </subflows>
-    <variables>
-        <name>isValidRecord</name>
-        <dataType>Boolean</dataType>
-        <isCollection>false</isCollection>
-        <isInput>true</isInput>
-        <isOutput>false</isOutput>
-    </variables>
 </Flow>
