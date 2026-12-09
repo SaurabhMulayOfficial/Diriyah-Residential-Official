@@ -2,6 +2,15 @@
 <StandardValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <sorted>false</sorted>
     <standardValue>
+        <fullName>Options</fullName>
+        <default>false</default>
+        <label>Options</label>
+        <closed>false</closed>
+        <forecastCategory>Pipeline</forecastCategory>
+        <probability>30</probability>
+        <won>false</won>
+    </standardValue>
+    <standardValue>
         <fullName>Proposal</fullName>
         <default>false</default>
         <description>You&apos;re developing a sales proposal for the prospect.</description>
@@ -54,15 +63,6 @@
         <closed>true</closed>
         <forecastCategory>Omitted</forecastCategory>
         <probability>0</probability>
-        <won>false</won>
-    </standardValue>
-    <standardValue>
-        <fullName>Commercial Lease Agreement</fullName>
-        <default>false</default>
-        <label>Commercial Lease Agreement</label>
-        <closed>false</closed>
-        <forecastCategory>Pipeline</forecastCategory>
-        <probability>90</probability>
         <won>false</won>
     </standardValue>
     <standardValue>
