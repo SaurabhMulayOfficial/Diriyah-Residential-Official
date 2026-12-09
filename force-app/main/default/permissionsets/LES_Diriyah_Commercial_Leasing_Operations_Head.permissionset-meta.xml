@@ -338,6 +338,11 @@
             <field>Account.LES_Commercial_Leasing_Account__c</field>
             <readable>true</readable>
         </fieldPermissions>
+        <fieldPermissions>
+            <editable>false</editable>
+            <field>Account.LES_Government_Account__c</field>
+            <readable>true</readable>
+        </fieldPermissions>
     <recordTypeVisibilities>
         <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
         <visible>true</visible>
@@ -360,6 +365,14 @@
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <recordType>Quote.LES_Non_Government_Commercial_Leasing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>Account.RES_Company</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
+        <recordType>Contact.RES_Company</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
     <objectPermissions>
@@ -393,9 +406,9 @@
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>false</allowCreate>
+        <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
-        <allowEdit>false</allowEdit>
+        <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
         <object>Contact</object>
@@ -478,6 +491,18 @@
     </tabSettings>
     <tabSettings>
         <tab>standard-Contract</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>standard-Account</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>standard-Contact</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>standard-Opportunity</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <userPermissions>

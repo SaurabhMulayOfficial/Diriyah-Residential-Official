@@ -287,28 +287,40 @@ private class LES_LeadStatusLifecycleTest {
     }
 
     @IsTest
-    static void qualifiedSetsStatusConvertedWithoutConversionGovernment() {
-        assertQualifiedDerivesConverted(RT_GOV, 'QGv');
+    static void qualifiedWithoutSpaceIsBlockedGovernment() {
+        assertQualifiedNeedsSpace(RT_GOV, 'QGv');
     }
 
     @IsTest
-    static void qualifiedSetsStatusConvertedWithoutConversionNonGovernment() {
-        assertQualifiedDerivesConverted(RT_NON_GOV, 'QNg');
+    static void qualifiedWithoutSpaceIsBlockedNonGovernment() {
+        assertQualifiedNeedsSpace(RT_NON_GOV, 'QNg');
     }
 
-    // Interim behaviour until the conversion story: Qualified only derives Status = Converted.
-    private static void assertQualifiedDerivesConverted(String rtName, String prefix) {
+    // DIR-2069 AC01: the first Qualified attempt goes to the confirmation popup (the popup collects the space range);
+    // the confirmed Qualified save is blocked until Required Space Range is filled.
+    private static void assertQualifiedNeedsSpace(String rtName, String prefix) {
         List<Lead> leads = buildLeads(rtName, 1, prefix, null);
         insertAllowDuplicates(leads);
         leads[0].RES_Lead_Sub_Status__c = 'Qualified';
         update leads[0];
-        Lead reloaded = [SELECT Status, RES_Lead_Sub_Status__c, IsConverted, ConvertedAccountId, RES_Pending_Qualified_Review__c
-                         FROM Lead WHERE Id = :leads[0].Id];
-        System.assertEquals('Converted', reloaded.Status, 'Qualified maps to Converted');
-        System.assertEquals('Qualified', reloaded.RES_Lead_Sub_Status__c, 'Sub-status is kept (not reverted by the intercept flow)');
-        System.assertEquals(false, reloaded.IsConverted, 'No real conversion is performed yet');
-        System.assertEquals(null, reloaded.ConvertedAccountId);
-        System.assertEquals(false, reloaded.RES_Pending_Qualified_Review__c, 'Leasing leads skip the Residential confirmation popup');
+        Lead reloaded = [SELECT RES_Lead_Sub_Status__c, RES_Pending_Qualified_Review__c, IsConverted FROM Lead WHERE Id = :leads[0].Id];
+        System.assertNotEquals('Qualified', reloaded.RES_Lead_Sub_Status__c, 'Qualified is reverted until the user confirms in the popup');
+        System.assertEquals(true, reloaded.RES_Pending_Qualified_Review__c, 'The popup is triggered even without a space range');
+        System.assertEquals(false, reloaded.IsConverted);
+
+        // Proceed in the popup without a space range
+        Lead confirm = new Lead(Id = leads[0].Id, Status = '04', RES_Lead_Sub_Status__c = 'Qualified', RES_Pending_Qualified_Review__c = false);
+        try {
+            update confirm;
+            System.assert(false, 'Qualified without Required Space Range must be blocked');
+        } catch (DmlException e) {
+            System.assert(e.getMessage().contains('Required Space Range is mandatory'), e.getMessage());
+        }
+
+        // Proceed with a space range
+        confirm.LES_Required_Space_Range__c = '250–500 sqm';
+        update confirm;
+        System.assertEquals('Qualified', [SELECT RES_Lead_Sub_Status__c FROM Lead WHERE Id = :leads[0].Id].RES_Lead_Sub_Status__c);
     }
 
     @IsTest
