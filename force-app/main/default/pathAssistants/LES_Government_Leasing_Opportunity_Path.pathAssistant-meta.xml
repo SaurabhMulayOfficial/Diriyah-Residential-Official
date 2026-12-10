@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Opportunity</entityName>
+    <fieldName>StageName</fieldName>
+    <masterLabel>LES Government Leasing Opportunity Path</masterLabel>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Select a mandatory Reason for Loss. On close, the unit is released back to Available; if a reservation deposit was collected, notify Finance to arrange reimbursement.&lt;/p&gt;</info>
+        <picklistValueName>Closed Lost</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Confirm the fully-signed lease is uploaded (Signed Lease checked on the Contract).&lt;/p&gt;</info>
+        <picklistValueName>Closed Won</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Generate the lease; complete the offline DOA approval chain and attach the signed lease; confirm LMC endorsement on the Contract; activate the contract. Proceed to Closed Won once the lease is signed by all parties and uploaded.&lt;/p&gt;</info>
+        <picklistValueName>Lease Agreement CL</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Complete the Account details (Company Name, Address, CR, VAT, Contact Person, Phone, Email); share the interest form and unit brochure; help the customer select the specific unit(s) on the primary Quote. Proceed to Proposal CL once a unit is selected and the mandatory Account fields are complete.&lt;/p&gt;</info>
+        <picklistValueName>Options CL</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <info>&lt;p&gt;Generate the proposal (Quote) with units, commercial terms and payment plan; capture proposal validity dates and status; complete maker/checker approval. Proceed to Lease Agreement CL.&lt;/p&gt;</info>
+        <picklistValueName>Proposal CL</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>LES_Government_Commercial_Leasing</recordTypeName>
+</PathAssistant>
