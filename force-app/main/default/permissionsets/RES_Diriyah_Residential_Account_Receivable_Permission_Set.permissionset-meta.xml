@@ -29,6 +29,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ContractItemPrice.RES_Price_In_Words_English__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ContractItemPrice.RES_Price_In_Words_Arabic__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ContractItemPrice.RES_Product__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -77,26 +87,26 @@
             <field>ContractItemPrice.Price</field>
             <readable>true</readable>
         </fieldPermissions>
-<fieldPermissions>
+       <fieldPermissions>
         <editable>true</editable>
         <field>User.RES_Name_Arabic__c</field>
         <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
+       </fieldPermissions>
+       <fieldPermissions>
         <editable>true</editable>
         <field>User.RES_Position_Arabic__c</field>
         <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
+      </fieldPermissions>
+      <fieldPermissions>
         <editable>false</editable>
         <field>Product2.RES_No_of_Years__c</field>
         <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
+      </fieldPermissions>
+      <fieldPermissions>
         <editable>false</editable>
         <field>Product2.RES_Approval_Status__c</field>
         <readable>true</readable>
-    </fieldPermissions>
+     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Product2.RES_Sequence__c</field>
@@ -2016,9 +2026,14 @@
             <field>Contract.RES_PAR_Nationality_Arabic__c</field>
             <readable>true</readable>
         </fieldPermissions>
-    <fieldPermissions>
+       <fieldPermissions>
         <editable>false</editable>
         <field>Contract.RES_CreatedDate_Arabic__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Contract.RES_Final_Payment__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

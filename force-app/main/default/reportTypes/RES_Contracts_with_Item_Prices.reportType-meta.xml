@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>Contract</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>Contracts with Account, Quote, Opportunity, Lead and their Contract Item Prices (unit, price, project) - block 1 of the C4C-parity Sales &amp; Operations joint report.</description>
+    <join>
+        <outerJoin>true</outerJoin>
+        <relationship>ContractItemPrices</relationship>
+    </join>
+    <label>Contracts with Item Prices</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Contract Number</displayNameOverride>
+            <field>ContractNumber</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Quotes #</displayNameOverride>
+            <field>SourceQuote.QuoteNumber</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Account ID</displayNameOverride>
+            <field>Account.RES_External_Key__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Contract ID</displayNameOverride>
+            <field>RES_External_ID__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Collected Amount</displayNameOverride>
+            <field>RES_Total_Amount_Received__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Total Contract Value</displayNameOverride>
+            <field>RES_Total_Contract_Value__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Employee Responsible</displayNameOverride>
+            <field>Owner</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Opportunity Owner</displayNameOverride>
+            <field>SourceOpportunity.Owner</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Combined Approval Status</displayNameOverride>
+            <field>RES_Approval_Status__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Reservation Date</displayNameOverride>
+            <field>SourceQuote.RES_Reservation_Start_Date__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Full Arabic Name</displayNameOverride>
+            <field>Account.RES_Full_Arabic_Name__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Account Name</displayNameOverride>
+            <field>Account.Name</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Lead</displayNameOverride>
+            <field>SourceOpportunity.RES_Lead__c.DIR_Lead_Id__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Identification Number</displayNameOverride>
+            <field>Account.RES_Identification_Number__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Latest Notes (Contract Description)</displayNameOverride>
+            <field>Description</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Latest Notes (Quote Approval Remarks)</displayNameOverride>
+            <field>SourceQuote.RES_Approval_Request_Remarks__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>E-Mail</displayNameOverride>
+            <field>Account.PersonContact.Email</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Mobile</displayNameOverride>
+            <field>Account.PersonContact.MobilePhone</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Mobile (Business Account)</displayNameOverride>
+            <field>Account.CompanyMobilePhone__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Phone</displayNameOverride>
+            <field>Account.Phone</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Address - Street</displayNameOverride>
+            <field>Account.BillingStreet</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Address - City</displayNameOverride>
+            <field>Account.BillingCity</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Address - Zip/Postal Code</displayNameOverride>
+            <field>Account.BillingPostalCode</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Address - State/Province</displayNameOverride>
+            <field>Account.BillingStateCode</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Address - Country</displayNameOverride>
+            <field>Account.BillingCountryCode</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Nationality</displayNameOverride>
+            <field>Account.PersonContact.RES_Nationality__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Broker</displayNameOverride>
+            <field>RES_Broker__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Main Contact</displayNameOverride>
+            <field>Account.PersonContact</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Contract Signing Date</displayNameOverride>
+            <field>CustomerSignedDate</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Created By</displayNameOverride>
+            <field>CreatedBy</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Source</displayNameOverride>
+            <field>SourceOpportunity.LeadSource</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>SPA sign?</displayNameOverride>
+            <field>RES_SPA_Signed__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>RM Commission Payment</displayNameOverride>
+            <field>RES_RM_Commission_Payment__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Unit Sold Date</displayNameOverride>
+            <field>ActivatedDate</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>SPA Signed Date</displayNameOverride>
+            <field>RES_SPA_Signed_Date__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Contract Status</displayNameOverride>
+            <field>Status</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>CreatedDate</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Signatory Contact</displayNameOverride>
+            <field>CustomerSigned</field>
+            <table>Contract</table>
+        </columns>
+        <masterLabel>Contract</masterLabel>
+    </sections>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Unit Price</displayNameOverride>
+            <field>Price</field>
+            <table>Contract.ContractItemPrices</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>CIP Type</displayNameOverride>
+            <field>RES_CIP_Type__c</field>
+            <table>Contract.ContractItemPrices</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Unit Code</displayNameOverride>
+            <field>RES_Product__c.ProductCode</field>
+            <table>Contract.ContractItemPrices</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Unit Number</displayNameOverride>
+            <field>RES_Product__c.RES_Unit_Number__c</field>
+            <table>Contract.ContractItemPrices</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Unit Status</displayNameOverride>
+            <field>RES_Product__c.RES_Unit_Status__c</field>
+            <table>Contract.ContractItemPrices</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Project Name</displayNameOverride>
+            <field>RES_Product__c.RES_Business_Entity__c</field>
+            <table>Contract.ContractItemPrices</table>
+        </columns>
+        <masterLabel>Contract Item Prices</masterLabel>
+    </sections>
+</ReportType>

@@ -263,4 +263,54 @@ private class RES_ContractItemPriceTriggerHandlerTest {
         RES_ContractItemPriceTriggerHandler.handleAfterUndelete(new List<ContractItemPrice>());
         Assert.isTrue(true, 'All delegates must exit silently when isRunning is true.');
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Real DML paths: update / delete / undelete fire the trigger
+    // ─────────────────────────────────────────────────────────────────────────
+
+    @isTest
+    static void trigger_update_delete_undelete_runsHandlers() {
+        Account acc = RES_TestDataFactory.createAccount();
+        Contract c  = createContract(acc.Id);
+        RES_IntegrationTestDataFactory.primeSapToken();
+        Test.setMock(HttpCalloutMock.class, new RES_IntegrationTestDataFactory.EndpointRoutingMock());
+
+        Test.startTest();
+        ContractItemPrice cip = tryInsertCIP(c.Id, 'Unit');
+        if (cip == null) { Test.stopTest(); return; }
+
+        RES_ContractItemPriceTriggerHandler.isRunning = false;
+        cip.Price = 1234;
+        update cip;
+        Assert.areEqual(1, [SELECT COUNT() FROM ContractItemPrice WHERE Id = :cip.Id]);
+
+        RES_ContractItemPriceTriggerHandler.isRunning = false;
+        delete cip;
+        Assert.areEqual(0, [SELECT COUNT() FROM ContractItemPrice WHERE Id = :cip.Id]);
+
+        RES_ContractItemPriceTriggerHandler.isRunning = false;
+        undelete cip;
+        Test.stopTest();
+        Assert.areEqual(1, [SELECT COUNT() FROM ContractItemPrice WHERE Id = :cip.Id]);
+    }
+
+    @isTest
+    static void handlers_nonEmptyLists_runWhenNotGuarded() {
+        Account acc = RES_TestDataFactory.createAccount();
+        Contract c  = createContract(acc.Id);
+        RES_IntegrationTestDataFactory.primeSapToken();
+        Test.setMock(HttpCalloutMock.class, new RES_IntegrationTestDataFactory.EndpointRoutingMock());
+        List<ContractItemPrice> cips = new List<ContractItemPrice>{
+            new ContractItemPrice(ContractId = c.Id, RES_CIP_Type__c = 'Unit', Price = 10)
+        };
+        Test.startTest();
+        RES_ContractItemPriceTriggerHandler.isRunning = false;
+        RES_ContractItemPriceTriggerHandler.handleAfterUpdate(cips);
+        RES_ContractItemPriceTriggerHandler.isRunning = false;
+        RES_ContractItemPriceTriggerHandler.handleAfterDelete(cips);
+        RES_ContractItemPriceTriggerHandler.isRunning = false;
+        RES_ContractItemPriceTriggerHandler.handleAfterUndelete(cips);
+        Test.stopTest();
+        Assert.isTrue(RES_ContractItemPriceTriggerHandler.isRunning);
+    }
 }

@@ -229,7 +229,7 @@ public with sharing class RES_LeadConversionHandler {
         if(info.getDeveloperName() == 'RES_Individual'){
             return true;
         }
-        if(info.getDeveloperName() == 'RES_Company'){
+        if(info.getDeveloperName() == 'RES_Company' || info.getDeveloperName().startsWith('LES_')){
             return false;
         }
         return null;

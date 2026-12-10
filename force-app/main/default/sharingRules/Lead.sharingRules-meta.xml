@@ -39,4 +39,18 @@
             <group>RES_Cross_Functional_Record_Access_Group</group>
         </sharedFrom>
     </sharingOwnerRules>
+    <sharingCriteriaRules>
+        <fullName>LES_Leasing_Leads_Sharing_Rule</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Leasing Leads Sharing Rule</label>
+        <sharedTo>
+            <roleAndSubordinatesInternal>LES_Commercial_Leasing_Department_Head</roleAndSubordinatesInternal>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Non-Government Commercial Leasing,Government Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
 </SharingRules>

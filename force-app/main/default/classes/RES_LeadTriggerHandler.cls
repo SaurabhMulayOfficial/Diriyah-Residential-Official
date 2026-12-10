@@ -5,10 +5,10 @@
 public with sharing class RES_LeadTriggerHandler extends RES_BaseTriggerHandler {
 
     protected override void beforeInsert() {
-        RES_LeadServices.selectLeadRecordType((list<lead>) Trigger.new); 
-        RES_LeadServices.applyDeduplicationRules((list<lead>) Trigger.new);
-        RES_LeadServices.runReassignmentRule((list<lead>) Trigger.new);
-        RES_LeadServices.setUpdateSLATimeOnLead((list<lead>)Trigger.new, null, false, null); 
+        RES_LeadServices.selectLeadRecordType((List<Lead>) newRecords); 
+        RES_LeadServices.applyDeduplicationRules((List<Lead>) newRecords, 'Residential Sales');
+        RES_LeadServices.runReassignmentRule((List<Lead>) newRecords);
+        RES_LeadServices.setUpdateSLATimeOnLead((List<Lead>) newRecords, null, false, null); 
     }
 
     protected override void afterInsert(){
@@ -17,13 +17,13 @@ public with sharing class RES_LeadTriggerHandler extends RES_BaseTriggerHandler 
     }
 
     protected override void beforeUpdate() {
-        RES_MobileNumberService.normalizeLeadMobileNumbers((List<Lead>) Trigger.new, (Map<Id, Lead>) Trigger.oldMap);
-        RES_LeadServices.setUpdateSLATimeOnLead((list<lead>)Trigger.new, (Map<id, lead>)Trigger.oldMap,false, null);
-        RES_LeadServices.manageLeadRoutingRecords((list<lead>) Trigger.new, (Map<id, lead>) Trigger.oldMap);
+        RES_MobileNumberService.normalizeLeadMobileNumbers((List<Lead>) newRecords, (Map<Id, Lead>) oldRecordMap);
+        RES_LeadServices.setUpdateSLATimeOnLead((List<Lead>) newRecords, (Map<Id, Lead>) oldRecordMap,false, null);
+        RES_LeadServices.manageLeadRoutingRecords((List<Lead>) newRecords, (Map<Id, Lead>) oldRecordMap);
     }
 
     protected override void afterUpdate() {
-        RES_LeadServices.convertQualifiedLeads((list<lead>)Trigger.new, (Map<id, lead>)Trigger.oldMap);
+        RES_LeadServices.convertQualifiedLeads((List<Lead>) newRecords, (Map<Id, Lead>) oldRecordMap);
     }
     
 }

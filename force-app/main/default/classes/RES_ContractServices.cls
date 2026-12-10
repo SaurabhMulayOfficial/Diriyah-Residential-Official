@@ -13,6 +13,22 @@ public with sharing class RES_ContractServices {
     };
     public RES_ContractServices() {}
 
+    // CreatedDate is only available after insert, so the Hijri date is stamped with a follow-up update
+    public static void populateCreatedDateArabic(List<Contract> newContracts) {
+        List<Contract> toUpdate = new List<Contract>();
+        for (Contract c : newContracts) {
+            if (String.isBlank(c.RES_CreatedDate_Arabic__c) && c.CreatedDate != null) {
+                toUpdate.add(new Contract(
+                    Id = c.Id,
+                    RES_CreatedDate_Arabic__c = RES_HijriDateUtility.toHijriString(c.CreatedDate)
+                ));
+            }
+        }
+        if (!toUpdate.isEmpty()) {
+            update toUpdate;
+        }
+    }
+
     // Customer Signed By = Person Account's own contact, or for a Business Account its first-created Contact (no primary flag exists);
     // runs on create only and always overwrites any pre-set value (a Contact is only written when one is found)
     public static void populateCustomerSignedBy(List<Contract> contracts) {

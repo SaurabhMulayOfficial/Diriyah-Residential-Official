@@ -58,7 +58,7 @@
             <label>Yes — Intercept</label>
         </rules>
     </decisions>
-    <description>Before-Save flow on Lead. When a user directly sets Sub Status to Qualified (desktop inline edit or mobile Edit button), reverts the Sub Status and sets RES_Pending_Qualified_Review__c = true. The LWC leadConversionPopup reads this flag via wire and shows the warning popup. On LWC Proceed, the prior flag value is true so this flow skips interception and allows the save.</description>
+    <description>Before-Save flow on Lead. When a user directly sets Sub Status to Qualified (desktop inline edit or mobile Edit button), reverts the Sub Status and sets RES_Pending_Qualified_Review__c = true. The LWC leadConversionPopup reads this flag via wire and shows the warning popup. On LWC Proceed, the prior flag value is true so this flow skips interception and allows the save.  Applies to Residential and Commercial Leasing (LES_*) record types; for LES a Space Requirement is enforced by the LES_Space_Required_To_Qualify validation rule.</description>
     <interviewLabel>RES Lead Before Save - Intercept Qualified {!$Flow.CurrentDateTime}</interviewLabel>
     <label>RES Lead Before Save - Intercept Qualified</label>
     <processMetadataValues>

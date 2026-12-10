@@ -78,7 +78,7 @@
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>if_proposed_owner_is_not_null_changed_Owner_manager_not_null</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>1 AND 2 AND 3 AND (4 OR 5)</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.RES_Proposed_User__c</leftValueReference>
                 <operator>IsNull</operator>
@@ -98,6 +98,20 @@
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Label.RES_Lead_Company_RT</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <elementReference>$Label.RES_Lead_Individual_RT</elementReference>
                 </rightValue>
             </conditions>
             <connector>
@@ -256,7 +270,6 @@
                 <value xsi:nil="true"/>
             </outputConfigParams>
             <requiresAsyncProcessing>false</requiresAsyncProcessing>
-            <requiresMultiMemberApproval>interaction.definition.mdapi.FlowAbstractParameter$FlowStageStepInputParameter@7412ef1e</requiresMultiMemberApproval>
             <runAsUser>false</runAsUser>
             <shouldLock>true</shouldLock>
             <stepSubtype>ApprovalStep</stepSubtype>
@@ -478,7 +491,6 @@
                 <value xsi:nil="true"/>
             </outputConfigParams>
             <requiresAsyncProcessing>false</requiresAsyncProcessing>
-            <requiresMultiMemberApproval>interaction.definition.mdapi.FlowAbstractParameter$FlowStageStepInputParameter@6f7ae576</requiresMultiMemberApproval>
             <runAsUser>false</runAsUser>
             <shouldLock>true</shouldLock>
             <stepSubtype>ApprovalStep</stepSubtype>

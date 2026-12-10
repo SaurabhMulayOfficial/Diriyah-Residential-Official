@@ -17,6 +17,7 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
     private List<Lead> qualifiedLeads;
     private Integer retryCount = 0;
     private static final String CLASS_NAME = 'RES_LeadConversionQueueable';
+    private static final String LES_OPPORTUNITY_START_STAGE = 'Options CL';
 
     public RES_LeadConversionQueueable(List<Lead> leads, Integer retries) {
         this.qualifiedLeads = leads;
@@ -43,6 +44,7 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
             if (checkAllLeadsReady(freshLeads)) {
                 this.qualifiedLeads = freshLeads;
                 List<Database.LeadConvertResult> results = convertLeads(this.qualifiedLeads);                
+                alignOpportunityRecordTypes(this.qualifiedLeads, results);
                 publishConversionEvents(results);
                 return;
             }
@@ -108,6 +110,41 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
         }
     }
     
+    /**
+     * Database.convertLead cannot set the Opportunity record type, so it gets the converting user's
+     * default. For Commercial Leasing leads align it with the Lead (Government / Non-Government) and
+     * start the Opportunity at Options CL (DIR-2069), whichever record type it was created with.
+     */
+    private void alignOpportunityRecordTypes(List<Lead> leads, List<Database.LeadConvertResult> results) {
+        Map<Id, String> leadRtName = new Map<Id, String>();
+        for (Lead l : leads) {
+            if (l.RecordType != null && l.RecordType.DeveloperName != null && l.RecordType.DeveloperName.startsWith('LES_')) {
+                leadRtName.put(l.Id, l.RecordType.DeveloperName);
+            }
+        }
+        if (leadRtName.isEmpty()) {
+            return;
+        }
+        Map<String, Schema.RecordTypeInfo> oppRts = Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName();
+        List<Opportunity> toUpdate = new List<Opportunity>();
+        for (Database.LeadConvertResult res : results) {
+            if (!res.isSuccess() || res.getOpportunityId() == null || !leadRtName.containsKey(res.getLeadId())) {
+                continue;
+            }
+            Schema.RecordTypeInfo info = oppRts.get(leadRtName.get(res.getLeadId()));
+            if (info != null) {
+                toUpdate.add(new Opportunity(Id = res.getOpportunityId(), RecordTypeId = info.getRecordTypeId(), StageName = LES_OPPORTUNITY_START_STAGE));
+            }
+        }
+        if (!toUpdate.isEmpty()) {
+            try {
+                Database.update(toUpdate, false);
+            } catch (Exception ex) {
+                System.debug(LoggingLevel.ERROR, 'Opportunity record type alignment failed: ' + ex.getMessage());
+            }
+        }
+    }
+
     private void publishConversionEvents(List<Database.LeadConvertResult> results) {
         List<RES_Lead_Conversion_Event__e> eventsToPublish = new List<RES_Lead_Conversion_Event__e>();
         
@@ -185,6 +222,10 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
     }
 
     private Boolean isLeadReady(Lead l) {
+        // Commercial Leasing leads have no SLA, so they never wait for RES_SLA_Status__c
+        if (l.RecordType != null && l.RecordType.DeveloperName != null && l.RecordType.DeveloperName.startsWith('LES_')) {
+            return true;
+        }
         if (l.LeadSource == 'Z09' || l.LeadSource == 'Direct Sales') {
             return l.RES_SLA_Status__c == 'Met' || l.RES_SLA_Status__c == null;
         }

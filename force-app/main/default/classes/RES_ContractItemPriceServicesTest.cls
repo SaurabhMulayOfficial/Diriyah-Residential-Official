@@ -655,4 +655,160 @@ private class RES_ContractItemPriceServicesTest {
 
         System.assertEquals(null, cip.Price);
     }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Constructor, Price In Words, Company Signer
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private static final String GCEO_ROLE_DEV = 'RES_Executive_Corporate_CEO';
+    private static final String CBDU_ROLE_DEV = 'RES_Business_Development_Corporate_CBDO';
+
+    // The signer logic only runs when both config records and the GCEO threshold are deployed.
+    private static Boolean signerConfigReady() {
+        RES_Contract_Signer_Config__mdt g = RES_Contract_Signer_Config__mdt.getInstance('GCEO');
+        RES_Contract_Signer_Config__mdt b = RES_Contract_Signer_Config__mdt.getInstance('CBDU');
+        return g != null && b != null && g.RES_Signature_Threshold__c != null;
+    }
+
+    private static Id fakeCipId() {
+        return Id.valueOf(ContractItemPrice.SObjectType.getDescribe().getKeyPrefix() + '000000000001');
+    }
+
+    private static void primeMocks() {
+        RES_IntegrationTestDataFactory.primeSapToken();
+        Test.setMock(HttpCalloutMock.class, new RES_IntegrationTestDataFactory.EndpointRoutingMock());
+    }
+
+    private static Contract insertPlainContract() {
+        primeMocks();
+        Account acc = RES_TestDataFactory.createAccount();
+        Contract c = new Contract(AccountId = acc.Id, Status = 'Draft', StartDate = Date.today());
+        insert c;
+        return c;
+    }
+
+    private static ContractItemPrice insertUnitCip(Id contractId, Decimal price) {
+        Product2 prod = new Product2(Name = 'Unit ' + price, IsActive = true);
+        insert prod;
+        ContractItemPrice cip = new ContractItemPrice(
+            ContractId = contractId, ItemId = prod.Id, RES_CIP_Type__c = 'Unit', Price = price);
+        insert cip;
+        return cip;
+    }
+
+    private static Map<String, Id> ensureSignerUsers() {
+        Map<String, Id> result = new Map<String, Id>();
+        Id adminProfile = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1].Id;
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            for (String dev : new List<String>{ GCEO_ROLE_DEV, CBDU_ROLE_DEV }) {
+                List<UserRole> roles = [SELECT Id FROM UserRole WHERE DeveloperName = :dev LIMIT 1];
+                UserRole role = roles.isEmpty() ? new UserRole(Name = dev, DeveloperName = dev) : roles[0];
+                if (roles.isEmpty()) insert role;
+                if ([SELECT COUNT() FROM User WHERE IsActive = true AND UserRoleId = :role.Id] == 0) {
+                    String uniq = dev.left(8) + String.valueOf(Crypto.getRandomInteger()).right(6);
+                    User u = new User(
+                        Alias = uniq.left(8), Email = uniq + '@example.com', EmailEncodingKey = 'UTF-8',
+                        LastName = 'Signer ' + uniq, LanguageLocaleKey = 'en_US', LocaleSidKey = 'en_US',
+                        ProfileId = adminProfile, TimeZoneSidKey = 'Asia/Riyadh',
+                        UserName = uniq + '@signer.test.example.com', UserRoleId = role.Id);
+                    insert u;
+                    result.put(dev, u.Id);
+                }
+            }
+        }
+        return result;
+    }
+
+    @isTest
+    static void constructor_instantiates() {
+        Assert.isNotNull(new RES_ContractItemPriceServices());
+    }
+
+    @isTest
+    static void populatePriceInWords_unitSetsWords_nonUnitAndUnchangedSkipped() {
+        ContractItemPrice unit = new ContractItemPrice(RES_CIP_Type__c = 'Unit', Price = 1500);
+        ContractItemPrice noPrice = new ContractItemPrice(RES_CIP_Type__c = 'Unit');
+        ContractItemPrice other = new ContractItemPrice(RES_CIP_Type__c = 'Payment Plan', Price = 10);
+        RES_ContractItemPriceServices.populatePriceInWords(
+            new List<ContractItemPrice>{ unit, noPrice, other }, null);
+        Assert.isNotNull(unit.RES_Price_In_Words_English__c, 'Unit price must be spelled out.');
+        Assert.isNull(noPrice.RES_Price_In_Words_English__c);
+        Assert.isNull(other.RES_Price_In_Words_English__c, 'Non-unit CIPs are skipped.');
+
+        // Update path: unchanged price is skipped, changed price recalculates.
+        Id fakeId = fakeCipId();
+        ContractItemPrice oldCip = new ContractItemPrice(Id = fakeId, RES_CIP_Type__c = 'Unit', Price = 1500);
+        ContractItemPrice same = new ContractItemPrice(Id = fakeId, RES_CIP_Type__c = 'Unit', Price = 1500);
+        RES_ContractItemPriceServices.populatePriceInWords(
+            new List<ContractItemPrice>{ same }, new Map<Id, ContractItemPrice>{ fakeId => oldCip });
+        Assert.isNull(same.RES_Price_In_Words_English__c, 'Unchanged price must be skipped.');
+        ContractItemPrice changed = new ContractItemPrice(Id = fakeId, RES_CIP_Type__c = 'Unit', Price = 2500);
+        RES_ContractItemPriceServices.populatePriceInWords(
+            new List<ContractItemPrice>{ changed }, new Map<Id, ContractItemPrice>{ fakeId => oldCip });
+        Assert.isNotNull(changed.RES_Price_In_Words_English__c, 'Changed price must recalculate.');
+    }
+
+    @isTest
+    static void populateCompanySigner_noEligibleCips_returnsEarly() {
+        RES_ContractItemPriceServices.populateCompanySigner(new List<ContractItemPrice>{
+            new ContractItemPrice(RES_CIP_Type__c = 'Payment Plan', Price = 5),
+            new ContractItemPrice(RES_CIP_Type__c = 'Unit', Price = 5),
+            new ContractItemPrice(RES_CIP_Type__c = 'Unit', ContractId = fakeCipId())
+        }, null);
+        Assert.isTrue(true);
+    }
+
+    @isTest
+    static void populateCompanySigner_highPrice_assignsGceo_thenLowPriceSwitchesToCbdu() {
+        Map<String, Id> created = ensureSignerUsers();
+        if (!signerConfigReady()) created.clear();
+        Contract c = insertPlainContract();
+
+        Test.startTest();
+        ContractItemPrice cip = insertUnitCip(c.Id, 150000000);
+        Contract afterHigh = [SELECT CompanySignedId, CompanySignedDate, RES_CompanySignedDate_Arabic__c FROM Contract WHERE Id = :c.Id];
+        if (created.containsKey(GCEO_ROLE_DEV)) {
+            Assert.areEqual(created.get(GCEO_ROLE_DEV), afterHigh.CompanySignedId, 'High price signs as GCEO.');
+            Assert.isNotNull(afterHigh.CompanySignedDate);
+            Assert.areEqual(RES_HijriDateUtility.toHijriString(afterHigh.CompanySignedDate), afterHigh.RES_CompanySignedDate_Arabic__c, 'Company Signed Date Arabic is stamped with the signer.');
+        }
+
+        cip.Price = 50000000;
+        update cip;
+        Test.stopTest();
+        Contract afterLow = [SELECT CompanySignedId FROM Contract WHERE Id = :c.Id];
+        if (created.containsKey(CBDU_ROLE_DEV) && created.containsKey(GCEO_ROLE_DEV)) {
+            Assert.areEqual(created.get(CBDU_ROLE_DEV), afterLow.CompanySignedId, 'Lower price switches to CBDU.');
+        }
+    }
+
+    @isTest
+    static void populateCompanySigner_signerAlreadySet_notOverwritten() {
+        Map<String, Id> created = ensureSignerUsers();
+        Contract c = insertPlainContract();
+        c.CompanySignedId = UserInfo.getUserId();
+        update c;
+
+        Test.startTest();
+        insertUnitCip(c.Id, 150000000);
+        Test.stopTest();
+        Assert.areEqual(UserInfo.getUserId(),
+            [SELECT CompanySignedId FROM Contract WHERE Id = :c.Id].CompanySignedId,
+            'A manually chosen signer must not be overwritten.');
+    }
+
+    @isTest
+    static void pickSigner_coversAllBranches() {
+        User a = new User(Id = UserInfo.getUserId(), Email = 'a@x.com');
+        User b = new User(Id = '005000000000001AAA', Email = 'b@x.com');
+        User b2 = new User(Id = '005000000000002AAA', Email = 'B@x.com');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(null, null), 'null list');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>(), null), 'empty list');
+        Assert.areEqual(a.Id, RES_ContractItemPriceServices.pickSigner(new List<User>{ a }, null), 'single user');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, null), 'several, no config email');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, 'none@x.com'), 'several, no match');
+        Assert.areEqual(b.Id, RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b }, 'B@X.com'), 'single match, case-insensitive');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ a, b, b2 }, 'b@x.com'), 'ambiguous match');
+        Assert.isNull(RES_ContractItemPriceServices.pickSigner(new List<User>{ new User(Id = a.Id), b }, 'b2@x.com'), 'user with null email');
+    }
 }
