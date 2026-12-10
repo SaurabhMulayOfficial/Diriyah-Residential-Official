@@ -68,12 +68,18 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
     // Commercial Leasing (LES_*) leads must have a Required Space Range to be qualified (DIR-2069).
     // It is collected in the confirmation popup because the page field only shows for the saved sub-status.
     @track isLeasingLead  = false;
+    @track spaceRangeMissing = false; // true when the record had no Required Space Range as the popup opened
     @track spaceRange     = '';
     @track spaceRangeError = '';
     _recordTypeId         = undefined;
 
     @wire(getPicklistValues, { recordTypeId: '$_recordTypeId', fieldApiName: SPACE_RANGE_FIELD })
     spaceRangeValues;
+
+    // Only ask for it when it is still blank on the record; if it was filled in on the record, nothing to collect.
+    get showSpaceRangeField() {
+        return this.isLeasingLead && this.spaceRangeMissing;
+    }
 
     get spaceRangeOptions() {
         return this.spaceRangeValues && this.spaceRangeValues.data ? this.spaceRangeValues.data.values : [];
@@ -99,7 +105,8 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
         this.isLeasingLead     = rtDevName.startsWith('LES_');
         this._recordTypeId     = data.recordTypeId;
         if (!this.showWarningModal) {
-            this.spaceRange = getFieldValue(data, SPACE_RANGE_FIELD) || '';
+            this.spaceRange        = getFieldValue(data, SPACE_RANGE_FIELD) || '';
+            this.spaceRangeMissing = !this.spaceRange;
         }
 
         this._currentSubStatus = subStatus;
@@ -287,7 +294,7 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
             this._proceedError = 'This lead is assigned to a Queue. Please reassign it to a User before converting.';
             return;
         }
-        if (this.isLeasingLead && !this.spaceRange) {
+        if (this.showSpaceRangeField && !this.spaceRange) {
             this.spaceRangeError = 'Required Space Range is mandatory to qualify a lead.';
             return;
         }
@@ -301,7 +308,7 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
             [SUB_STATUS_FIELD.fieldApiName]       : 'Qualified',
             [PENDING_QUALIFIED_FIELD.fieldApiName]: false
         };
-        if (this.isLeasingLead) {
+        if (this.showSpaceRangeField) {
             proceedFields[SPACE_RANGE_FIELD.fieldApiName] = this.spaceRange;
         }
         updateRecord({

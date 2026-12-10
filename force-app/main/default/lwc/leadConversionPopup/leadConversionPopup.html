@@ -15,7 +15,7 @@
                         Once you set the lead to Qualified, an automated lead conversion
                         will happen. Do you wish to proceed?
                     </p>
-                    <template if:true={isLeasingLead}>
+                    <template if:true={showSpaceRangeField}>
                         <lightning-combobox
                             class="warn-space-range"
                             label="Required Space Range"
