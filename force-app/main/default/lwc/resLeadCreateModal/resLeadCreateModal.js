@@ -718,6 +718,9 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         if (this.isResidentialCompany === true) {
             this.addToPayload(fieldValues, 'Website', this.websiteValue);
             this.addToPayload(fieldValues, 'RES_Corporate_Title__c', this.corporateTitleValue);
+        }
+
+        if (this.showCrNumber) {
             this.addToPayload(fieldValues, 'RES_CR_Number__c', this.crNumberValue);
         }
 
@@ -823,6 +826,10 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             this.normalizedRtDevName.includes('residential_company') ||
             this.normalizedRtName.includes('residential_company')
         );
+    }
+
+    get showCrNumber() {
+        return this.isResidentialCompany === true || this.isLeasing;
     }
 
     get isLeasing() {

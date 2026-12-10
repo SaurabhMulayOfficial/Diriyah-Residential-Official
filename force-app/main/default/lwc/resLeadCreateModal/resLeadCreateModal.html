@@ -366,8 +366,8 @@
                                 </template>
                             </template>
 
-                            <!-- Residential Company: Commercial Registration Number -->
-                            <template if:true={isResidentialCompany}>
+                            <!-- Residential Company / Leasing: Commercial Registration Number (optional) -->
+                            <template if:true={showCrNumber}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="crNumber">
                                         Commercial Registration Number
