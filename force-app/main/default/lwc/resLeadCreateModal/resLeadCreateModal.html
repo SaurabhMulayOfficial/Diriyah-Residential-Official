@@ -252,6 +252,35 @@
                                 </div>
                             </template>
 
+                            <!-- Broker lead source: Move-in Date and Requirement Space (optional) -->
+                            <template if:true={showBrokerFields}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="moveInDate">Move-in Date</label>
+                                    <div class="slds-form-element__control">
+                                        <input type="date" id="moveInDate" class="slds-input"
+                                            data-field="LES_Move_In_Date__c"
+                                            value={moveInDateValue}
+                                            onchange={handleFieldChange} />
+                                    </div>
+                                </div>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="requiredSpace">Requirement Space</label>
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-select_container">
+                                            <select class="slds-select" id="requiredSpace"
+                                                data-field="LES_Required_Space_Range__c"
+                                                value={requiredSpaceValue}
+                                                onchange={handleFieldChange}>
+                                                <option value="">--None--</option>
+                                                <template for:each={requiredSpaceOptions} for:item="opt">
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
                             <!-- Event Year (leasing) -->
                             <template if:true={showEventYear}>
                                 <div class="slds-form-element slds-m-bottom_small">

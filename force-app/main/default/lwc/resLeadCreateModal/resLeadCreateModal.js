@@ -15,6 +15,7 @@ import getEventYearValues from '@salesforce/apex/RES_LeadCreateController.getEve
 import getCityscapeYearValues from '@salesforce/apex/RES_LeadCreateController.getCityscapeYearValues';
 import getRecordTypeById from '@salesforce/apex/RES_LeadCreateController.getRecordTypeById';
 
+import HAS_BROKER_LEAD_CREATION from '@salesforce/customPermission/Broker_Lead_Creation';
 import USER_ID from '@salesforce/user/Id';
 import NAME_FIELD from '@salesforce/schema/User.Name';
 import CORPORATE_TITLE_FIELD from '@salesforce/schema/Lead.RES_Corporate_Title__c';
@@ -71,6 +72,9 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
     @track websiteValue = '';
     @track corporateTitleValue = '';
     @track crNumberValue = '';
+    @track moveInDateValue = '';
+    @track requiredSpaceValue = '';
+    @track requiredSpaceOptions = [];
 
     @track errors = {};
     @track isSaving = false;
@@ -97,6 +101,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 'GenderIdentity',
                 'LeadSource',
                 'LES_Type_of_Lease__c',
+                'LES_Required_Space_Range__c',
                 'RES_Identification_Type__c',
                 'RES_Corporate_Title__c'
             ];
@@ -196,6 +201,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 leasingSourceValues,
                 eventYearValues,
                 typeOfLeaseValues,
+                requiredSpaceValues,
                 adminUser,
                 hasLeadSourceAccess
             ] = await Promise.all([
@@ -209,6 +215,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 getLeasingLeadSourceValues(),
                 getEventYearValues(),
                 getPicklistValues({ fieldApiName: 'LES_Type_of_Lease__c' }),
+                getPicklistValues({ fieldApiName: 'LES_Required_Space_Range__c' }),
                 isSystemAdmin(),
                 hasLeadSourceAccessByRole()
             ]);
@@ -224,6 +231,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             this.leasingLeadSourceOptions = leasingSourceValues || [];
             this.eventYearOptions = eventYearValues || [];
             this.typeOfLeaseOptions = typeOfLeaseValues || [];
+            this.requiredSpaceOptions = requiredSpaceValues || [];
             this.canSeeLeadSource = adminUser || hasLeadSourceAccess;
 
             if (adminUser) {
@@ -321,6 +329,10 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.leadSourceValue = value;
         this.showCityscapeYear = value === 'Cityscape';
         this.showEventYear = this.isLeasing && value === 'Events';
+        if (value !== 'Z05') {
+            this.moveInDateValue = '';
+            this.requiredSpaceValue = '';
+        }
         if (!this.showEventYear) {
             this.eventYearValue = '';
             this.eventDescriptionValue = '';
@@ -607,6 +619,12 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             case 'RES_CR_Number__c':
                 this.crNumberValue = value;
                 break;
+            case 'LES_Move_In_Date__c':
+                this.moveInDateValue = value;
+                break;
+            case 'LES_Required_Space_Range__c':
+                this.requiredSpaceValue = value;
+                break;
             default:
                 break;
         }
@@ -720,6 +738,11 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             this.addToPayload(fieldValues, 'RES_Corporate_Title__c', this.corporateTitleValue);
         }
 
+        if (this.isLeasing && this.showBrokerFields) {
+            this.addToPayload(fieldValues, 'LES_Move_In_Date__c', this.moveInDateValue);
+            this.addToPayload(fieldValues, 'LES_Required_Space_Range__c', this.requiredSpaceValue);
+        }
+
         if (this.showCrNumber) {
             this.addToPayload(fieldValues, 'RES_CR_Number__c', this.crNumberValue);
         }
@@ -759,6 +782,8 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.websiteValue = '';
         this.corporateTitleValue = '';
         this.crNumberValue = '';
+        this.moveInDateValue = '';
+        this.requiredSpaceValue = '';
 
         this.errors = {};
         this.showCityscapeYear = false;
@@ -845,7 +870,17 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
     }
 
     get activeLeadSourceOptions() {
-        return this.isLeasing ? this.leasingLeadSourceOptions : this.filteredLeadSourceOptions;
+        if (!this.isLeasing) {
+            return this.filteredLeadSourceOptions;
+        }
+        // 'Z05' (Broker) is only selectable by users with the Broker Lead Creation custom permission.
+        return this.leasingLeadSourceOptions.filter(
+            (opt) => opt.value !== 'Z05' || HAS_BROKER_LEAD_CREATION
+        );
+    }
+
+    get showBrokerFields() {
+        return this.isLeasing && this.leadSourceValue === 'Z05';
     }
 
     get showEventDescription() {

@@ -110,6 +110,10 @@ public with sharing class RES_LeadCreateController {
 
     @AuraEnabled
     public static Lead createLead(Map<String, Object> fieldValues, String recordTypeId) {
+        if ('Z05'.equals(String.valueOf(fieldValues.get('LeadSource')))
+            && !FeatureManagement.checkPermission('Broker_Lead_Creation')) {
+            throw new AuraHandledException('You do not have permission to create Broker leads.');
+        }
         Lead newLead = new Lead();
         newLead.RecordTypeId = recordTypeId;
 
@@ -195,6 +199,11 @@ public with sharing class RES_LeadCreateController {
     public static List<Map<String, String>> getLeasingLeadSourceValues() {
         Set<String> allowedValues = new Set<String>{'Z06', 'Events', 'Z13', 'Z05', 'Entifa'};
         List<Map<String, String>> options = new List<Map<String, String>>();
+
+        // 'Z05' (Broker) is only returned to users holding the Broker Lead Creation custom permission.
+        if (!FeatureManagement.checkPermission('Broker_Lead_Creation')) {
+            allowedValues.remove('Z05');
+        }
 
         for (Schema.PicklistEntry entry : Lead.LeadSource.getDescribe().getPicklistValues()) {
             if (entry.isActive() && allowedValues.contains(entry.getValue())) {
