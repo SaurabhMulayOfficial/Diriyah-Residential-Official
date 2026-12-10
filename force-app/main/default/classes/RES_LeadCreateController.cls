@@ -126,7 +126,16 @@ public with sharing class RES_LeadCreateController {
                 && fieldValues.get(fieldName) != null
                 && fieldValues.get(fieldName) != ''
             ) {
-                newLead.put(fieldName, fieldValues.get(fieldName));
+                Object val = fieldValues.get(fieldName);
+                Schema.DisplayType ft = fieldMap.get(fieldName).getDescribe().getType();
+                if (val instanceof String) {
+                    if (ft == Schema.DisplayType.DATE) {
+                        val = Date.valueOf((String) val);
+                    } else if (ft == Schema.DisplayType.DATETIME) {
+                        val = (Datetime) JSON.deserialize('"' + (String) val + '"', Datetime.class);
+                    }
+                }
+                newLead.put(fieldName, val);
             }
         }
 
