@@ -145,6 +145,13 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.LES_Commercial_Leasing_Account__c</fieldItem>
                 <identifier>RecordLES_Commercial_Leasing_Account_cField</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.LES_Commercial_Leasing_Account__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <name>Facet-7694101d-91be-4643-bfaa-6b6ef83dbb25</name>
