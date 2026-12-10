@@ -123,6 +123,13 @@
                 <booleanValue>false</booleanValue>
             </value>
         </assignmentItems>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.RES_Previous_Lead_Owner__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>leadOwner</elementReference>
+            </value>
+        </assignmentItems>
         <connector>
             <targetReference>Copy_1_of_Update_Lead</targetReference>
         </connector>
@@ -235,7 +242,7 @@
             <assignToReference>leadOwnerId</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>Get_Lead_Record.CreatedById</elementReference>
+                <elementReference>Get_Lead_Record.RES_Previous_Lead_Owner__c</elementReference>
             </value>
         </assignmentItems>
         <connector>
@@ -399,9 +406,6 @@
         <label>Check Lead Source</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>Copy_2_of_Set_Lead_Owner</targetReference>
-        </defaultConnector>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>Broker_Lead</name>
@@ -446,6 +450,21 @@
                 <targetReference>Get_Commercial_Leasing_Lead_Queue</targetReference>
             </connector>
             <label>Non-Broker Lead</label>
+        </rules>
+        <rules>
+            <name>Direct_Leasing</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Lead_Record.LeadSource</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Z13</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Copy_2_of_Set_Lead_Owner</targetReference>
+            </connector>
+            <label>Direct Leasing</label>
         </rules>
     </decisions>
     <decisions>
