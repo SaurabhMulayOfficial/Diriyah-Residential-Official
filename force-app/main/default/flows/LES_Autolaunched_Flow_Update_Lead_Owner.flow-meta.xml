@@ -94,7 +94,37 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Send_Notification_To_Public_Group</targetReference>
+            <targetReference>Copy_1_of_Assign_Lead_Data</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Copy_1_of_Assign_Lead_Data</name>
+        <label>Assign Lead Data</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.Id</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>leadOwner</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>leadRecordToUpdate.LES_Submit_For_Reassignment_Approval__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Copy_1_of_Update_Lead</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -449,7 +479,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Send_Notification_To_Public_Group</targetReference>
+            <targetReference>Copy_1_of_Assign_Lead_Data</targetReference>
         </defaultConnector>
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
@@ -692,6 +722,16 @@
         <object>User</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordUpdates>
+        <name>Copy_1_of_Update_Lead</name>
+        <label>Update Lead</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Send_Notification_To_Public_Group</targetReference>
+        </connector>
+        <inputReference>leadRecordToUpdate</inputReference>
+    </recordUpdates>
     <recordUpdates>
         <name>Update_Lead</name>
         <label>Update Lead</label>
