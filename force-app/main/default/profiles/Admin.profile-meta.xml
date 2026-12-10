@@ -12,6 +12,10 @@
     </applicationVisibilities>
     <customPermissions>
         <enabled>true</enabled>
+        <name>Broker_Lead_Creation</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>RES_Generate_Payment_Plan_Button_Visibility</name>
     </customPermissions>
     <customPermissions>
@@ -2486,6 +2490,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Lead.LES_Event_Year__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Move_In_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

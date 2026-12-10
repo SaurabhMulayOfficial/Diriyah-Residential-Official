@@ -27,6 +27,10 @@
         <enabled>true</enabled>
         <name>RES_Approval_Work_Item_Visibility</name>
     </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Broker_Lead_Creation</name>
+    </customPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.ActivityDate</field>
@@ -405,6 +409,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Lead.LES_Extension_Approval_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Move_In_Date__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
