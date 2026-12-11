@@ -1,0 +1,112 @@
+<template>
+    <template lwc:if={hidden}></template>
+    <template lwc:else>
+        <lightning-card title={cardTitle} icon-name="standard:document">
+            <div slot="actions">
+                <template lwc:if={hasMissing}>
+                    <lightning-button-icon
+                        icon-name={toggleIcon}
+                        variant="border-filled"
+                        alternative-text={toggleLabel}
+                        title={toggleLabel}
+                        class="slds-m-right_xx-small"
+                        onclick={handleToggle}
+                    ></lightning-button-icon>
+                </template>
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    variant="border-filled"
+                    alternative-text="Re-check"
+                    title="Re-check"
+                    onclick={handleRefresh}
+                    disabled={isLoading}
+                ></lightning-button-icon>
+            </div>
+
+            <div class="slds-p-horizontal_medium slds-p-bottom_small">
+                <template lwc:if={isLoading}>
+                    <lightning-spinner alternative-text="Checking fields" size="small"></lightning-spinner>
+                    <div class="slds-p-vertical_large"></div>
+                </template>
+
+                <template lwc:elseif={errorMessage}>
+                    <div class="slds-text-color_error">{errorMessage}</div>
+                </template>
+
+                <template lwc:elseif={hasNothingConfigured}>
+                    <p class="slds-text-color_weak">
+                        No active checks are configured for this object (RES Document Field Check metadata).
+                    </p>
+                </template>
+
+                <template lwc:elseif={isComplete}>
+                    <div class="slds-grid slds-grid_vertical-align-center">
+                        <lightning-icon icon-name="utility:success" variant="success" size="small" class="slds-m-right_x-small"></lightning-icon>
+                        <span class="slds-text-heading_small">{statusLabel}</span>
+                    </div>
+                    <p class="slds-text-color_weak slds-m-top_xx-small">{result.checkedCount} checks passed.</p>
+                </template>
+
+                <template lwc:else>
+                    <div class="slds-m-bottom_small">
+                        <span class={badgeClass}>{statusLabel}</span>
+                        <p class="slds-text-color_weak slds-m-top_xx-small">
+                            Documents generated now will contain blank values for these fields.
+                        </p>
+                        <p class="slds-text-body_small slds-m-top_xx-small">{teamSummary}</p>
+                    </div>
+
+                    <template lwc:if={isExpanded}>
+                        <lightning-accordion allow-multiple-sections-open>
+                            <template for:each={sections} for:item="section">
+                                <lightning-accordion-section key={section.name} name={section.name} label={section.title}>
+                                    <ul class="slds-has-dividers_bottom-space">
+                                        <template for:each={section.items} for:item="item">
+                                            <li key={item.key} class="slds-item slds-grid slds-grid_vertical-align-start">
+                                                <lightning-icon
+                                                    icon-name={item.iconName}
+                                                    variant={item.iconVariant}
+                                                    size="x-small"
+                                                    class="slds-m-right_x-small slds-m-top_xxx-small"
+                                                ></lightning-icon>
+                                                <div class="slds-col">
+                                                    <div class="slds-text-body_regular slds-text-title_bold">
+                                                        {item.label}
+                                                        <template lwc:if={item.ownerText}>
+                                                            <span class={item.ownerClass} style="margin-left:0.5rem">{item.ownerText}</span>
+                                                        </template>
+                                                    </div>
+                                                    <template lwc:if={item.detail}>
+                                                        <div class="slds-text-body_small slds-text-color_weak">{item.detail}</div>
+                                                    </template>
+                                                    <template lwc:if={item.hasChildren}>
+                                                        <div class="slds-text-body_small">
+                                                            <template for:each={item.samples} for:item="s">
+                                                                <a key={s.id} href="#" data-id={s.id} onclick={handleOpenRecord} class="slds-m-right_x-small">{s.label}</a>
+                                                            </template>
+                                                        </div>
+                                                    </template>
+                                                </div>
+                                            </li>
+                                        </template>
+                                    </ul>
+                                </lightning-accordion-section>
+                            </template>
+                        </lightning-accordion>
+                    </template>
+                </template>
+
+                <template lwc:if={hasConfigIssues}>
+                    <div class="slds-box slds-box_x-small slds-theme_shade slds-m-top_small">
+                        <p class="slds-text-title_bold">Configuration issues ({configIssues.length})</p>
+                        <ul class="slds-list_dotted slds-text-body_small">
+                            <template for:each={configIssues} for:item="issue">
+                                <li key={issue}>{issue}</li>
+                            </template>
+                        </ul>
+                    </div>
+                </template>
+            </div>
+        </lightning-card>
+    </template>
+</template>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>RES Document Field Check</masterLabel>
+    <description>Lists fields required by document generation (RES_Documents_Definition) that are blank on this Contract / Quote. Driven by RES_Document_Field_Check__mdt.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>Contract</object>
+                <object>Quote</object>
+            </objects>
+            <property name="cardTitle" type="String" default="Document Readiness" label="Card title"/>
+            <property name="hideWhenComplete" type="Boolean" default="false" label="Hide when nothing is missing"/>
+            <property name="startCollapsed" type="Boolean" default="true" label="Start collapsed" description="Show only the summary badge until the user expands the details."/>
+            <property name="showConfigIssues" type="Boolean" default="false" label="Show configuration issues (admins)" description="Lists custom metadata rows that point to unknown or inaccessible fields."/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
