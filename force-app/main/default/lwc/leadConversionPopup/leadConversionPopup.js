@@ -92,7 +92,13 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
 
     _wiredLeadResult; // stored so refreshApex can force a server re-fetch
 
-    @wire(getRecord, { recordId: '$recordId', fields: [PENDING_QUALIFIED_FIELD, SUB_STATUS_FIELD, STATUS_FIELD, OWNER_FIELD, SPACE_RANGE_FIELD, RECORD_TYPE_DEV_NAME] })
+    // Leasing-only fields are optionalFields: Residential users have no access to LES_Required_Space_Range__c, and a
+    // required field the user cannot read makes the whole wire fail (the popup would never open).
+    @wire(getRecord, {
+        recordId: '$recordId',
+        fields: [PENDING_QUALIFIED_FIELD, SUB_STATUS_FIELD, STATUS_FIELD, OWNER_FIELD],
+        optionalFields: [SPACE_RANGE_FIELD, RECORD_TYPE_DEV_NAME]
+    })
     wiredLead(result) {
         this._wiredLeadResult = result;
         const { data } = result;
@@ -103,7 +109,7 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
         this._ownerId          = getFieldValue(data, OWNER_FIELD)             || '';
         const rtDevName        = getFieldValue(data, RECORD_TYPE_DEV_NAME)    || '';
         this.isLeasingLead     = rtDevName.startsWith('LES_');
-        this._recordTypeId     = data.recordTypeId;
+        this._recordTypeId     = this.isLeasingLead ? data.recordTypeId : undefined;
         if (!this.showWarningModal) {
             this.spaceRange        = getFieldValue(data, SPACE_RANGE_FIELD) || '';
             this.spaceRangeMissing = !this.spaceRange;
