@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Validation_on_VAT_Number</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),
+    OR(
+        $RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;,
+        $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;
+    ),
+    NOT(ISBLANK(RES_VAT_Registration_Number__c)),
+    NOT(REGEX(RES_VAT_Registration_Number__c, &quot;3\\d{13}3&quot;))
+)</errorConditionFormula>
+    <errorDisplayField>RES_VAT_Registration_Number__c</errorDisplayField>
+    <errorMessage>VAT Registration Number must be exactly 15 digits, starting and ending with 3.</errorMessage>
+</ValidationRule>
