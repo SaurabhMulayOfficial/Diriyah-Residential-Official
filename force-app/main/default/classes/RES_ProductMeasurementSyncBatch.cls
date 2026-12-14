@@ -3,7 +3,9 @@
  *              so the trigger path never sees it. This batch re-syncs every product that has a measurement whose
  *              From or To date is yesterday or today.
  *
- *              Scheduled daily by flow RES_Scheduled_Product_Measurement_Sync via RES_ProductMeasurementSyncInvocable.
+ *              Scheduled daily via Apex (Schedulable). The schedule is org data and is not deployable; run once per org as an active
+ *              integration user (the job runs as whoever schedules it):
+ *              System.schedule('RES Product Measurement Sync', '0 30 0 * * ?', new RES_ProductMeasurementSyncBatch());
  *              One-off full backfill: Database.executeBatch(new RES_ProductMeasurementSyncBatch(true), 200);
  *              Scope is RES_Measurement__c (not Product2) so this class does not depend on RES_Product2DAOLayer.
  *              Delegates to RES_ProductMeasurementSyncService.

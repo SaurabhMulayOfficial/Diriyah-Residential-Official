@@ -88,4 +88,14 @@
         <members>RES_Discount_Audit_Log__c.RES_Entry_Type_Locked</members>
         <name>ValidationRule</name>
     </types>
+
+    <!-- DIR-1797: replaced scheduled flow (ran as an inactive user in prod) with Apex System.schedule. -->
+    <types>
+        <members>RES_ProductMeasurementSyncInvocable</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>RES_Scheduled_Product_Measurement_Sync</members>
+        <name>Flow</name>
+    </types>
 </Package>
