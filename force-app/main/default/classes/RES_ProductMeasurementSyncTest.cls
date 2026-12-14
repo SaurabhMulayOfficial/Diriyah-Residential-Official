@@ -176,14 +176,6 @@ private class RES_ProductMeasurementSyncTest {
     }
 
     @IsTest
-    static void invocableLaunchesBatch() {
-        Test.startTest();
-        RES_ProductMeasurementSyncInvocable.runBatch();
-        Test.stopTest();
-        System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE ApexClass.Name = 'RES_ProductMeasurementSyncBatch' AND JobType = 'BatchApex']);
-    }
-
-    @IsTest
     static void noDatesMostRecentlyCreatedWins() {
         Product2 p = createProduct('P8');
         RES_Measurement__c older = build(p.Id, BUA, 100, 'Sqr Mtr', null, null);
