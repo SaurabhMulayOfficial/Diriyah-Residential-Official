@@ -113,4 +113,22 @@ public with sharing class RES_UserDAOLayer extends RES_BaseDAOLayer {
         String soql = 'SELECT Id FROM User WHERE IsActive = true AND ManagerId IN :managerIds';
         return (List<User>) executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE);
     }
+
+    /**
+     * Returns those of the given record Ids the user can read (UserRecordAccess), honouring sharing.
+     */
+    public Set<Id> getReadableRecordIds(Id userId, Set<Id> recordIds) {
+        Set<Id> readable = new Set<Id>();
+        if (userId == null || recordIds == null || recordIds.isEmpty()) {
+            return readable;
+        }
+        Map<String, Object> bindVars = new Map<String, Object>();
+        bindVars.put('userId', userId);
+        bindVars.put('recordIds', recordIds);
+        String soql = 'SELECT RecordId FROM UserRecordAccess WHERE UserId = :userId AND RecordId IN :recordIds AND HasReadAccess = true';
+        for (SObject record : executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE)) {
+            readable.add((Id) record.get('RecordId'));
+        }
+        return readable;
+    }
 }

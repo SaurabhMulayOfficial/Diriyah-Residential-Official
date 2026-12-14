@@ -6,6 +6,11 @@
 @IsTest
 private class LES_LeadConversionTest {
 
+    // Takes the first allowed value of the restricted picklist, so the tests do not depend on a specific value
+    private static String spaceValue() {
+        return Lead.LES_Required_Space_Range__c.getDescribe().getPicklistValues()[0].getValue();
+    }
+
     private static final String RT_GOV = 'LES_Government_Commercial_Leasing';
     private static final String RT_NON_GOV = 'LES_Non_Government_Commercial_Leasing';
 
@@ -20,7 +25,7 @@ private class LES_LeadConversionTest {
             Company = prefix + ' Company',
             Email = prefix.toLowerCase() + '@lesdir2069test.com',
             RecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get(rtName).getRecordTypeId(),
-            LES_Required_Space_Range__c = '250–500 sqm',
+            LES_Required_Space_Range__c = spaceValue(),
             LES_Account_Type__c = 'Group',
             LES_Customer_Type__c = 'Local Customer'
         );
@@ -143,5 +148,131 @@ private class LES_LeadConversionTest {
             System.assertEquals('Options CL', [SELECT StageName FROM Opportunity WHERE Id = :c.ConvertedOpportunityId].StageName,
                 'Leasing Opportunity starts at Options for ' + rtName);
         }
+    }
+
+    // ---- DIR-2403: reuse a matched Company Account / the same Contact, otherwise create new records ----
+
+    private static String digits(Integer n) {
+        return String.valueOf(Math.abs(Crypto.getRandomLong())).leftPad(n, '7').left(n);
+    }
+
+    private static Account createCompanyAccount(String name, String phone, String cr, Id ownerId) {
+        Account a = new Account(
+            Name = name, Phone = phone, RES_CR_number__c = cr, RES_Identification_Type__c = 'ZIT04',
+            RecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('RES_Company').getRecordTypeId()
+        );
+        if (ownerId != null) {
+            a.OwnerId = ownerId;
+        }
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.DuplicateRuleHeader.AllowSave = true;
+        Database.SaveResult r = Database.insert(a, opts);
+        System.assert(r.isSuccess(), String.valueOf(r.getErrors()));
+        return a;
+    }
+
+    private static Lead createMatchingLead(String rtName, String company, String phone, String cr, String email, String mobile, Id ownerId) {
+        Lead l = new Lead(
+            FirstName = 'Dup', LastName = 'Lead', Company = company, Phone = phone, MobilePhone = mobile, Email = email,
+            RES_CR_Number__c = cr, RES_Identification_Type__c = 'ZIT04',
+            RecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get(rtName).getRecordTypeId(),
+            LES_Required_Space_Range__c = spaceValue()
+        );
+        if (ownerId != null) {
+            l.OwnerId = ownerId;
+        }
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.DuplicateRuleHeader.AllowSave = true;
+        Database.SaveResult r = Database.insert(l, opts);
+        System.assert(r.isSuccess(), String.valueOf(r.getErrors()));
+        return l;
+    }
+
+    @IsTest
+    static void matchedCompanyAccountAndSameContactAreReused() {
+        String cr = digits(10);
+        Account existing = createCompanyAccount('ReuseCo ' + cr, '+966500' + digits(6), cr, null);
+        existing = [SELECT Id, Name, Phone, RES_CR_number__c FROM Account WHERE Id = :existing.Id];
+        Contact sameContact = new Contact(AccountId = existing.Id, LastName = 'Same', Email = 'same' + cr + '@lesdir2403test.com', MobilePhone = '+966511' + digits(6));
+        insert sameContact;
+
+        Lead l = createMatchingLead(RT_NON_GOV, existing.Name, existing.Phone, cr, sameContact.Email, '+966522' + digits(6), null);
+        Test.startTest();
+        qualify(l);
+        Test.stopTest();
+
+        Lead c = [SELECT IsConverted, ConvertedAccountId, ConvertedContactId FROM Lead WHERE Id = :l.Id];
+        System.assertEquals(true, c.IsConverted);
+        System.assertEquals(existing.Id, c.ConvertedAccountId, 'The duplicate Company Account is reused');
+        System.assertEquals(sameContact.Id, c.ConvertedContactId, 'The same Contact (same email) is reused');
+    }
+
+    @IsTest
+    static void matchedCompanyAccountGetsNewContactWhenContactDiffers() {
+        String cr = digits(10);
+        Account existing = createCompanyAccount('NewContactCo ' + cr, '+966500' + digits(6), cr, null);
+        existing = [SELECT Id, Name, Phone FROM Account WHERE Id = :existing.Id];
+        Contact other = new Contact(AccountId = existing.Id, LastName = 'Other', Email = 'other' + cr + '@lesdir2403test.com', MobilePhone = '+966511' + digits(6));
+        insert other;
+
+        Lead l = createMatchingLead(RT_GOV, existing.Name, existing.Phone, cr, 'different' + cr + '@lesdir2403test.com', '+966533' + digits(6), null);
+        Test.startTest();
+        qualify(l);
+        Test.stopTest();
+
+        Lead c = [SELECT IsConverted, ConvertedAccountId, ConvertedContactId FROM Lead WHERE Id = :l.Id];
+        System.assertEquals(true, c.IsConverted);
+        System.assertEquals(existing.Id, c.ConvertedAccountId, 'The duplicate Company Account is reused');
+        System.assertNotEquals(other.Id, c.ConvertedContactId, 'A different contact is not reused');
+        System.assertEquals(existing.Id, [SELECT AccountId FROM Contact WHERE Id = :c.ConvertedContactId].AccountId, 'The new Contact is created on the matched Account');
+    }
+
+    @IsTest
+    static void contactWithSameMobileOnAnotherAccountIsNotUsed() {
+        // The bug in DIR-2403: a Contact matched by mobile alone (belonging to an unrelated Account) must not be picked up
+        Account unrelated = createCompanyAccount('UnrelatedCo ' + digits(10), '+966544' + digits(6), digits(10), null);
+        String sharedMobile = '+966566' + digits(6);
+        insert new Contact(AccountId = unrelated.Id, LastName = 'Unrelated', MobilePhone = sharedMobile);
+
+        Lead l = createMatchingLead(RT_NON_GOV, 'BrandNewCo ' + digits(8), '+966555' + digits(6), digits(10), 'new' + digits(8) + '@lesdir2403test.com', sharedMobile, null);
+        Test.startTest();
+        qualify(l);
+        Test.stopTest();
+
+        Lead c = [SELECT IsConverted, ConvertedAccountId FROM Lead WHERE Id = :l.Id];
+        System.assertEquals(true, c.IsConverted);
+        System.assertNotEquals(unrelated.Id, c.ConvertedAccountId, 'Not attached to an unrelated Account through its Contact mobile');
+    }
+
+    @IsTest
+    static void matchedAccountTheUserCannotSeeStopsConversion() {
+        List<Profile> profiles = [SELECT Id FROM Profile WHERE Name = 'Diriyah Commercial Leasing Standard Profile' LIMIT 1];
+        String uniq = digits(8);
+        User u = new User(
+            Alias = 'lesdup', Email = 'lesdup' + uniq + '@lesdir2403test.com', Username = 'lesdup' + uniq + '@lesdir2403test.com',
+            LastName = 'LesDup', ProfileId = profiles[0].Id, TimeZoneSidKey = 'Asia/Riyadh', LocaleSidKey = 'en_US',
+            EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US'
+        );
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert u;
+            insert new PermissionSetAssignment(AssigneeId = u.Id,
+                PermissionSetId = [SELECT Id FROM PermissionSet WHERE Name = 'LES_Diriyah_Commercial_Leasing_Team_Member' LIMIT 1].Id);
+        }
+        String cr = digits(10);
+        Account hidden = createCompanyAccount('HiddenCo ' + cr, '+966500' + digits(6), cr, UserInfo.getUserId());
+        hidden = [SELECT Id, Name, Phone FROM Account WHERE Id = :hidden.Id];
+        Lead l = createMatchingLead(RT_NON_GOV, hidden.Name, hidden.Phone, cr, 'hid' + cr + '@lesdir2403test.com', '+966577' + digits(6), u.Id);
+
+        Boolean userCanSee = false;
+        System.runAs(u) {
+            userCanSee = [SELECT RecordId, HasReadAccess FROM UserRecordAccess WHERE UserId = :u.Id AND RecordId = :hidden.Id].HasReadAccess;
+            Test.startTest();
+            qualify(l);
+            Test.stopTest();
+        }
+        if (userCanSee) {
+            return; // account sharing is open in this org, so there is nothing to block
+        }
+        System.assertEquals(false, [SELECT IsConverted FROM Lead WHERE Id = :l.Id].IsConverted, 'Conversion stops with a message instead of failing on access');
     }
 }

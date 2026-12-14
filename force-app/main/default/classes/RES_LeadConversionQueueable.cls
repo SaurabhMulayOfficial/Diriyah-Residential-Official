@@ -16,8 +16,9 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
     
     private List<Lead> qualifiedLeads;
     private Integer retryCount = 0;
+    // Commercial Leasing leads whose conversion failed: Lead Id -> message shown in the conversion popup (DIR-2403)
+    private Map<Id, String> leasingFailures = new Map<Id, String>();
     private static final String CLASS_NAME = 'RES_LeadConversionQueueable';
-    private static final String LES_OPPORTUNITY_START_STAGE = 'Options CL';
 
     public RES_LeadConversionQueueable(List<Lead> leads, Integer retries) {
         this.qualifiedLeads = leads;
@@ -44,8 +45,9 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
             if (checkAllLeadsReady(freshLeads)) {
                 this.qualifiedLeads = freshLeads;
                 List<Database.LeadConvertResult> results = convertLeads(this.qualifiedLeads);                
-                alignOpportunityRecordTypes(this.qualifiedLeads, results);
+                LES_LeadConversionService.alignOpportunities(this.qualifiedLeads, results);
                 publishConversionEvents(results);
+                LES_LeadConversionService.publishFailures(leasingFailures);
                 return;
             }
             
@@ -63,6 +65,29 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
     }
     
     private List<Database.LeadConvertResult> convertLeads(List<Lead> leadsToConvert) {
+        List<Lead> leasingLeads = new List<Lead>();
+        List<Lead> otherLeads = new List<Lead>();
+        for (Lead l : leadsToConvert) {
+            if (LES_LeadConversionMatcher.isLeasingLead(l)) {
+                leasingLeads.add(l);
+            } else {
+                otherLeads.add(l);
+            }
+        }
+
+        List<Database.LeadConvertResult> results = new List<Database.LeadConvertResult>();
+        if (!otherLeads.isEmpty()) {
+            results.addAll(convertResidentialLeads(otherLeads));
+        }
+        if (!leasingLeads.isEmpty()) {
+            LES_LeadConversionService.Outcome outcome = LES_LeadConversionService.convert(leasingLeads);
+            results.addAll(outcome.results);
+            leasingFailures.putAll(outcome.failures);
+        }
+        return results;
+    }
+
+    private List<Database.LeadConvertResult> convertResidentialLeads(List<Lead> leadsToConvert) {
         Map<Id,List<SObject>> leadDuplicateMap = getDuplicateLeads(leadsToConvert, 'Account');
         if(leadDuplicateMap == null){
             leadDuplicateMap = new Map<Id,List<SObject>>();
@@ -107,41 +132,6 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
         } catch(Exception ex){
             System.debug(LoggingLevel.ERROR, 'Conversion failed: ' + ex.getMessage());
             return new List<Database.LeadConvertResult>();
-        }
-    }
-    
-    /**
-     * Database.convertLead cannot set the Opportunity record type, so it gets the converting user's
-     * default. For Commercial Leasing leads align it with the Lead (Government / Non-Government) and
-     * start the Opportunity at Options CL (DIR-2069), whichever record type it was created with.
-     */
-    private void alignOpportunityRecordTypes(List<Lead> leads, List<Database.LeadConvertResult> results) {
-        Map<Id, String> leadRtName = new Map<Id, String>();
-        for (Lead l : leads) {
-            if (l.RecordType != null && l.RecordType.DeveloperName != null && l.RecordType.DeveloperName.startsWith('LES_')) {
-                leadRtName.put(l.Id, l.RecordType.DeveloperName);
-            }
-        }
-        if (leadRtName.isEmpty()) {
-            return;
-        }
-        Map<String, Schema.RecordTypeInfo> oppRts = Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName();
-        List<Opportunity> toUpdate = new List<Opportunity>();
-        for (Database.LeadConvertResult res : results) {
-            if (!res.isSuccess() || res.getOpportunityId() == null || !leadRtName.containsKey(res.getLeadId())) {
-                continue;
-            }
-            Schema.RecordTypeInfo info = oppRts.get(leadRtName.get(res.getLeadId()));
-            if (info != null) {
-                toUpdate.add(new Opportunity(Id = res.getOpportunityId(), RecordTypeId = info.getRecordTypeId(), StageName = LES_OPPORTUNITY_START_STAGE));
-            }
-        }
-        if (!toUpdate.isEmpty()) {
-            try {
-                Database.update(toUpdate, false);
-            } catch (Exception ex) {
-                System.debug(LoggingLevel.ERROR, 'Opportunity record type alignment failed: ' + ex.getMessage());
-            }
         }
     }
 

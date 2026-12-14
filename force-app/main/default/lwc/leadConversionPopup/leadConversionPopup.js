@@ -60,6 +60,7 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
 
     _subscription   = {};
     _isProcessing   = false;
+    _conversionFailed = false; // set when a failure event arrives, so the fallback fetch does not overwrite the reason
     EVENT_CHANNEL = '/event/RES_Lead_Conversion_Event__e';
 
     // ── Wire: watch Sub-Status + Status — show warning on Qualified ──
@@ -184,6 +185,14 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
             if (payload.Converted_By__c !== USER_ID) {
                 return;
             }
+            if (payload.Error_Message__c) {
+                this._conversionFailed = true;
+                this._isProcessing     = false;
+                this.isLoading         = false;
+                this.errorMessage      = payload.Error_Message__c;
+                this.showPopup         = true;
+                return;
+            }
             if (this._isProcessing) {
                 return;
             }
@@ -195,6 +204,7 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
 
     // ─── Fetch Converted Record Details ──────────────────────────
     async _fetchConvertedIds(retryCount = 0) {
+        if (this._conversionFailed) return;
         try {
             const result = await getConvertedRecordIds({ leadId: this.recordId });
                 this.showPopup = true;
@@ -304,8 +314,10 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
             this.spaceRangeError = 'Required Space Range is mandatory to qualify a lead.';
             return;
         }
-        this.showWarningModal = false;
-        this._isProceedSave   = true;
+        this.showWarningModal  = false;
+        this._isProceedSave    = true;
+        this._conversionFailed = false;
+        this.errorMessage      = '';
         // Set Sub Status = Qualified + Status = Qualified + clear the server flag.
         // Prior flag = true → Before-Save flow detects this as the Proceed path and allows the save.
         const proceedFields = {
@@ -402,6 +414,7 @@ export default class LeadConversionPopup extends NavigationMixin(LightningElemen
         this.opportunityLeadSource = '';
     }
 
+    get headerTitle()    { return this.errorMessage && !this.convertedAccountId ? 'Lead could not be converted' : 'Your lead has been converted'; }
     get hasAccount()     { return !!this.convertedAccountId; }
     get hasContact()     { return !!this.convertedContactId; }
     get hasOpportunity() { return !!this.convertedOpportunityId; }

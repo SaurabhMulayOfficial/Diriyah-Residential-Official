@@ -111,4 +111,26 @@ public without sharing class RES_ContactDAOLayer extends RES_BaseDAOLayer {
                       'WHERE Id IN :contactIds';
         return new Map<Id, Contact>((List<Contact>) executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE));
     }
+
+    /**
+     * Returns the contacts of the given accounts with the fields used to decide whether a Lead is "the same contact"
+     * (Mobile / Email), grouped by AccountId (DIR-2403).
+     */
+    public Map<Id, List<Contact>> getContactsForMatchingByAccountIds(Set<Id> accountIds) {
+        Map<Id, List<Contact>> contactsByAccountId = new Map<Id, List<Contact>>();
+        if (accountIds == null || accountIds.isEmpty()) {
+            return contactsByAccountId;
+        }
+        Map<String, Object> bindVars = new Map<String, Object>();
+        bindVars.put('accountIds', accountIds);
+        String soql = 'SELECT Id, AccountId, MobilePhone, Email FROM Contact WHERE AccountId IN :accountIds';
+        for (SObject record : executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE)) {
+            Contact c = (Contact) record;
+            if (!contactsByAccountId.containsKey(c.AccountId)) {
+                contactsByAccountId.put(c.AccountId, new List<Contact>());
+            }
+            contactsByAccountId.get(c.AccountId).add(c);
+        }
+        return contactsByAccountId;
+    }
 }
