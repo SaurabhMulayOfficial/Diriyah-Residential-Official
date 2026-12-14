@@ -19,6 +19,7 @@ public with sharing class LES_LeadConversionMatcher {
 
     public class Target {
         public Id accountId;
+        public String accountName; // name of the matched existing Account (for messages)
         public Id contactId;
         public String error;
     }
@@ -87,6 +88,7 @@ public with sharing class LES_LeadConversionMatcher {
                 continue;
             }
             t.accountId = accountId;
+            t.accountName = accounts.get(accountId).Name;
             Id contactId = leadToContactId.get(leadId);
             if (contactId != null) {
                 if (readable.contains(contactId)) {
@@ -117,7 +119,13 @@ public with sharing class LES_LeadConversionMatcher {
                 Phone = l.Phone,
                 Website = l.Website,
                 RES_CR_number__c = l.RES_CR_Number__c,
-                RES_VAT_Registration_Number__c = l.RES_VAT_Registration_Number__c
+                RES_VAT_Registration_Number__c = l.RES_VAT_Registration_Number__c,
+                // the Lead address becomes the Account billing address on conversion; the standard Account duplicate rule uses it
+                BillingStreet = l.Street,
+                BillingCity = l.City,
+                BillingState = l.State,
+                BillingCountry = l.Country,
+                BillingPostalCode = l.PostalCode
             );
             if (companyRt != null) {
                 probe.RecordTypeId = companyRt.getRecordTypeId();
