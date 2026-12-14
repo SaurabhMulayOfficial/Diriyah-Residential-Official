@@ -359,7 +359,8 @@ public without sharing class RES_LeadDAOLayer extends RES_BaseDAOLayer {
         }
         Map<String, Object> bindVars = new Map<String, Object>();
         bindVars.put('leadIds', leadIds);
-        String soql = 'SELECT Id, Company, Phone, Website, Email, MobilePhone, RES_CR_Number__c, RES_VAT_Registration_Number__c ' +
+        String soql = 'SELECT Id, Company, Phone, Website, Email, MobilePhone, RES_CR_Number__c, RES_VAT_Registration_Number__c, ' +
+                      'Street, City, State, Country, PostalCode ' +
                       'FROM Lead WHERE Id IN :leadIds';
         return (List<Lead>) executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE);
     }

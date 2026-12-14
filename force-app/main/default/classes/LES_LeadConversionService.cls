@@ -12,6 +12,7 @@
 public with sharing class LES_LeadConversionService {
 
     @TestVisible private static final String OPPORTUNITY_START_STAGE = 'Options CL';
+    private static final Integer MAX_MESSAGE_LENGTH = 255; // RES_Lead_Conversion_Event__e.Error_Message__c
 
     public class Outcome {
         public List<Database.LeadConvertResult> results = new List<Database.LeadConvertResult>();
@@ -25,6 +26,7 @@ public with sharing class LES_LeadConversionService {
         }
         Map<Id, LES_LeadConversionMatcher.Target> targets = LES_LeadConversionMatcher.resolve(leads);
         String convertedStatus = new RES_LeadDAOLayer().getConvertedStatusLabel('Converted');
+        Map<Id, LES_LeadConversionMatcher.Target> attempted = new Map<Id, LES_LeadConversionMatcher.Target>();
 
         List<Database.LeadConvert> converts = new List<Database.LeadConvert>();
         List<Id> convertedLeadIds = new List<Id>();
@@ -46,6 +48,7 @@ public with sharing class LES_LeadConversionService {
             lc.setOwnerId(l.OwnerId);
             converts.add(lc);
             convertedLeadIds.add(l.Id);
+            attempted.put(l.Id, target);
         }
         if (converts.isEmpty()) {
             return outcome;
@@ -55,18 +58,53 @@ public with sharing class LES_LeadConversionService {
             outcome.results = Database.convertLead(converts, false, AccessLevel.USER_MODE);
         } catch (Exception ex) {
             for (Id leadId : convertedLeadIds) {
-                outcome.failures.put(leadId, 'Lead conversion failed: ' + ex.getMessage());
+                outcome.failures.put(leadId, withMatchedAccount('Lead conversion failed: ' + ex.getMessage(), attempted.get(leadId)));
             }
             return outcome;
         }
         for (Integer i = 0; i < outcome.results.size(); i++) {
             Database.LeadConvertResult res = outcome.results[i];
             if (!res.isSuccess()) {
-                outcome.failures.put(convertedLeadIds[i],
-                    res.getErrors().isEmpty() ? 'Lead conversion failed.' : res.getErrors()[0].getMessage());
+                outcome.failures.put(convertedLeadIds[i], withMatchedAccount(
+                    res.getErrors().isEmpty() ? 'Lead conversion failed.' : errorText(res.getErrors()[0]),
+                    attempted.get(convertedLeadIds[i])));
             }
         }
         return outcome;
+    }
+
+    /**
+     * Error text for the popup. For a blocked duplicate it lists the existing record(s) first, so the user can see
+     * what the lead collides with, followed by the rule's own message.
+     */
+    @TestVisible
+    private static String errorText(Database.Error err) {
+        if (!(err instanceof Database.DuplicateError)) {
+            return err.getMessage();
+        }
+        List<String> existing = new List<String>();
+        for (Datacloud.MatchResult mr : ((Database.DuplicateError) err).getDuplicateResult().getMatchResults()) {
+            for (Datacloud.MatchRecord rec : mr.getMatchRecords()) {
+                SObject record = rec.getRecord();
+                existing.add(record.getSObjectType() + ' ' + record.get('Name') + ' (' + record.get('Id') + ')');
+            }
+        }
+        return existing.isEmpty() ? err.getMessage() : 'Duplicate of existing ' + String.join(existing, ', ') + '. ' + err.getMessage();
+    }
+
+    /**
+     * Tells the user which existing Account the lead was being attached to, so the Account can be found and fixed.
+     * The platform event message is limited to 255 characters: the Account details are kept and the error is shortened.
+     */
+    @TestVisible
+    private static String withMatchedAccount(String message, LES_LeadConversionMatcher.Target target) {
+        if (target == null || target.accountId == null) {
+            return message;
+        }
+        String details = ' Matched existing account: ' + target.accountName + ' (' + target.accountId + ').';
+        Integer room = MAX_MESSAGE_LENGTH - details.length();
+        String base = message != null && message.length() > room ? message.left(Math.max(room - 3, 0)) + '...' : message;
+        return base + details;
     }
 
     public static void alignOpportunities(List<Lead> leads, List<Database.LeadConvertResult> results) {
@@ -110,7 +148,7 @@ public with sharing class LES_LeadConversionService {
             RES_Lead_Conversion_Event__e evt = new RES_Lead_Conversion_Event__e();
             evt.Lead_Id__c = String.valueOf(leadId);
             evt.Converted_By__c = UserInfo.getUserId();
-            evt.Error_Message__c = failures.get(leadId).left(255);
+            evt.Error_Message__c = failures.get(leadId).left(MAX_MESSAGE_LENGTH);
             events.add(evt);
         }
         try {

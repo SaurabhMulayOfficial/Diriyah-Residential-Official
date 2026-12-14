@@ -245,6 +245,79 @@ private class LES_LeadConversionTest {
     }
 
     @IsTest
+    static void accountMatchedByNameAndAddressIsReused() {
+        // DIR-2403: the standard Account duplicate rule also matches on the address, which becomes the Account billing address
+        String uniq = digits(8);
+        Account existing = new Account(
+            Name = 'AddressCo ' + uniq, BillingStreet = '12 Test Road ' + uniq, BillingCity = 'Thaneville', BillingPostalCode = '421204',
+            RES_Identification_Type__c = 'ZIT04', RES_CR_number__c = digits(10),
+            RecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('RES_Company').getRecordTypeId()
+        );
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.DuplicateRuleHeader.AllowSave = true;
+        Database.insert(existing, opts);
+
+        Lead l = createMatchingLead(RT_NON_GOV, existing.Name, '+966500' + digits(6), digits(10), 'addr' + uniq + '@lesdir2403test.com', '+966599' + digits(6), null);
+        l.Street = existing.BillingStreet;
+        l.City = existing.BillingCity;
+        l.PostalCode = existing.BillingPostalCode;
+        update l;
+
+        Test.startTest();
+        qualify(l);
+        Test.stopTest();
+
+        Lead c = [SELECT IsConverted, ConvertedAccountId FROM Lead WHERE Id = :l.Id];
+        System.assertEquals(true, c.IsConverted, 'The conversion is not blocked by the Account duplicate rule');
+        System.assertEquals(existing.Id, c.ConvertedAccountId, 'The existing Account with the same name and address is reused');
+    }
+
+    @IsTest
+    static void failureMessageNamesTheMatchedAccount() {
+        String cr = digits(10);
+        // A legacy Account whose VAT is invalid (created while validation rules are off), as in DIR-2403
+        RES_Config_Switch__c sw = RES_Config_Switch__c.getOrgDefaults();
+        sw.RES_Validation_Rules_Off__c = true;
+        upsert sw;
+        Account legacy = new Account(
+            Name = 'LegacyVatCo ' + cr, Phone = '+966500' + digits(6), RES_CR_number__c = cr, RES_Identification_Type__c = 'ZIT04',
+            RES_VAT_Registration_Number__c = '878397897',
+            RecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('RES_Company').getRecordTypeId()
+        );
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.DuplicateRuleHeader.AllowSave = true;
+        Database.insert(legacy, opts);
+        legacy = [SELECT Id, Name, Phone FROM Account WHERE Id = :legacy.Id];
+        sw.RES_Validation_Rules_Off__c = false;
+        upsert sw;
+
+        Lead l = createMatchingLead(RT_NON_GOV, legacy.Name, legacy.Phone, cr, 'legacy' + cr + '@lesdir2403test.com', '+966588' + digits(6), null);
+        List<Lead> leads = new RES_LeadDAOLayer().getLeadsBySLAStatus(new Set<Id>{ l.Id });
+
+        LES_LeadConversionService.Outcome outcome = LES_LeadConversionService.convert(leads);
+
+        System.assert(outcome.failures.containsKey(l.Id), 'The conversion fails on the Account validation rule');
+        String message = outcome.failures.get(l.Id);
+        System.assert(message.contains(legacy.Name), 'The message names the matched Account: ' + message);
+        System.assert(message.contains(String.valueOf(legacy.Id)), 'The message has the matched Account Id: ' + message);
+        System.assert(message.length() <= 255, 'Fits the platform event field');
+    }
+
+    @IsTest
+    static void matchedAccountDetailsSurviveALongErrorMessage() {
+        LES_LeadConversionMatcher.Target target = new LES_LeadConversionMatcher.Target();
+        target.accountId = '001000000000001AAA';
+        target.accountName = 'Rode';
+        String longError = 'x'.repeat(400);
+
+        String message = LES_LeadConversionService.withMatchedAccount(longError, target);
+
+        System.assert(message.length() <= 255, 'Never longer than the event field: ' + message.length());
+        System.assert(message.endsWith('Matched existing account: Rode (001000000000001AAA).'), 'Account details are kept: ' + message);
+        System.assertEquals('plain', LES_LeadConversionService.withMatchedAccount('plain', null), 'No matched Account, no extra text');
+    }
+
+    @IsTest
     static void matchedAccountTheUserCannotSeeStopsConversion() {
         List<Profile> profiles = [SELECT Id FROM Profile WHERE Name = 'Diriyah Commercial Leasing Standard Profile' LIMIT 1];
         String uniq = digits(8);
