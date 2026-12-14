@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RES_Customer_Approved_Address_Complete</fullName>
+    <active>true</active>
+    <description>A Residential Sales Quote can only move to Customer Approved when the Account billing address (street, city, postal code, country) is complete.</description>
+    <errorConditionFormula>AND(
+    NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
+    $RecordType.DeveloperName = &quot;RES_Residential_Sales&quot;,
+    ISCHANGED(Status),
+    ISPICKVAL(Status, &quot;Customer Approved&quot;),
+    OR(
+        ISBLANK(Opportunity.Account.BillingStreet),
+        ISBLANK(Opportunity.Account.BillingCity),
+        ISBLANK(Opportunity.Account.BillingPostalCode),
+        ISBLANK(Opportunity.Account.BillingCountry)
+    )
+)</errorConditionFormula>
+    <errorDisplayField>Status</errorDisplayField>
+    <errorMessage>Cannot mark this Quote as &apos;Customer Approved&apos; because the Account address is incomplete. Please complete the Street, City, Postal Code and Country on the Account.</errorMessage>
+</ValidationRule>
