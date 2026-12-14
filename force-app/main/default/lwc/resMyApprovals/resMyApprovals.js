@@ -259,7 +259,8 @@ export default class ResMyApprovals extends NavigationMixin(LightningElement) {
 
     // ---------------------------------------------------------- bulk selection
     get bulkEnabled() {
-        return this.showObjectPicker;
+        // Bulk approve/reject is switched off in the UI. To re-enable, return this.showObjectPicker.
+        return false;
     }
     get selectedCount() {
         return this.selectedIds.length;
