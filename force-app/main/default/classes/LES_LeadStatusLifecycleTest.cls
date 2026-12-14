@@ -6,6 +6,11 @@
 @IsTest
 private class LES_LeadStatusLifecycleTest {
 
+    // Takes the first allowed value of the restricted picklist, so the tests do not depend on a specific value
+    private static String spaceValue() {
+        return Lead.LES_Required_Space_Range__c.getDescribe().getPicklistValues()[0].getValue();
+    }
+
     private static final String RT_GOV = 'LES_Government_Commercial_Leasing';
     private static final String RT_NON_GOV = 'LES_Non_Government_Commercial_Leasing';
 
@@ -153,7 +158,7 @@ private class LES_LeadStatusLifecycleTest {
         leads[0].RES_Lead_Sub_Status__c = '251';
         leads[0].LES_District__c = 'Diriyah Square';
         leads[0].LES_Unit__c = 'Unit 12';
-        leads[0].LES_Required_Space_Range__c = '250–500 sqm';
+        leads[0].LES_Required_Space_Range__c = spaceValue();
         leads[0].LES_Notification_Date__c = Date.today().addDays(14);
         leads[0].LES_Parking_Spaces__c = 4;
         update leads[0];
@@ -318,7 +323,7 @@ private class LES_LeadStatusLifecycleTest {
         }
 
         // Proceed with a space range
-        confirm.LES_Required_Space_Range__c = '250–500 sqm';
+        confirm.LES_Required_Space_Range__c = spaceValue();
         update confirm;
         System.assertEquals('Qualified', [SELECT RES_Lead_Sub_Status__c FROM Lead WHERE Id = :leads[0].Id].RES_Lead_Sub_Status__c);
     }

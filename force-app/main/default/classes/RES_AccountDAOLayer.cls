@@ -148,4 +148,21 @@ public with sharing class RES_AccountDAOLayer extends RES_BaseDAOLayer{
                         'WHERE Id IN :accountIds AND IsPersonAccount = true';
         return new Map<Id, Account>((List<Account>) executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE));
     }
+
+    /**
+     * Returns accounts by Id with their Name and Person / Business type (DIR-2403: duplicate-matched Account of a leasing lead).
+     */
+    public Map<Id, Account> getAccountNamesAndTypesByIds(Set<Id> accountIds) {
+        Map<Id, Account> accountMap = new Map<Id, Account>();
+        if (accountIds == null || accountIds.isEmpty()) {
+            return accountMap;
+        }
+        Map<String, Object> bindVars = new Map<String, Object>();
+        bindVars.put('accountIds', accountIds);
+        String soql = 'SELECT Id, Name, IsPersonAccount FROM Account WHERE Id IN :accountIds';
+        for (SObject record : executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE)) {
+            accountMap.put(record.Id, (Account) record);
+        }
+        return accountMap;
+    }
 }

@@ -348,4 +348,19 @@ public without sharing class RES_LeadDAOLayer extends RES_BaseDAOLayer {
 
         return (Account) results[0];
     }
+
+    /**
+     * Fields used to match a Commercial Leasing lead to an existing Account / Contact during conversion (DIR-2403).
+     * System mode: the matching must see the same Lead data regardless of the converting user's field access.
+     */
+    public List<Lead> getLeadsForAccountMatching(Set<Id> leadIds) {
+        if (leadIds == null || leadIds.isEmpty()) {
+            return new List<Lead>();
+        }
+        Map<String, Object> bindVars = new Map<String, Object>();
+        bindVars.put('leadIds', leadIds);
+        String soql = 'SELECT Id, Company, Phone, Website, Email, MobilePhone, RES_CR_Number__c, RES_VAT_Registration_Number__c ' +
+                      'FROM Lead WHERE Id IN :leadIds';
+        return (List<Lead>) executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE);
+    }
 }
