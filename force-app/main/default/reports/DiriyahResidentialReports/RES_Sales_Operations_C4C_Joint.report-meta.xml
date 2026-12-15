@@ -27,19 +27,16 @@
             <field>Contract.ContractItemPrices$Price</field>
         </columns>
         <columns>
+            <field>Contract$RES_Total_Amount_Received__c</field>
+        </columns>
+        <columns>
             <field>Contract.ContractItemPrices$RES_Collected_Percentage__c</field>
         </columns>
         <columns>
             <field>Contract$Owner</field>
         </columns>
         <columns>
-            <field>Contract$SourceOpportunity.Owner</field>
-        </columns>
-        <columns>
-            <field>Contract$RES_Approval_Status__c</field>
-        </columns>
-        <columns>
-            <field>Contract$SourceQuote.RES_Reservation_Start_Date__c</field>
+            <field>Contract$StartDate</field>
         </columns>
         <columns>
             <field>Contract$Account.RES_Full_Arabic_Name__c</field>
@@ -52,6 +49,9 @@
         </columns>
         <columns>
             <field>Contract$Account.RES_Identification_Number__c</field>
+        </columns>
+        <columns>
+            <field>Contract$SourceOpportunity.RES_Lead__c.DIR_Note__c</field>
         </columns>
         <columns>
             <field>Contract$Account.PersonContact.Email</field>
@@ -99,19 +99,10 @@
             <field>Contract$RES_SPA_Signed__c</field>
         </columns>
         <columns>
-            <field>Contract$RES_RM_Commission_Payment__c</field>
-        </columns>
-        <columns>
             <field>Contract$RES_Contract_Activated_Date__c</field>
         </columns>
         <columns>
-            <field>Contract$RES_SPA_Signed_Date__c</field>
-        </columns>
-        <columns>
             <field>Contract$Status</field>
-        </columns>
-        <columns>
-            <field>Contract$CustomerSigned</field>
         </columns>
         <currency>SAR</currency>
         <filter>
@@ -145,9 +136,6 @@
         </blockInfo>
         <columns>
             <field>Contract.DIR_Approval_Work_Items__r$Name</field>
-        </columns>
-        <columns>
-            <field>Contract.DIR_Approval_Work_Items__r$DIR_Assigned_To_Name__c</field>
         </columns>
         <columns>
             <field>Contract.DIR_Approval_Work_Items__r$CreatedDate</field>
