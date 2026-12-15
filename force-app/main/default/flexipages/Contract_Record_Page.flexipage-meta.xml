@@ -1396,6 +1396,35 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
+                    <name>cardTitle</name>
+                    <value>Document Readiness</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideWhenComplete</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showConfigIssues</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>startCollapsed</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>resDocumentFieldCheck</componentName>
+                <identifier>c_resDocumentFieldCheck</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RES_Generate_SPA_Button_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
                     <name>label</name>
                     <value>Tabs</value>
                 </componentInstanceProperties>
