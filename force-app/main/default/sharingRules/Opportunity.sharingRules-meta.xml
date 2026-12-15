@@ -39,4 +39,18 @@
             <allInternalUsers></allInternalUsers>
         </sharedFrom>
     </sharingOwnerRules>
+    <sharingCriteriaRules>
+        <fullName>LES_Leasing_Opportunities_Sharing_Rule</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Leasing Opportunities Sharing Rule</label>
+        <sharedTo>
+            <roleAndSubordinatesInternal>LES_Commercial_Leasing_Department_Head</roleAndSubordinatesInternal>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>LES Government Commercial Leasing,LES Non-Government Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
 </SharingRules>
