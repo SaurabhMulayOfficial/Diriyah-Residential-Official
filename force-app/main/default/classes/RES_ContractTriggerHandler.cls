@@ -3,6 +3,7 @@ public with sharing class RES_ContractTriggerHandler extends RES_BaseTriggerHand
 
     protected override void beforeInsert() {
         RES_ContractServices.populateCustomerSignedBy((List<Contract>) Trigger.new);
+        stampContractActivatedDate((List<Contract>) Trigger.new, null);
     }
 
   protected override void afterInsert() {
@@ -27,6 +28,19 @@ public with sharing class RES_ContractTriggerHandler extends RES_BaseTriggerHand
     private static void handleBeforeUpdate(List<Contract> newContracts, Map<Id, Contract> oldMap) {
         setFeeTransferredOnFirstAmountReceived(newContracts, oldMap);
         trackAmountsReceived(newContracts, oldMap);
+        stampContractActivatedDate(newContracts, oldMap);
+    }
+
+    // Stamp Contract Activated Date the first time Status becomes Activated; an existing value is never overwritten
+    @TestVisible
+    private static void stampContractActivatedDate(List<Contract> newContracts, Map<Id, Contract> oldMap) {
+        for (Contract c : newContracts) {
+            if (c.Status != 'Activated' || c.RES_Contract_Activated_Date__c != null) continue;
+            Contract old = oldMap == null ? null : oldMap.get(c.Id);
+            if (old == null || old.Status != 'Activated') {
+                c.RES_Contract_Activated_Date__c = System.now();
+            }
+        }
     }
 
     // Accumulate each new Last Amount Received into reservation, total and final payment received

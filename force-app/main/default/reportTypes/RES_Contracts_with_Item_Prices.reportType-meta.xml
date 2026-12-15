@@ -24,13 +24,13 @@
         </columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Account ID</displayNameOverride>
+            <displayNameOverride>Account External ID</displayNameOverride>
             <field>Account.RES_External_Key__c</field>
             <table>Contract</table>
         </columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Contract ID</displayNameOverride>
+            <displayNameOverride>Contract External ID</displayNameOverride>
             <field>RES_External_ID__c</field>
             <table>Contract</table>
         </columns>
@@ -210,7 +210,7 @@
         </columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Unit Sold Date</displayNameOverride>
+            <displayNameOverride>Activated Date (standard)</displayNameOverride>
             <field>ActivatedDate</field>
             <table>Contract</table>
         </columns>
@@ -235,6 +235,24 @@
             <checkedByDefault>true</checkedByDefault>
             <displayNameOverride>Signatory Contact</displayNameOverride>
             <field>CustomerSigned</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Contract Activated Date</displayNameOverride>
+            <field>RES_Contract_Activated_Date__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Account SF ID</displayNameOverride>
+            <field>Account.Id</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Contract SF ID</displayNameOverride>
+            <field>Id</field>
             <table>Contract</table>
         </columns>
         <masterLabel>Contract</masterLabel>
@@ -274,6 +292,12 @@
             <checkedByDefault>true</checkedByDefault>
             <displayNameOverride>Project Name</displayNameOverride>
             <field>RES_Product__c.RES_Business_Entity__c</field>
+            <table>Contract.ContractItemPrices</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Total Amount Received</displayNameOverride>
+            <field>RES_Collected_Percentage__c</field>
             <table>Contract.ContractItemPrices</table>
         </columns>
         <masterLabel>Contract Item Prices</masterLabel>

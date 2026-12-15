@@ -3415,6 +3415,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Contract.RES_Contract_Activated_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ContractItemPrice.RES_Collected_Percentage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Opportunity.RES_Lead__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4848,6 +4858,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ApprovalWorkItem.RES_SLA_End_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ApprovalWorkItem.DIR_Assigned_To_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
