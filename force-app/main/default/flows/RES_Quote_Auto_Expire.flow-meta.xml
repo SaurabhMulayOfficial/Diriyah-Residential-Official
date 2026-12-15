@@ -82,7 +82,7 @@ A record was also written to Integration Logs (RES_Integration_Log__c).</stringV
     </actionCalls>
     <apiVersion>67.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <description>DIR-763: Daily scheduled job. Sets Status = Expired (and ExpirationDate = today, via the system bypass flag) on every Quote that is NOT the Primary Quote (IsSyncing = false) and has not been modified in more than 3 months (90 days). Already-Expired quotes are skipped so they are not reprocessed. Cancelled and Customer Approved quotes are also skipped because RES_LockCancelledQuote / RES_QuoteCustomerApprovedLockHandler lock them against edits (DIR-2225). Faults on either update are logged to RES_Integration_Log__c and an alert email is sent directly (independent of the RES_Integration_Admins group) instead of surfacing as an unhandled flow error. Once Expired, RES_Expired_Quote_Locked makes the quote read-only (cannot be used), and RES_System_Statuses_Locked prevents anyone from manually setting Status back to Expired.</description>
+    <description>DIR-763: Daily scheduled job. Sets Status = Expired (and ExpirationDate = today, via the system bypass flag) on every Quote that is NOT the Primary Quote (IsSyncing = false) and has not been modified in more than 3 months (90 days). Already-Expired quotes are skipped so they are not reprocessed. Cancelled and Customer Approved quotes are also skipped because RES_LockCancelledQuote / RES_QuoteCustomerApprovedLockHandler lock them against edits (DIR-2225). Quotes linked to a Contract (ContractId set, e.g. migrated legacy contract quotes) are never expired. Faults on either update are logged to RES_Integration_Log__c and an alert email is sent directly (independent of the RES_Integration_Admins group) instead of surfacing as an unhandled flow error. Once Expired, RES_Expired_Quote_Locked makes the quote read-only (cannot be used), and RES_System_Statuses_Locked prevents anyone from manually setting Status back to Expired.</description>
     <environments>Default</environments>
     <formulas>
         <name>fThreshold</name>
@@ -192,6 +192,13 @@ A record was also written to Integration Logs (RES_Integration_Log__c).</stringV
             <operator>NotEqualTo</operator>
             <value>
                 <stringValue>Customer Approved</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>ContractId</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
             </value>
         </filters>
         <filters>
