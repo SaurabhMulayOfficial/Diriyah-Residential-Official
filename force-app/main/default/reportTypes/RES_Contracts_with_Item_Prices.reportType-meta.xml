@@ -36,7 +36,7 @@
         </columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Collected Amount</displayNameOverride>
+            <displayNameOverride>Total Amount Received</displayNameOverride>
             <field>RES_Total_Amount_Received__c</field>
             <table>Contract</table>
         </columns>
@@ -66,7 +66,7 @@
         </columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Reservation Date</displayNameOverride>
+            <displayNameOverride>Quote Reservation Start Date</displayNameOverride>
             <field>SourceQuote.RES_Reservation_Start_Date__c</field>
             <table>Contract</table>
         </columns>
@@ -239,7 +239,7 @@
         </columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Contract Activated Date</displayNameOverride>
+            <displayNameOverride>Unit Sold Date</displayNameOverride>
             <field>RES_Contract_Activated_Date__c</field>
             <table>Contract</table>
         </columns>
@@ -253,6 +253,18 @@
             <checkedByDefault>true</checkedByDefault>
             <displayNameOverride>Contract SF ID</displayNameOverride>
             <field>Id</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Reservation Date</displayNameOverride>
+            <field>StartDate</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Latest Notes</displayNameOverride>
+            <field>SourceOpportunity.RES_Lead__c.DIR_Note__c</field>
             <table>Contract</table>
         </columns>
         <masterLabel>Contract</masterLabel>
@@ -296,7 +308,7 @@
         </columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Total Amount Received</displayNameOverride>
+            <displayNameOverride>Collected %</displayNameOverride>
             <field>RES_Collected_Percentage__c</field>
             <table>Contract.ContractItemPrices</table>
         </columns>
