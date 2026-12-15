@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RES_Collected_Percentage__c</fullName>
+    <description>Collected % for the Unit item price: the contract's Total Amount Received divided by the unit Price. Blank for non-Unit item prices. Used in the Sales &amp; Operations reports.</description>
+    <externalId>false</externalId>
+    <formula>IF(AND(ISPICKVAL(RES_CIP_Type__c, &quot;Unit&quot;), Price &gt; 0), Contract.RES_Total_Amount_Received__c / Price, NULL)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <inlineHelpText>Total Amount Received on the contract as a percentage of the unit price (Unit item price only).</inlineHelpText>
+    <label>Collected %</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <type>Percent</type>
+</CustomField>

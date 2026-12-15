@@ -291,7 +291,7 @@
         </columns>
         <columns>
             <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Approval Created Date</displayNameOverride>
+            <displayNameOverride>Created Date</displayNameOverride>
             <field>CreatedDate</field>
             <table>Contract.DIR_Approval_Work_Items__r</table>
         </columns>
@@ -299,6 +299,12 @@
             <checkedByDefault>true</checkedByDefault>
             <displayNameOverride>SLA End Date</displayNameOverride>
             <field>RES_SLA_End_Date__c</field>
+            <table>Contract.DIR_Approval_Work_Items__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <displayNameOverride>Created By</displayNameOverride>
+            <field>DIR_Assigned_To_Name__c</field>
             <table>Contract.DIR_Approval_Work_Items__r</table>
         </columns>
         <masterLabel>Approval Work Items</masterLabel>

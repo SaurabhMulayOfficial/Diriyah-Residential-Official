@@ -194,6 +194,44 @@ private class RES_ContractTriggerHandlerTest {
         Assert.areEqual(accountContact.Id, c.CustomerSignedId, 'Create always overwrites with the Account contact.');
     }
 
+    @isTest
+    static void stampContractActivatedDate_newlyActivated_stampsOnce() {
+        Id cId = fakeContractId();
+        Contract old = new Contract(Id = cId, Status = 'Draft');
+        Contract c = new Contract(Id = cId, Status = 'Activated');
+        RES_ContractTriggerHandler.stampContractActivatedDate(new List<Contract>{ c }, new Map<Id, Contract>{ cId => old });
+        Assert.isNotNull(c.RES_Contract_Activated_Date__c, 'Activating a contract must stamp the Contract Activated Date.');
+    }
+
+    @isTest
+    static void stampContractActivatedDate_existingValue_neverOverwritten() {
+        Id cId = fakeContractId();
+        Datetime first = Datetime.now().addDays(-30);
+        Contract old = new Contract(Id = cId, Status = 'Draft');
+        Contract c = new Contract(Id = cId, Status = 'Activated', RES_Contract_Activated_Date__c = first);
+        RES_ContractTriggerHandler.stampContractActivatedDate(new List<Contract>{ c }, new Map<Id, Contract>{ cId => old });
+        Assert.areEqual(first, c.RES_Contract_Activated_Date__c, 'An existing Contract Activated Date must not be overwritten.');
+    }
+
+    @isTest
+    static void stampContractActivatedDate_alreadyActivatedOrOtherStatus_notStamped() {
+        Id cId = fakeContractId();
+        Contract wasActive = new Contract(Id = cId, Status = 'Activated');
+        Contract stillActive = new Contract(Id = cId, Status = 'Activated');
+        Contract draft = new Contract(Id = cId, Status = 'Draft');
+        RES_ContractTriggerHandler.stampContractActivatedDate(new List<Contract>{ stillActive }, new Map<Id, Contract>{ cId => wasActive });
+        RES_ContractTriggerHandler.stampContractActivatedDate(new List<Contract>{ draft }, new Map<Id, Contract>{ cId => wasActive });
+        Assert.isNull(stillActive.RES_Contract_Activated_Date__c, 'No stamp when the contract was already Activated.');
+        Assert.isNull(draft.RES_Contract_Activated_Date__c, 'No stamp for a non-Activated status.');
+    }
+
+    @isTest
+    static void stampContractActivatedDate_insertAsActivated_stamps() {
+        Contract c = new Contract(Status = 'Activated');
+        RES_ContractTriggerHandler.stampContractActivatedDate(new List<Contract>{ c }, null);
+        Assert.isNotNull(c.RES_Contract_Activated_Date__c, 'A contract inserted as Activated must be stamped.');
+    }
+
     // Total Contract Value is a roll-up, so it can only be set via deserialization
     private static Contract contractWith(Id cId, Decimal lastAmount, Decimal total, Decimal contractValue) {
         return (Contract) JSON.deserialize(JSON.serialize(new Map<String, Object>{

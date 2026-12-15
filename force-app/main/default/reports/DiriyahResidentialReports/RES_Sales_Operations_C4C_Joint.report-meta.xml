@@ -6,13 +6,16 @@
             <joinTable>Contract</joinTable>
         </blockInfo>
         <columns>
-            <field>Contract$SourceQuote.QuoteNumber</field>
-        </columns>
-        <columns>
             <field>Contract$Account.RES_External_Key__c</field>
         </columns>
         <columns>
+            <field>Contract$Account.Id</field>
+        </columns>
+        <columns>
             <field>Contract$RES_External_ID__c</field>
+        </columns>
+        <columns>
+            <field>Contract$Id</field>
         </columns>
         <columns>
             <field>Contract.ContractItemPrices$RES_Product__c.RES_Business_Entity__c</field>
@@ -24,7 +27,7 @@
             <field>Contract.ContractItemPrices$Price</field>
         </columns>
         <columns>
-            <field>Contract$RES_Total_Amount_Received__c</field>
+            <field>Contract.ContractItemPrices$RES_Collected_Percentage__c</field>
         </columns>
         <columns>
             <field>Contract$Owner</field>
@@ -49,12 +52,6 @@
         </columns>
         <columns>
             <field>Contract$Account.RES_Identification_Number__c</field>
-        </columns>
-        <columns>
-            <field>Contract$Description</field>
-        </columns>
-        <columns>
-            <field>Contract$SourceQuote.RES_Approval_Request_Remarks__c</field>
         </columns>
         <columns>
             <field>Contract$Account.PersonContact.Email</field>
@@ -105,7 +102,7 @@
             <field>Contract$RES_RM_Commission_Payment__c</field>
         </columns>
         <columns>
-            <field>Contract$ActivatedDate</field>
+            <field>Contract$RES_Contract_Activated_Date__c</field>
         </columns>
         <columns>
             <field>Contract$RES_SPA_Signed_Date__c</field>
@@ -150,7 +147,10 @@
             <field>Contract.DIR_Approval_Work_Items__r$Name</field>
         </columns>
         <columns>
-            <field>Contract.DIR_Approval_Work_Items__r$ApprovalConditionName</field>
+            <field>Contract.DIR_Approval_Work_Items__r$DIR_Assigned_To_Name__c</field>
+        </columns>
+        <columns>
+            <field>Contract.DIR_Approval_Work_Items__r$CreatedDate</field>
         </columns>
         <columns>
             <field>Contract.DIR_Approval_Work_Items__r$Status</field>
@@ -160,12 +160,6 @@
         </columns>
         <columns>
             <field>Contract.DIR_Approval_Work_Items__r$ReviewedDate</field>
-        </columns>
-        <columns>
-            <field>Contract.DIR_Approval_Work_Items__r$CreatedDate</field>
-        </columns>
-        <columns>
-            <field>Contract.DIR_Approval_Work_Items__r$RES_SLA_End_Date__c</field>
         </columns>
         <currency>SAR</currency>
         <format>Summary</format>
