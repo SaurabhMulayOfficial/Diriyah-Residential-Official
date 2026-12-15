@@ -63,7 +63,7 @@
                                     <operator>EQUAL</operator>
                                     <rightValue>Unit Selected</rightValue>
                                 </criteria>
-                                  <criteria>
+                                <criteria>
                                     <leftValue>{!Record.Opportunity.StageName}</leftValue>
                                     <operator>EQUAL</operator>
                                     <rightValue>Reservation</rightValue>
@@ -208,6 +208,35 @@
                 </componentInstanceProperties>
                 <componentName>runtime_sales_pathassistant:pathAssistant</componentName>
                 <identifier>runtime_sales_pathassistant_pathAssistant</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>cardTitle</name>
+                    <value>Document Readiness</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>hideWhenComplete</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>showConfigIssues</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>startCollapsed</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>resDocumentFieldCheck</componentName>
+                <identifier>c_resDocumentFieldCheck</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.RES_Generate_Sales_Proposal_Button_Visibility}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>
