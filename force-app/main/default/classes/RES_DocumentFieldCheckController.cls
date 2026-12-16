@@ -9,8 +9,11 @@
  * [skip] leaves it out of the check.
  *
  * Paths are validated against the schema before they are used in SOQL, so only describe-derived tokens reach Database.query.
+ *
+ * Runs in system mode (without sharing, no field-level checks) so the readiness result does not depend on the user's
+ * field permissions or record sharing. The only gate is that the user must be able to read the record they opened.
  */
-public with sharing class RES_DocumentFieldCheckController {
+public without sharing class RES_DocumentFieldCheckController {
 
     private static final String CONTEXT_DEFINITION = 'RES_Documents_Definition';
     private static final String PARENT_REFERENCE = 'ParentReference';
@@ -25,10 +28,20 @@ public with sharing class RES_DocumentFieldCheckController {
     private static final Set<String> PRODUCT_PARENTS = new Set<String>{ 'res_product__r', 'product2' };
     private static final Set<String> INSTALLMENT_LEAVES = new Set<String>{
         'res_document_installment_due_date__c', 'res_installment_percentage__c',
-        'res_document_installment_condition_type__c', 'res_poc_percentage__c', 'res_installment_accumulative_payments__c'
+        'res_document_installment_condition_type__c', 'res_poc_percentage__c', 'res_installment_accumulative_payments__c',
+        'res_sequence__c' // installment number (RES_QInstallment_Num / RES_Installment_Num)
     };
     private static final Set<String> PRICE_WORDS_LEAVES = new Set<String>{
         'res_price_in_words_arabic__c', 'res_price_in_words_english__c'
+    };
+    // Quote template blocks: {{#IF_RES_QUnit_Check}} ... and {{#IF_RES_QInstallments_Check}} ... on QuoteLineItem, by context attribute.
+    private static final Set<String> QUOTE_UNIT_ATTRIBUTES = new Set<String>{
+        'res_qprojectname', 'res_qproductname', 'res_qunit_type', 'res_qbedrooms', 'res_qplotarea',
+        'res_qunit_virtual_iban', 'res_qvirtual_bank_account', 'res_qbankname', 'res_qbanknamear'
+    };
+    private static final Set<String> QUOTE_INSTALLMENT_ATTRIBUTES = new Set<String>{
+        'res_qinstallment_num', 'res_qinstallment_percentage', 'res_qinstallment_amount',
+        'res_qinstallment_due_date', 'res_qinstallment_type', 'res_qconstruction_progress'
     };
     // Account fields that only apply to Company accounts. Person-only fields are detected by name (__pc / Person*).
     private static final Set<String> COMPANY_ONLY_LEAVES = new Set<String>{
@@ -93,6 +106,9 @@ public with sharing class RES_DocumentFieldCheckController {
             return res;
         }
         try {
+            if ([SELECT RecordId, HasReadAccess FROM UserRecordAccess WHERE UserId = :UserInfo.getUserId() AND RecordId = :recordId LIMIT 1].HasReadAccess != true) {
+                throw new AuraHandledException('You do not have access to this record.');
+            }
             Schema.SObjectType rootType = recordId.getSobjectType();
             res.objectName = rootType.getDescribe().getName();
 
@@ -117,7 +133,9 @@ public with sharing class RES_DocumentFieldCheckController {
                 if (r == null || !appliesToAccount(r, isPerson)) {
                     continue;
                 }
-                classifyChildRule(r, targetType);
+                if (!classifyChildRule(r, targetType, res.configIssues)) {
+                    continue;
+                }
                 String key = isChild ? d.childObject + '|' + d.childLookup : '';
                 if (!seenPaths.add(key + '#' + r.path)) {
                     continue; // already checked through another attribute
@@ -133,7 +151,8 @@ public with sharing class RES_DocumentFieldCheckController {
                 List<Rule> rules = rulesByTarget.get(key);
                 Boolean isChild = key != '';
                 String whereClause = isChild ? key.substringAfter('|') + ' = :recordId' : 'Id = :recordId';
-                List<SObject> records = Database.query(buildQuery(targetTypes.get(key), rules, whereClause));
+                List<SObject> records = Database.queryWithBinds(
+                    buildQuery(targetTypes.get(key), rules, whereClause), new Map<String, Object>{ 'recordId' => recordId }, AccessLevel.SYSTEM_MODE);
                 evaluate(rules, records, isChild, res);
                 res.checkedCount += rules.size();
             }
@@ -153,6 +172,7 @@ public with sharing class RES_DocumentFieldCheckController {
         List<ContextDefinitionVersion> versions = [
             SELECT Id FROM ContextDefinitionVersion
             WHERE ContextDefinition.DeveloperName = :CONTEXT_DEFINITION AND IsActive = true
+            WITH SYSTEM_MODE
             ORDER BY VersionNumber DESC LIMIT 1
         ];
         if (versions.isEmpty()) {
@@ -164,6 +184,7 @@ public with sharing class RES_DocumentFieldCheckController {
             SELECT Id, Object, ContextMappingId, ContextNode.Title
             FROM ContextNodeMapping
             WHERE ContextMapping.ContextDefinitionVersionId = :versions[0].Id
+            WITH SYSTEM_MODE
         ];
         Map<Id, ContextNodeMapping> nodeById = new Map<Id, ContextNodeMapping>(nodeMappings);
 
@@ -171,12 +192,14 @@ public with sharing class RES_DocumentFieldCheckController {
             SELECT Id, ContextNodeMappingId, ContextAttribute.Title, ContextAttribute.Description
             FROM ContextAttributeMapping
             WHERE ContextNodeMappingId IN :nodeById.keySet()
+            WITH SYSTEM_MODE
         ];
         Map<Id, List<ContextAttrHydrationDetail>> detailsByAttr = new Map<Id, List<ContextAttrHydrationDetail>>();
         for (ContextAttrHydrationDetail h : [
             SELECT Id, ContextAttributeMappingId, ObjectName, QueryAttribute, ParentHydrationDetailId
             FROM ContextAttrHydrationDetail
             WHERE ContextAttributeMappingId IN :attrMappings
+            WITH SYSTEM_MODE
         ]) {
             if (!detailsByAttr.containsKey(h.ContextAttributeMappingId)) {
                 detailsByAttr.put(h.ContextAttributeMappingId, new List<ContextAttrHydrationDetail>());
@@ -301,9 +324,6 @@ public with sharing class RES_DocumentFieldCheckController {
                     return 'field ' + token + ' not found on ' + d.getName();
                 }
                 Schema.DescribeFieldResult fd = f.getDescribe();
-                if (!fd.isAccessible()) {
-                    return 'no read access to ' + d.getName() + '.' + token + ' (cannot be verified)';
-                }
                 capture.leafLabel = cleanLabel(fd.getLabel());
                 capture.parentLabel = d.getLabel();
                 if (d.getName() == 'UserRole' && previousLabel != null) {
@@ -354,7 +374,8 @@ public with sharing class RES_DocumentFieldCheckController {
         if (!rootFields.containsKey('accountid') || !accFields.containsKey('ispersonaccount')) {
             return null;
         }
-        List<SObject> rows = Database.query('SELECT Account.IsPersonAccount FROM ' + rootType.getDescribe().getName() + ' WHERE Id = :recordId');
+        List<SObject> rows = Database.queryWithBinds('SELECT Account.IsPersonAccount FROM ' + rootType.getDescribe().getName() + ' WHERE Id = :recordId',
+            new Map<String, Object>{ 'recordId' => recordId }, AccessLevel.SYSTEM_MODE);
         if (rows.isEmpty() || rows[0].getSObject('Account') == null) {
             return null;
         }
@@ -388,14 +409,20 @@ public with sharing class RES_DocumentFieldCheckController {
     }
 
     /** Sets which child rows a rule is checked on, and whether links to them are offered. */
-    private static void classifyChildRule(Rule r, Schema.SObjectType targetType) {
+    private static Boolean classifyChildRule(Rule r, Schema.SObjectType targetType, List<String> issues) {
         if (String.isBlank(r.def.childObject)) {
-            return;
+            return true;
         }
         String leaf = r.def.tokens[r.def.tokens.size() - 1].toLowerCase();
         Boolean viaProduct = r.def.tokens.size() > 1 && PRODUCT_PARENTS.contains(r.def.tokens[0].toLowerCase());
         String flag = null;
-        if (INSTALLMENT_LEAVES.contains(leaf)) {
+        String attr = r.def.attribute == null ? '' : r.def.attribute.toLowerCase();
+        if (QUOTE_INSTALLMENT_ATTRIBUTES.contains(attr)) {
+            flag = FLAG_INSTALLMENT;
+            r.links = !viaProduct;
+        } else if (QUOTE_UNIT_ATTRIBUTES.contains(attr)) {
+            flag = FLAG_UNIT;
+        } else if (INSTALLMENT_LEAVES.contains(leaf)) {
             flag = FLAG_INSTALLMENT;
             r.links = !viaProduct;
         } else if (PRICE_WORDS_LEAVES.contains(leaf)) {
@@ -403,9 +430,12 @@ public with sharing class RES_DocumentFieldCheckController {
         } else if (viaProduct) {
             flag = FLAG_UNIT; // product and inventory data only matters on the Unit row
         }
-        if (flag != null && targetType.getDescribe().fields.getMap().containsKey(flag.toLowerCase())) {
-            r.filterField = flag;
+        if (flag != null) {
+            if (targetType.getDescribe().fields.getMap().containsKey(flag.toLowerCase())) {
+                r.filterField = flag;
+            }
         }
+        return true;
     }
 
     /** Drops "Document" / "Doc" from the front of a label, except image fields (e.g. Document Image Name). */
