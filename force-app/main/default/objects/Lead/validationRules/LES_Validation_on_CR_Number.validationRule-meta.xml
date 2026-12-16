@@ -8,9 +8,10 @@
         $RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;,
         $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;
     ),
+    ISPICKVAL(LES_Customer_Type__c, &quot;Local Customer&quot;),
     NOT(ISBLANK(RES_CR_number__c)),
-    NOT(REGEX(RES_CR_number__c, &quot;\\d{10}&quot;))
+    NOT(REGEX(RES_CR_number__c, &quot;1\\d{9}&quot;))
 )</errorConditionFormula>
     <errorDisplayField>RES_CR_number__c</errorDisplayField>
-    <errorMessage>Commercial Registration Number must be numeric only and exactly 10 digits.</errorMessage>
+    <errorMessage>Commercial Registration Number must be numeric only, start with 1 and be exactly 10 digits.</errorMessage>
 </ValidationRule>

@@ -8,6 +8,7 @@
         $RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;,
         $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;
     ),
+    ISPICKVAL(LES_Customer_Type__c, &quot;Local Customer&quot;),
     NOT(ISBLANK(RES_VAT_Registration_Number__c)),
     NOT(REGEX(RES_VAT_Registration_Number__c, &quot;3\\d{13}3&quot;))
 )</errorConditionFormula>
