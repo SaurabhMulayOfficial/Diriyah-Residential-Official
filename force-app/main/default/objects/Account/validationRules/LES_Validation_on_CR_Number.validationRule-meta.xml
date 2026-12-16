@@ -3,7 +3,7 @@
     <fullName>LES_Validation_on_CR_Number</fullName>
     <active>true</active>
     <errorConditionFormula>AND(
-    NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
+    NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),
     $RecordType.DeveloperName = &quot;RES_Company&quot;,
     ISPICKVAL(LES_Customer_Type__c, &quot;Local Customer&quot;),
     NOT(ISBLANK(RES_CR_Number__c)),
