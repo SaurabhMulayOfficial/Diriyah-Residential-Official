@@ -83,11 +83,15 @@ export default class ResDocumentFieldCheck extends NavigationMixin(LightningElem
     }
 
     get warningCount() {
-        return this.missing.length - this.errorCount;
+        return this.missing.filter((m) => m.severity === 'Warning').length;
+    }
+
+    get infoCount() {
+        return this.missing.filter((m) => m.severity === 'Info').length;
     }
 
     get isComplete() {
-        return !this.isLoading && !this.errorMessage && this.result && this.missing.length === 0;
+        return !this.isLoading && !this.errorMessage && this.result && this.errorCount + this.warningCount === 0;
     }
 
     get hasNothingConfigured() {
@@ -133,8 +137,8 @@ export default class ResDocumentFieldCheck extends NavigationMixin(LightningElem
             bySection.get(m.section).push({
                 ...m,
                 key: `${m.attribute}-${i}`,
-                iconName: m.severity === 'Error' ? 'utility:error' : 'utility:warning',
-                iconVariant: m.severity === 'Error' ? 'error' : 'warning',
+                iconName: m.severity === 'Error' ? 'utility:error' : m.severity === 'Info' ? 'utility:info' : 'utility:warning',
+                iconVariant: m.severity === 'Error' ? 'error' : m.severity === 'Info' ? '' : 'warning',
                 hasChildren: !!m.childObject && (m.sampleRecordIds || []).length > 0,
                 detail: this.buildDetail(m),
                 samples: (m.sampleRecordIds || []).map((id, n) => ({ id, label: `#${n + 1}` }))
