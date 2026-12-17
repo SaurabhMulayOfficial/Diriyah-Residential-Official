@@ -2,7 +2,7 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LES_NonGov_Options_To_Proposal_Prereq</fullName>
     <active>true</active>
-    <description>Non-Government Leasing: blocks Options CL -&gt; Proposal CL unless the primary (synced) Quote has a unit and the mandatory Account fields are complete.</description>
+    <description>Non-Government Leasing: blocks Options CL -&gt; Proposal CL unless the primary (synced) Quote has a unit.</description>
     <errorConditionFormula>AND(
     NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),
     $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;,
