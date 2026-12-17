@@ -167,17 +167,37 @@ public with sharing class RES_LeadServices {
     }
 
 
+    private static final Set<String> OFFICE_LEASING_INTEREST_TYPES = new Set<String>{ 'DL_COL', 'OFFICE_LEASING' };
+    private static final Set<String> RETAIL_LEASING_INTEREST_TYPES = new Set<String>{
+        'B2B_Retail_Leasing', 'DIRIYAHSQ_APPOINT', 'JAQA_REGISTER_INT', 'ZALLALREGISINTEREST'
+    };
+    private static final String GOVERNMENT_COMPANY_TYPE = 'Z3'; // Government/Semi-Government
+
     public static void selectLeadRecordType(List<Lead> newLeadList){
-        Id individualRecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName()
-                                    .get('RES_Individual').getRecordTypeId();
-        Id companyRecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName()
-                                    .get('RES_Company').getRecordTypeId();
+        Map<String, Schema.RecordTypeInfo> leadRecordTypes = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName();
+        Id individualRecordTypeId = leadRecordTypes.get('RES_Individual').getRecordTypeId();
+        Id companyRecordTypeId = leadRecordTypes.get('RES_Company').getRecordTypeId();
+        Id governmentLeasingRecordTypeId = leadRecordTypes.get('LES_Government_Commercial_Leasing').getRecordTypeId();
+        Id nonGovernmentLeasingRecordTypeId = leadRecordTypes.get('LES_Non_Government_Commercial_Leasing').getRecordTypeId();
 
         for (Lead l : newLeadList) {
             if(l.LeadSource == 'Z06' && l.RES_Form_Submission_ID__c != null){
                 if(l.RES_Marketing_Area__c == 'BRANDED_RESIDENTIAL' || l.RES_Marketing_Area__c == 'WADI_SAFAR'){
                     l.RecordTypeId = individualRecordTypeId;
-                } else {
+                }
+                else if(l.RES_Marketing_Area__c == 'OFFICE_LEASING' && OFFICE_LEASING_INTEREST_TYPES.contains(l.RES_Interest_Type__c)){
+                    // Commercial office leasing. The Diriyah Leasing website form (OFFICE_LEASING / DL_COL) does not capture
+                    // Company Type, so a blank Company Type defaults to Non-Government.
+                    if(l.LES_Company_Type__c == GOVERNMENT_COMPANY_TYPE){
+                        l.RecordTypeId = governmentLeasingRecordTypeId;
+                    } else {
+                        l.RecordTypeId = nonGovernmentLeasingRecordTypeId;
+                    }
+                }
+                else if(l.RES_Marketing_Area__c == 'B2B_RETAIL_LEASING' && RETAIL_LEASING_INTEREST_TYPES.contains(l.RES_Interest_Type__c)){
+                    // here you can defined record type assignment logic for retail leasing once record types are exists
+                }
+                else {
                     l.RecordTypeId = companyRecordTypeId;
                 }
             }
