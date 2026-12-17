@@ -6,6 +6,7 @@
     <errorConditionFormula>AND(
     NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
     ISCHANGED(Status),
+				RecordType.DeveloperName = &apos;RES_Residential_Sales&apos;,
     OR(
         ISPICKVAL(Status, &quot;Pending Approval&quot;),
         ISPICKVAL(Status, &quot;Approved&quot;),

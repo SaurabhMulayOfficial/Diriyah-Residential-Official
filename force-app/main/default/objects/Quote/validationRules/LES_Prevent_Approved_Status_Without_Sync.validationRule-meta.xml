@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Prevent_Approved_Status_Without_Sync</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),
+				OR(
+								 RecordType.DeveloperName = &apos;LES_Government_Commercial_Leasing&apos;,
+								 RecordType.DeveloperName = &apos;LES_Non_Government_Commercial_Leasing&apos;
+				),
+				ISCHANGED(Status),
+    ISPICKVAL(Status, &quot;Approved&quot;),
+				IsSyncing = FALSE
+)</errorConditionFormula>
+    <errorDisplayField>IsSyncing</errorDisplayField>
+    <errorMessage>Quote status cannot be updated to Approved until it is marked as the Primary Quote. Please make sure the Quote is marked as the Primary Quote before updating the Quote status to Approved.</errorMessage>
+</ValidationRule>
