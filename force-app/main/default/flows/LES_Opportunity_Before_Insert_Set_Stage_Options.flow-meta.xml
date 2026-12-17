@@ -15,6 +15,48 @@
             </value>
         </assignmentItems>
     </assignments>
+    <customErrors>
+        <name>Block_Proposal_On_Insert</name>
+        <label>Block Proposal On Insert</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Share the interest form and unit brochure and help the customer select the specific unit(s). Proceed to Proposal CL once a unit is selected.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Check_Proposal_Selected_On_Insert</name>
+        <label>Check Proposal Selected On Insert</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_Stage_Options</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Not Proposal CL</defaultConnectorLabel>
+        <rules>
+            <name>Is_Proposal_CL</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.StageName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Proposal CL</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Non_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Block_Proposal_On_Insert</targetReference>
+            </connector>
+            <label>Is Proposal CL</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Check_Flow_On_Off_And_Record_Type</name>
         <label>Check Flow On/Off and Record Type?</label>
@@ -46,7 +88,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Set_Stage_Options</targetReference>
+                <targetReference>Check_Proposal_Selected_On_Insert</targetReference>
             </connector>
             <label>Flow On</label>
         </rules>

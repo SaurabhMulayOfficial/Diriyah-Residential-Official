@@ -5,7 +5,7 @@
  * (and on its child records, e.g. ContractItemPrice / QuoteLineItem) so documents are not generated with gaps.
  *
  * No configuration is stored anywhere else: adding a mapping to the context definition adds it to the check.
- * Optional per-attribute tags in the context attribute Description: [optional] reports it as a Warning,
+ * Optional per-attribute tags in the context attribute Description: [optional] reports it as a Warning, [info] as information only,
  * [skip] leaves it out of the check.
  *
  * Paths are validated against the schema before they are used in SOQL, so only describe-derived tokens reach Database.query.
@@ -19,6 +19,9 @@ public without sharing class RES_DocumentFieldCheckController {
     private static final String PARENT_REFERENCE = 'ParentReference';
     private static final String TAG_OPTIONAL = '[optional]';
     private static final String TAG_SKIP = '[skip]';
+    private static final String TAG_INFO = '[info]';
+    // Filled by an integration, not by the user: a blank value is only reported as information (does not count as missing).
+    private static final Set<String> INFO_LEAVES = new Set<String>{ 'res_document_total_amount_received__c' };
     private static final Integer CHILD_LIMIT = 500;
     private static final Integer SAMPLE_SIZE = 5;
 
@@ -266,6 +269,9 @@ public without sharing class RES_DocumentFieldCheckController {
             d.childLookup = isRoot ? null : childLookupByNode.get(nm.Id);
             d.severity = description.contains(TAG_OPTIONAL) ? 'Warning' : 'Error';
             d.tokens = chain(detailsByAttr.get(am.Id));
+            if (!d.tokens.isEmpty() && (description.contains(TAG_INFO) || INFO_LEAVES.contains(d.tokens[d.tokens.size() - 1].toLowerCase()))) {
+                d.severity = 'Info';
+            }
             if (d.tokens.isEmpty() || !seen.add(d.section + '|' + String.join(d.tokens, '.'))) {
                 continue;
             }

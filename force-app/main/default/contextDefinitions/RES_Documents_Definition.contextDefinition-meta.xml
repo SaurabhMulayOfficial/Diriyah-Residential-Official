@@ -1275,18 +1275,6 @@
                 </contextAttributeMappings>
                 <contextAttributeMappings>
                     <contextAttrHydrationDetails>
-                        <contextAttrHydrationDetails>
-                            <objectName>Product2</objectName>
-                            <queryAttribute>RES_Area__c</queryAttribute>
-                        </contextAttrHydrationDetails>
-                        <objectName>ContractItemPrice</objectName>
-                        <queryAttribute>RES_Product__r</queryAttribute>
-                    </contextAttrHydrationDetails>
-                    <contextAttribute>RES_UnitArea</contextAttribute>
-                    <contextInputAttributeName>RES_UnitArea</contextInputAttributeName>
-                </contextAttributeMappings>
-                <contextAttributeMappings>
-                    <contextAttrHydrationDetails>
                         <objectName>ContractItemPrice</objectName>
                         <queryAttribute>RES_Document_Price__c</queryAttribute>
                     </contextAttrHydrationDetails>
@@ -3497,19 +3485,6 @@
             </contextAttributes>
             <contextAttributes>
                 <contextTags>
-                    <title>RES_UnitArea</title>
-                </contextTags>
-                <customMappingAllowed>false</customMappingAllowed>
-                <dataType>number</dataType>
-                <fieldType>inputoutput</fieldType>
-                <key>false</key>
-                <localizationDisabled>false</localizationDisabled>
-                <title>RES_UnitArea</title>
-                <transient>false</transient>
-                <value>false</value>
-            </contextAttributes>
-            <contextAttributes>
-                <contextTags>
                     <title>IF_RES_Reservation_Check</title>
                 </contextTags>
                 <customMappingAllowed>false</customMappingAllowed>
@@ -3545,6 +3520,6 @@
     <isProtected>false</isProtected>
     <isTransformationEnabled>false</isTransformationEnabled>
     <masterLabel>RES_Documents_Definition</masterLabel>
-    <releaseVersion>264.14.3</releaseVersion>
+    <releaseVersion>264.15.6</releaseVersion>
     <title>RES_Documents_Definition</title>
 </ContextDefinition>
