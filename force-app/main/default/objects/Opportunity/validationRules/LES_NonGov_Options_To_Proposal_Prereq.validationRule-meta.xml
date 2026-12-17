@@ -9,7 +9,10 @@
     ISCHANGED(StageName),
     ISPICKVAL(PRIORVALUE(StageName), &quot;Options CL&quot;),
     ISPICKVAL(StageName, &quot;Proposal CL&quot;),
-    SyncedQuote.LineItemCount &lt; 1
+    OR(
+        ISBLANK(SyncedQuoteId),
+        SyncedQuote.LineItemCount &lt; 1
+    )
 )</errorConditionFormula>
     <errorMessage>Please complete the pre-requisite mentioned in the guidance before moving to the next step.</errorMessage>
 </ValidationRule>
