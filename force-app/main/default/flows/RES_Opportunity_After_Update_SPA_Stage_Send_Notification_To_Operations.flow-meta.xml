@@ -126,6 +126,11 @@
         <expression>&quot;The opportunity for Contract - &quot; &amp; {!Get_Contract.ContractNumber} &amp; &quot; has reached the SPA stage. The &apos;Submit For Finance Approval&apos; button is now enabled on the contract.&quot;</expression>
     </formulas>
     <formulas>
+        <name>notificationTargetId</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!Get_Contract.Id}), {!$Record.Id}, {!Get_Contract.Id})</expression>
+    </formulas>
+    <formulas>
         <name>recordURL</name>
         <dataType>String</dataType>
         <expression>LEFT(
@@ -291,7 +296,7 @@
         <inputAssignments>
             <name>recordId</name>
             <value>
-                <elementReference>Get_Contract.Id</elementReference>
+                <elementReference>notificationTargetId</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
