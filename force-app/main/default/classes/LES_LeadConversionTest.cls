@@ -35,7 +35,7 @@ private class LES_LeadConversionTest {
         if (withOptional) {
             l.NumberOfEmployees = 120;
             String unique = String.valueOf(Math.abs(Crypto.getRandomLong()));
-            l.RES_CR_Number__c = unique.leftPad(10, '7').left(10);
+            l.RES_CR_Number__c = '1' + unique.leftPad(9, '7').left(9);
             l.RES_VAT_Registration_Number__c = '3' + unique.leftPad(13, '7').left(13) + '3';
         }
         Database.DMLOptions opts = new Database.DMLOptions();
