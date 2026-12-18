@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Reservation_Deposit_Collected__c</fullName>
+    <description>True when Reservation Amount and/or Reservation Amount Received has a value.</description>
+    <externalId>false</externalId>
+    <formula>OR(
+  AND(NOT(ISBLANK(RES_Reservation_Amount__c)), RES_Reservation_Amount__c &gt; 0),
+  AND(NOT(ISBLANK(RES_Reservation_Amount_Received__c)), RES_Reservation_Amount_Received__c &gt; 0)
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Reservation Deposit Collected</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>
