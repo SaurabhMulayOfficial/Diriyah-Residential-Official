@@ -13,15 +13,23 @@ private class LES_AutoCreateContractTest {
             AccountId = acc.Id,
             RecordTypeId = rtId,
             StageName = 'Prospecting',
-            CloseDate = Date.today().addDays(30)
+            CloseDate = Date.today().addDays(30),
+            Pricebook2Id = Test.getStandardPricebookId()
         );
         insert opp;
 
         Quote qt = new Quote(
             Name = 'LES Test Quote',
-            OpportunityId = opp.Id
+            OpportunityId = opp.Id,
+            Status = 'Approved',
+            LES_Valid_For_Days__c = 10,
+            RecordTypeId = Schema.SObjectType.Quote.getRecordTypeInfosByDeveloperName().get('LES_Non_Government_Commercial_Leasing')?.getRecordTypeId()
         );
         insert qt;
+        
+        // Start sync
+        opp.SyncedQuoteId = qt.Id;
+        update opp;
     }
 
     private static LES_AutoCreateContract.Input buildInput(Quote qt) {

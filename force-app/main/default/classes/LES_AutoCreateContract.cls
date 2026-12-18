@@ -47,6 +47,7 @@ public with sharing class LES_AutoCreateContract {
             if(!quotesLst.isEmpty()){
                 for(Quote quoteObj : quotesLst){
                     Contract contractObj = new Contract(Id = quoteObj.ContractId, SourceQuoteId = quoteObj.Id, SourceOpportunityId = quoteObj.OpportunityId, RecordTypeId = quoteToContractRecordTypeMap.get(quoteObj.RecordType.DeveloperName));
+                    contractObj.RES_SIMAH_Status__c = contractObj.RecordTypeId == governmentRT ? 'Exempted' : '';
                     contractLstUpdate.add(contractObj);
                 }
             }
