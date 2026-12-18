@@ -39,6 +39,28 @@
             <label>Rejected</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Is_Residential_Sales_Contract_RT</name>
+        <label>Is Residential Sales Contract RT?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Residential_RT</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>RES_Residential_Sales</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Stage1</targetReference>
+            </connector>
+            <label>Residential RT</label>
+        </rules>
+    </decisions>
     <description>DIR-1439
 Finance manually verifies the client on the external SIMAH portal (outside Salesforce) and attaches it to the deal (file type “SIMAH Report”) which triggers an approval to the Sales Operations team</description>
     <environments>Default</environments>
@@ -281,7 +303,7 @@ Finance manually verifies the client on the external SIMAH portal (outside Sales
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Stage1</targetReference>
+            <targetReference>Is_Residential_Sales_Contract_RT</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>

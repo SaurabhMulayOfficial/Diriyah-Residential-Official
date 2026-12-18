@@ -21,6 +21,10 @@
     </customMetadataTypeAccesses>
     <customPermissions>
         <enabled>true</enabled>
+        <name>LES_Attachments_Manager_Component_Visibility</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>LES_Bypass_Lease_Agreement_Gate</name>
     </customPermissions>
     <customPermissions>
@@ -220,6 +224,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.ContractId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Lead.Phone</field>
         <readable>true</readable>
@@ -367,6 +376,26 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Contract.SourceOpportunityId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Contract.RES_SIMAH_Form_Received__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Contract.RES_SIMAH_Report_Received__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Contract.RES_SIMAH_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Contract.RES_CreatedDate_Arabic__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
