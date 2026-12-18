@@ -326,6 +326,12 @@
                 <fieldItem>Record.LES_Reason_Details__c</fieldItem>
                 <identifier>RecordLESReasonDetailscField</identifier>
                 <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.RES_Lead_Sub_Status__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>151</rightValue>
+                    </criteria>
                     <criteria>
                         <leftValue>{!Record.RES_Reason__c}</leftValue>
                         <operator>EQUAL</operator>
