@@ -40,6 +40,18 @@
                 <field>ExpirationDate</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Required</behavior>
+                <field>LES_Valid_For_Days__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>LES_Valid_To__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>LES_Validity_Status__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>IsSyncing</field>
             </layoutItems>

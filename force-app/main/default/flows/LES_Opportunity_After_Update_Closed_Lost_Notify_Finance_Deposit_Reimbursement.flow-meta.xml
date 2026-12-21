@@ -10,23 +10,33 @@
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
             <name>customNotifTypeId</name>
-            <value><elementReference>Get_Custom_Notification.Id</elementReference></value>
+            <value>
+                <elementReference>Get_Custom_Notification.Id</elementReference>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>recipientIds</name>
-            <value><elementReference>recipientIds</elementReference></value>
+            <value>
+                <elementReference>recipientIds</elementReference>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>title</name>
-            <value><stringValue>Reservation Deposit Reimbursement Required</stringValue></value>
+            <value>
+                <stringValue>Reservation Deposit Reimbursement Required</stringValue>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>body</name>
-            <value><elementReference>bellNotificationBody</elementReference></value>
+            <value>
+                <elementReference>bellNotificationBody</elementReference>
+            </value>
         </inputParameters>
         <inputParameters>
             <name>targetPageRef</name>
-            <value><elementReference>targetPageRef</elementReference></value>
+            <value>
+                <elementReference>targetPageRef</elementReference>
+            </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
         <offset>0</offset>
@@ -41,7 +51,9 @@
         <assignmentItems>
             <assignToReference>recipientIds</assignToReference>
             <operator>Add</operator>
-            <value><elementReference>Loop_Finance_Users.Id</elementReference></value>
+            <value>
+                <elementReference>Loop_Finance_Users.Id</elementReference>
+            </value>
         </assignmentItems>
         <connector>
             <targetReference>Loop_Finance_Users</targetReference>
@@ -59,12 +71,16 @@
             <conditions>
                 <leftValueReference>Get_Contract</leftValueReference>
                 <operator>IsNull</operator>
-                <rightValue><booleanValue>false</booleanValue></rightValue>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>Get_Contract.LES_Reservation_Deposit_Collected__c</leftValueReference>
                 <operator>EqualTo</operator>
-                <rightValue><booleanValue>true</booleanValue></rightValue>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
             </conditions>
             <connector>
                 <targetReference>Get_Finance_Role</targetReference>
@@ -84,7 +100,9 @@
             <conditions>
                 <leftValueReference>Get_Finance_Role</leftValueReference>
                 <operator>IsNull</operator>
-                <rightValue><booleanValue>false</booleanValue></rightValue>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
             </conditions>
             <connector>
                 <targetReference>Get_Finance_Users</targetReference>
@@ -104,7 +122,9 @@
             <conditions>
                 <leftValueReference>Get_Finance_Users</leftValueReference>
                 <operator>IsEmpty</operator>
-                <rightValue><booleanValue>false</booleanValue></rightValue>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
             </conditions>
             <connector>
                 <targetReference>Loop_Finance_Users</targetReference>
@@ -124,15 +144,19 @@
             <conditions>
                 <leftValueReference>$Setup.LES_Config_Switch__c.LES_Flows_Off__c</leftValueReference>
                 <operator>EqualTo</operator>
-                <rightValue><booleanValue>false</booleanValue></rightValue>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>EqualTo</operator>
-                <rightValue><stringValue>LES_Non_Government_Commercial_Leasing</stringValue></rightValue>
+                <rightValue>
+                    <stringValue>LES_Non_Government_Commercial_Leasing</stringValue>
+                </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Contract</targetReference>
+                <targetReference>Get_Primary_Quote</targetReference>
             </connector>
             <label>Flow On</label>
         </rules>
@@ -167,15 +191,21 @@
     </loops>
     <processMetadataValues>
         <name>BuilderType</name>
-        <value><stringValue>LightningFlowBuilder</stringValue></value>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
     </processMetadataValues>
     <processMetadataValues>
         <name>CanvasMode</name>
-        <value><stringValue>AUTO_LAYOUT_CANVAS</stringValue></value>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
     </processMetadataValues>
     <processMetadataValues>
         <name>OriginBuilderType</name>
-        <value><stringValue>LightningFlowBuilder</stringValue></value>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
     <recordLookups>
@@ -189,9 +219,11 @@
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>SourceOpportunityId</field>
+            <field>Id</field>
             <operator>EqualTo</operator>
-            <value><elementReference>$Record.Id</elementReference></value>
+            <value>
+                <elementReference>Get_Primary_Quote.ContractId</elementReference>
+            </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contract</object>
@@ -210,7 +242,9 @@
         <filters>
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
-            <value><stringValue>LES_Reservation_Deposit_Reimbursement</stringValue></value>
+            <value>
+                <stringValue>LES_Reservation_Deposit_Reimbursement</stringValue>
+            </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>CustomNotificationType</object>
@@ -229,7 +263,9 @@
         <filters>
             <field>DeveloperName</field>
             <operator>EqualTo</operator>
-            <value><stringValue>RES_Finance_Approver_Accounts_Receivable</stringValue></value>
+            <value>
+                <stringValue>RES_Finance_Approver_Accounts_Receivable</stringValue>
+            </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>UserRole</object>
@@ -248,15 +284,47 @@
         <filters>
             <field>UserRoleId</field>
             <operator>EqualTo</operator>
-            <value><elementReference>Get_Finance_Role.Id</elementReference></value>
+            <value>
+                <elementReference>Get_Finance_Role.Id</elementReference>
+            </value>
         </filters>
         <filters>
             <field>IsActive</field>
             <operator>EqualTo</operator>
-            <value><booleanValue>true</booleanValue></value>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
         </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Primary_Quote</name>
+        <label>Get Primary Quote</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Contract</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>OpportunityId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsSyncing</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Quote</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <start>
@@ -269,12 +337,16 @@
         <filters>
             <field>StageName</field>
             <operator>EqualTo</operator>
-            <value><stringValue>Closed Lost</stringValue></value>
+            <value>
+                <stringValue>Closed Lost</stringValue>
+            </value>
         </filters>
         <filters>
             <field>StageName</field>
             <operator>IsChanged</operator>
-            <value><booleanValue>true</booleanValue></value>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
         </filters>
         <object>Opportunity</object>
         <recordTriggerType>Update</recordTriggerType>

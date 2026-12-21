@@ -5,7 +5,7 @@ public without sharing class RES_OpportunityTriggerHandler extends RES_BaseTrigg
     
     }
     protected override void beforeUpdate() {
-    
+        RES_OpportunityServices.validateProposalToReservation((List<Opportunity>) Trigger.new, (Map<Id, Opportunity>) Trigger.oldMap);
     }
 
     protected override void afterInsert() {

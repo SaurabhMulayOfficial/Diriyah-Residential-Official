@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Valid_To__c</fullName>
+    <description>Derived: creation date + Valid For (Days) working days (Sun-Thu). On extension the count restarts from the current Valid To. Set by LES_QuoteValidityService; read-only.</description>
+    <label>Valid To</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>Date</type>
+</CustomField>
