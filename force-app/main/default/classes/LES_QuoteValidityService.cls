@@ -28,7 +28,7 @@ public with sharing class LES_QuoteValidityService {
             r.baseDate = (old != null && old.LES_Valid_To__c != null) ? old.LES_Valid_To__c : Date.today();
             r.workingDays = Integer.valueOf(q.LES_Valid_For_Days__c);
             if (r.workingDays < 1) {
-                continue; // rejected by validation rule
+                continue; // not a valid number of days: leave Valid To unchanged
             }
             targets.add(q);
             reqs.add(r);

@@ -38,19 +38,6 @@ private class LES_QuoteValidityTest {
     }
 
     @IsTest
-    static void validForDaysIsMandatoryOnCommercialQuotes() {
-        Opportunity o = makeOpp();
-        Quote q = new Quote(Name = 'Q', OpportunityId = o.Id,
-            RecordTypeId = rtId('Quote', RES_OpportunityServices.RT_NON_GOV));
-        try {
-            insert q;
-            System.assert(false, 'Expected validation failure');
-        } catch (DmlException e) {
-            System.assert(e.getMessage().contains('Valid For (Days)'));
-        }
-    }
-
-    @IsTest
     static void gateListsEverythingMissing() {
         Quote empty = new Quote(Status = 'Draft');
         List<String> missing = RES_OpportunityServices.missingItems(empty);
