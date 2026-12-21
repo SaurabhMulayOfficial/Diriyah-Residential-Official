@@ -331,7 +331,6 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.showEventYear = this.isLeasing && value === 'Events';
         if (value !== 'Z05') {
             this.moveInDateValue = '';
-            this.requiredSpaceValue = '';
         }
         if (!this.showEventYear) {
             this.eventYearValue = '';
@@ -740,6 +739,8 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
         if (this.isLeasing && this.showBrokerFields) {
             this.addToPayload(fieldValues, 'LES_Move_In_Date__c', this.moveInDateValue);
+        }
+        if (this.isLeasing) {
             this.addToPayload(fieldValues, 'LES_Required_Space_Range__c', this.requiredSpaceValue);
         }
 
