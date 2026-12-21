@@ -4,7 +4,12 @@
 
 public with sharing class RES_QuoteTriggerHandler extends RES_BaseTriggerHandler {
 
+    protected override void beforeInsert() {
+        LES_QuoteValidityService.applyValidity((List<Quote>) Trigger.new, null);
+    }
+
     protected override void beforeUpdate() {
+        LES_QuoteValidityService.applyValidity((List<Quote>) Trigger.new, (Map<Id, Quote>) Trigger.oldMap);
         RES_QuoteCustomerApprovedLockHandler.enforceLock((List<Quote>) Trigger.new, (Map<Id, Quote>) Trigger.oldMap);
     }
 }

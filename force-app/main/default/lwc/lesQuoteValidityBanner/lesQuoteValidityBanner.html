@@ -1,0 +1,14 @@
+<template>
+    <template lwc:if={isExpired}>
+        <div class="slds-notify slds-notify_alert slds-alert_error" role="alert">
+            <lightning-icon icon-name="utility:error" size="x-small" variant="inverse" class="slds-m-right_x-small"></lightning-icon>
+            <h2>{expiredMessage}</h2>
+        </div>
+    </template>
+    <template lwc:if={isNearExpiry}>
+        <div class="slds-notify slds-notify_alert slds-alert_warning" role="alert">
+            <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+            <h2>{nearExpiryMessage}</h2>
+        </div>
+    </template>
+</template>

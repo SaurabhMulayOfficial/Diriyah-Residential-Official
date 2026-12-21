@@ -75,6 +75,12 @@
                 <identifier>force_highlightsPanel</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>lesQuoteValidityBanner</componentName>
+                <identifier>c_lesQuoteValidityBanner</identifier>
+            </componentInstance>
+        </itemInstances>
         <mode>Replace</mode>
         <name>header</name>
         <type>Region</type>
@@ -159,16 +165,6 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.RES_Reservation_Start_Date__c</fieldItem>
                 <identifier>RecordRES_Reservation_Start_Date_cField</identifier>
-            </fieldInstance>
-        </itemInstances>
-        <itemInstances>
-            <fieldInstance>
-                <fieldInstanceProperties>
-                    <name>uiBehavior</name>
-                    <value>none</value>
-                </fieldInstanceProperties>
-                <fieldItem>Record.LES_Valid_For_Days__c</fieldItem>
-                <identifier>RecordLES_Valid_For_Days_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -313,6 +309,68 @@
             </componentInstance>
         </itemInstances>
         <name>Facet-3f0f1b9d-7272-4d74-baec-54bbbf52599f</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LES_Valid_For_Days__c</fieldItem>
+                <identifier>RecordLES_Valid_For_Days_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LES_Validity_Status__c</fieldItem>
+                <identifier>RecordLES_Validity_Status_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-e87162d0-c558-43dd-9453-34c4c17ca0e5</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LES_Valid_To__c</fieldItem>
+                <identifier>RecordLES_Valid_To_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <name>Facet-cdacc0a8-1485-4854-ae82-7437bd90e299</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-e87162d0-c558-43dd-9453-34c4c17ca0e5</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column7</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>body</name>
+                    <value>Facet-cdacc0a8-1485-4854-ae82-7437bd90e299</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:column</componentName>
+                <identifier>flexipage_column8</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>Facet-23402666-8ba5-45a0-ad58-56297268038d</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
@@ -564,6 +622,24 @@
                 </componentInstanceProperties>
                 <componentName>flexipage:fieldSection</componentName>
                 <identifier>flexipage_fieldSection</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>columns</name>
+                    <value>Facet-23402666-8ba5-45a0-ad58-56297268038d</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>horizontalAlignment</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>label</name>
+                    <value>Validity Details</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:fieldSection</componentName>
+                <identifier>flexipage_fieldSection4</identifier>
             </componentInstance>
         </itemInstances>
         <itemInstances>
