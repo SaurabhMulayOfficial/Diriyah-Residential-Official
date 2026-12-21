@@ -23,9 +23,16 @@
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
             <name>No</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>$Setup.RES_Config_Switch__c.RES_Flows_Off__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Setup.LES_Config_Switch__c.LES_Flows_Off__c</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
@@ -119,8 +126,8 @@
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
-            <field>Name</field>
-            <operator>EqualTo</operator>
+            <field>Description</field>
+            <operator>Contains</operator>
             <value>
                 <elementReference>$Record.RecordType.Name</elementReference>
             </value>
