@@ -174,26 +174,19 @@
         <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Present</name>
-            <conditionLogic>(1 OR 2) AND 3</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <leftValueReference>ResidentialChecks</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>RES_Individual</stringValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <leftValueReference>CommercialChecks</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>RES_Company</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Setup.RES_Config_Switch__c.RES_Flows_Off__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -248,9 +241,31 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
+        <name>CommercialChecks</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+    OR(
+        $Record.RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;,
+        $Record.RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;
+    ),
+    NOT($Setup.LES_Config_Switch__c.LES_Flows_Off__c)
+)</expression>
+    </formulas>
+    <formulas>
         <name>ISNEW</name>
         <dataType>Boolean</dataType>
         <expression>ISNEW()</expression>
+    </formulas>
+    <formulas>
+        <name>ResidentialChecks</name>
+        <dataType>Boolean</dataType>
+        <expression>AND(
+    OR(
+        $Record.RecordType.DeveloperName = &quot;RES_Individual&quot;,
+        $Record.RecordType.DeveloperName = &quot;RES_Company&quot;
+    ),
+    NOT($Setup.RES_Config_Switch__c.RES_Flows_Off__c)
+)</expression>
     </formulas>
     <interviewLabel>RES Lead - After Create Update - Owner Change Notification {!$Flow.CurrentDateTime}</interviewLabel>
     <label>RES Lead - After Create Update - Owner Assignment Notification</label>

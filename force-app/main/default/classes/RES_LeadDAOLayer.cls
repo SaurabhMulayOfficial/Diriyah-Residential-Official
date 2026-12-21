@@ -87,7 +87,7 @@ public without sharing class RES_LeadDAOLayer extends RES_BaseDAOLayer {
     public Map<Id, Lead> getLeadByIds(Set<Id> leadIds, Boolean useMap){
         Map<String, Object> bindVars = new Map<String, Object> ();
         bindVars.put('leadIds', leadIds);
-        String soql = 'SELECT Id, Name, CreatedDate, leadSource, OwnerId, Status, RES_Project__c FROM Lead WHERE Id IN: leadIds';
+        String soql = 'SELECT Id, Name, CreatedDate, leadSource, OwnerId, Status, RES_Project__c, RecordTypeId FROM Lead WHERE Id IN: leadIds';
         Map<Id, sObject> leadMap = executeQueryToMap(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE);
         Map<Id, Lead> typeCastedLeadMap = typeCast(leadMap);
         return typeCastedLeadMap;
@@ -175,6 +175,17 @@ public without sharing class RES_LeadDAOLayer extends RES_BaseDAOLayer {
         Map<String,Object> bindVars = new Map<String,Object>{ 'leadIds' => leadIds };
         String soql = 'SELECT Id, Name, Company, IsConverted, RecordType.developerName FROM Lead WHERE Id IN :leadIds AND IsConverted = false AND Status = \'04\' AND (RecordType.DeveloperName = \'RES_Company\' OR RecordType.DeveloperName = \'RES_Individual\')';
         return executeBatchQuery(soql, bindVars, AccessLevel.USER_MODE);
+    }
+
+    public Database.QueryLocator getExpiredBrokerProtectionLeadsForBatch(){
+        // Broker (Z05) commercial leasing leads whose protection ended before today and is still Active.
+        String soql = 'SELECT Id, LES_Broker_Lead_Protection_Status__c, LES_Protection_End_Date__c FROM Lead ' +
+                      'WHERE IsConverted = false AND LeadSource = \'Z05\' ' +
+                      'AND LES_Broker_Lead_Protection_Status__c = \'Active\' ' +
+                      'AND LES_Protection_End_Date__c != null AND LES_Protection_End_Date__c < TODAY ' +
+                      'AND (RecordType.DeveloperName = \'LES_Government_Commercial_Leasing\' ' +
+                      'OR RecordType.DeveloperName = \'LES_Non_Government_Commercial_Leasing\')';
+        return executeBatchQuery(soql, null, AccessLevel.SYSTEM_MODE);
     }
 
     public Database.QueryLocator getNewLeadsForBatch(){
