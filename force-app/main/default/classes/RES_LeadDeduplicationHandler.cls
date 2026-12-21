@@ -126,6 +126,20 @@ public without sharing class RES_LeadDeduplicationHandler {
         return response;
     }
 
+    private static Map<Id, String> recordTypeGroupCache;
+
+    // Groups Lead record types by developer name prefix: RES_* => 'RES' (Residential), LES_* => 'LES' (both Commercial types).
+    private static String getRecordTypeGroup(Id recordTypeId){
+        if(recordTypeGroupCache == null){
+            recordTypeGroupCache = new Map<Id, String>();
+            for(Schema.RecordTypeInfo info : Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().values()){
+                String devName = info.getDeveloperName();
+                recordTypeGroupCache.put(info.getRecordTypeId(), devName.startsWithIgnoreCase('LES_') ? 'LES' : devName.startsWithIgnoreCase('RES_') ? 'RES' : devName);
+            }
+        }
+        return recordTypeGroupCache.containsKey(recordTypeId) ? recordTypeGroupCache.get(recordTypeId) : String.valueOf(recordTypeId);
+    }
+
     public static list<LeadDuplicateWrapper> hydrateDuplicateWrapper(list<LeadDuplicateWrapper> response){
 
         if(response.size() <= 0)return response;
@@ -147,6 +161,12 @@ public without sharing class RES_LeadDeduplicationHandler {
             for(Id leadId: wrapper.duplicateLeadIds){
                 if(duplicateLeadMapping.containsKey(leadId)){
                     Lead l = duplicateLeadMapping.get(leadId);
+
+                    // Only compare within the same record type group (Residential vs Commercial)
+                    if(wrapper.inputLead.RecordTypeId != null && getRecordTypeGroup(l.RecordTypeId) != getRecordTypeGroup(wrapper.inputLead.RecordTypeId)){
+                        continue;
+                    }
+
                     wrapper.duplicateLeads.add(l);
                     
                     if(l.LeadSource != null){
