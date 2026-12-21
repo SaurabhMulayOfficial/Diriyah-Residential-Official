@@ -177,6 +177,17 @@ public without sharing class RES_LeadDAOLayer extends RES_BaseDAOLayer {
         return executeBatchQuery(soql, bindVars, AccessLevel.USER_MODE);
     }
 
+    public Database.QueryLocator getExpiredBrokerProtectionLeadsForBatch(){
+        // Broker (Z05) commercial leasing leads whose protection ended before today and is still Active.
+        String soql = 'SELECT Id, LES_Broker_Lead_Protection_Status__c, LES_Protection_End_Date__c FROM Lead ' +
+                      'WHERE IsConverted = false AND LeadSource = \'Z05\' ' +
+                      'AND LES_Broker_Lead_Protection_Status__c = \'Active\' ' +
+                      'AND LES_Protection_End_Date__c != null AND LES_Protection_End_Date__c < TODAY ' +
+                      'AND (RecordType.DeveloperName = \'LES_Government_Commercial_Leasing\' ' +
+                      'OR RecordType.DeveloperName = \'LES_Non_Government_Commercial_Leasing\')';
+        return executeBatchQuery(soql, null, AccessLevel.SYSTEM_MODE);
+    }
+
     public Database.QueryLocator getNewLeadsForBatch(){
         // Status API name 01 Label = New
         String soql = 'SELECT Id, Name, RES_SLA_Due_Time__c FROM Lead WHERE Status = \'01\' AND RES_SLA_Due_Time__c != null AND RES_SLA_Status__c = \'Running\' AND (RecordType.DeveloperName = \'RES_Company\' OR RecordType.DeveloperName = \'RES_Individual\')';
