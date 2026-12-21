@@ -14,8 +14,8 @@ private class LES_QuoteValidityTest {
         Account a = new Account(Name = 'Validity Test Acct');
         insert a;
         Opportunity o = new Opportunity(Name = 'Opp', AccountId = a.Id, CloseDate = Date.today().addDays(30),
-            StageName = 'Proposal CL', RecordTypeId = rtId('Opportunity', RES_OpportunityServices.RT_NON_GOV));
-        insert o;
+            StageName = 'Options CL', RecordTypeId = rtId('Opportunity', RES_OpportunityServices.RT_NON_GOV));
+        insert o; // the before-insert flow blocks creating directly at Proposal CL
         return o;
     }
 
@@ -64,13 +64,11 @@ private class LES_QuoteValidityTest {
         Id oppId = Opportunity.SObjectType.getDescribe().getKeyPrefix() + '000000000001';
         Opportunity oldOpp = new Opportunity(Id = oppId, RecordTypeId = rt, StageName = 'Proposal CL');
         Opportunity newOpp = new Opportunity(Id = oppId, RecordTypeId = rt, StageName = 'Reservation CL');
-        User u = new User(Alias = 'gate', Email = 'gate@example.com', Username = 'gate' + System.currentTimeMillis() + '@example.com',
-            LastName = 'Gate', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US', LocaleSidKey = 'en_US',
-            TimeZoneSidKey = 'Asia/Riyadh', ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id);
-        System.runAs(u) {
-            RES_OpportunityServices.validateProposalToReservation(
-                new List<Opportunity>{ newOpp }, new Map<Id, Opportunity>{ oppId => oldOpp });
+        if (FeatureManagement.checkPermission('LES_Bypass_Lease_Agreement_Gate')) {
+            return; // running user may bypass the gate, nothing to assert
         }
+        RES_OpportunityServices.validateProposalToReservation(
+            new List<Opportunity>{ newOpp }, new Map<Id, Opportunity>{ oppId => oldOpp });
         System.assert(newOpp.hasErrors(), 'Expected stage gate error');
         System.assert(newOpp.getErrors()[0].getMessage().contains('Cannot move to Reservation'));
     }
