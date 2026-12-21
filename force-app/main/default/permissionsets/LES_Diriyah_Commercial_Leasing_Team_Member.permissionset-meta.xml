@@ -607,6 +607,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <recordTypeVisibilities>
+        <recordType>ProductCatalog.LES_Commercial_Leasing</recordType>
+        <visible>true</visible>
+    </recordTypeVisibilities>
+    <recordTypeVisibilities>
         <recordType>Lead.LES_Government_Commercial_Leasing</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
@@ -638,6 +642,15 @@
         <recordType>Contact.RES_Company</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
+    <objectPermissions>
+        <allowCreate>false</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>RES_Measurement__c</object>
+        <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>

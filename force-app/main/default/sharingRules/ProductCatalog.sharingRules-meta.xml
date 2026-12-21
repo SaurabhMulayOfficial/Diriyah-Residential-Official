@@ -70,4 +70,74 @@
         </criteriaItems>
         <includeRecordsOwnedByAll>false</includeRecordsOwnedByAll>
     </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Commercial_Leasing_Account_Manager</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Read Commercial Leasing Account Manager</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Account_Manager</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Commercial_Leasing_Head</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Read Commercial Leasing Head</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Head</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Write_Commercial_Leasing_Department_Head</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Read/Write Commercial Leasing Department Head</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Department_Head</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Write_Commercial_Leasing_Operation</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Read/Write Commercial Leasing Operation</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Operation</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Write_Commercial_Leasing_Operation_Head</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Read/Write Commercial Leasing Operation Head</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Operation_Head</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
 </SharingRules>
