@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LES_Validity_Status__c</fullName>
-    <description>Derived: Expired when Valid To is before today, otherwise Active. Formula so it flips automatically with no batch job. Visibility flag only - never locks the quote.</description>
+    <description>Derived: Expired when Valid To is before today, otherwise Active. Formula so it flips automatically with no batch job. Visibility flag only - never locks the quote. (Re-shipped with DIR-2485 as a dependency of RES_OpportunityServices.)</description>
     <externalId>false</externalId>
     <formula>IF(ISBLANK(LES_Valid_To__c), NULL, IF(LES_Valid_To__c &lt; TODAY(), &quot;Expired&quot;, &quot;Active&quot;))</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
