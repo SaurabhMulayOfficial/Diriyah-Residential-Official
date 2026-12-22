@@ -81,7 +81,7 @@ public with sharing class RES_ContractItemPriceServices {
     }
 
 
-    // Role developer names (record Label) and the GCEO price threshold come from RES_Contract_Signer_Config__mdt records GCEO / CBDU.
+    // Role developer names (record Label) and the GCEO price threshold come from RES_Contract_Signer_Config__mdt records GCEO / CBDO.
     private static Decimal signatureThreshold() {
         RES_Contract_Signer_Config__mdt cfg = RES_Contract_Signer_Config__mdt.getInstance('GCEO');
         return cfg == null ? null : cfg.RES_Signature_Threshold__c;
@@ -116,7 +116,7 @@ public with sharing class RES_ContractItemPriceServices {
 
     /**
      * Unit CIP after insert / Price change: sets the Contract's Company Signed By by Unit price
-     * (>= 100M -> GCEO, otherwise CBDU) and Company Signed Date (Contract creation date) at the moment Company Signed By is populated.
+     * (>= 100M -> GCEO, otherwise CBDO) and Company Signed Date (Contract creation date) at the moment Company Signed By is populated.
      */
     public static void populateCompanySigner(List<ContractItemPrice> cips, Map<Id, ContractItemPrice> oldMap) {
         Map<Id, Decimal> unitPriceByContract = new Map<Id, Decimal>();
@@ -131,22 +131,22 @@ public with sharing class RES_ContractItemPriceServices {
         if (unitPriceByContract.isEmpty()) return;
 
         String gceoRole = signerRole('GCEO');
-        String cbduRole = signerRole('CBDU');
+        String cbdoRole = signerRole('CBDO');
         Decimal gceoThreshold = signatureThreshold();
-        if (String.isBlank(gceoRole) || String.isBlank(cbduRole) || gceoThreshold == null) return;
-        Map<String, List<User>> usersByRole = new Map<String, List<User>>{ gceoRole => new List<User>(), cbduRole => new List<User>() };
+        if (String.isBlank(gceoRole) || String.isBlank(cbdoRole) || gceoThreshold == null) return;
+        Map<String, List<User>> usersByRole = new Map<String, List<User>>{ gceoRole => new List<User>(), cbdoRole => new List<User>() };
         for (User u : [SELECT Id, Username, UserRole.DeveloperName FROM User
                        WHERE IsActive = true AND UserRole.DeveloperName IN :usersByRole.keySet() WITH SYSTEM_MODE]) {
             usersByRole.get(u.UserRole.DeveloperName).add(u);
         }
         Id gceoId = pickSigner(usersByRole.get(gceoRole), signerUsername('GCEO'));
-        Id cbduId = pickSigner(usersByRole.get(cbduRole), signerUsername('CBDU'));
+        Id cbdoId = pickSigner(usersByRole.get(cbdoRole), signerUsername('CBDO'));
 
         List<Contract> toUpdate = new List<Contract>();
         for (Contract c : [SELECT Id, CompanySignedId, CompanySignedDate, CreatedDate FROM Contract
                            WHERE Id IN :unitPriceByContract.keySet() WITH SYSTEM_MODE]) {
-            Id signer = unitPriceByContract.get(c.Id) >= gceoThreshold ? gceoId : cbduId;
-            Id otherSigner = signer == gceoId ? cbduId : gceoId;
+            Id signer = unitPriceByContract.get(c.Id) >= gceoThreshold ? gceoId : cbdoId;
+            Id otherSigner = signer == gceoId ? cbdoId : gceoId;
             Contract upd = new Contract(Id = c.Id);
             Boolean changed = false;
             if (signer != null && c.CompanySignedId != signer
