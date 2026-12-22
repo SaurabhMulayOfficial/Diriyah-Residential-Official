@@ -176,7 +176,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>getProductCatalogs</targetReference>
+                <targetReference>Get_Quote_Record_Type_Name</targetReference>
             </connector>
             <label>No</label>
         </rules>
@@ -350,6 +350,27 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Quote_Record_Type_Name</name>
+        <label>Get Quote Record Type Name</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>getProductCatalogs</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Quote</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Related_Available_Products</name>
         <label>Get Related Available Products</label>
         <locationX>0</locationX>
@@ -416,6 +437,14 @@
         <connector>
             <targetReference>Loop_Through_Catalog</targetReference>
         </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>LES_Applicable_Record_Types__c</field>
+            <operator>Contains</operator>
+            <value>
+                <elementReference>Get_Quote_Record_Type_Name.RecordType.Name</elementReference>
+            </value>
+        </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>
         <object>ProductCatalog</object>
         <queriedFields>Id</queriedFields>
