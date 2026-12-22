@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Broker__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>Introducing broker agency (active brokers only).</description>
+    <label>Broker</label>
+    <lookupFilter>
+        <active>true</active>
+        <errorMessage>Select an active Broker.</errorMessage>
+        <filterItems>
+            <field>LES_Broker__c.LES_Status__c</field>
+            <operation>equals</operation>
+            <value>Active</value>
+        </filterItems>
+        <isOptional>false</isOptional>
+    </lookupFilter>
+    <referenceTo>LES_Broker__c</referenceTo>
+    <relationshipLabel>Leads</relationshipLabel>
+    <relationshipName>LES_Broker_Leads</relationshipName>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Lookup</type>
+</CustomField>

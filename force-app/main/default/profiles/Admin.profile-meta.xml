@@ -58,7 +58,7 @@
         <apexClass>RES_DocumentFieldCheckController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
-     <classAccesses>
+    <classAccesses>
         <apexClass>RES_DocumentFieldCheckControllerTest</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -317,6 +317,56 @@
     <custom>false</custom>
     <fieldPermissions>
         <editable>true</editable>
+        <field>LES_Broker__c.LES_Broker_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_Name_AR__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_CR_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_Agreement_Signed_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_Agreement_Expiry_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_Contact_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_Contact_Email__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_Contact_Phone__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>LES_Broker__c.LES_ERP_Vendor_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Account.LES_Commercial_Leasing_Account__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -350,7 +400,7 @@
         <field>LES_Config_Switch__c.LES_Validation_Rules_Off__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Contract.LES_Reservation_Deposit_Collected__c</field>
         <readable>true</readable>
@@ -925,12 +975,12 @@
         <field>Contract.RES_Document_Final_Payment__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Contract.RES_Document_Reservation_Amount__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>Contract.RES_Document_Total_Amount_Received__c</field>
         <readable>true</readable>
@@ -970,7 +1020,7 @@
         <field>ContractItemPrice.RES_Service_Charge_Rate__c</field>
         <readable>true</readable>
     </fieldPermissions>
-	<fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>ProductCatalog.LES_Applicable_Record_Types__c</field>
         <readable>true</readable>
@@ -2361,14 +2411,14 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-          <editable>true</editable>
-          <field>Account.LES_Account_Type__c</field>
-          <readable>true</readable>
+        <editable>true</editable>
+        <field>Account.LES_Account_Type__c</field>
+        <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-            <editable>true</editable>
-            <field>Account.LES_Customer_Type__c</field>
-            <readable>true</readable>
+        <editable>true</editable>
+        <field>Account.LES_Customer_Type__c</field>
+        <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
@@ -3276,11 +3326,11 @@
         <field>RES_Extended_Queries__mdt.Fields__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.LES_RFP_Number__c</field>
         <readable>true</readable>
-     </fieldPermissions>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.LES_Required_Space_Range__c</field>
@@ -3290,12 +3340,12 @@
         <editable>true</editable>
         <field>Opportunity.LES_Event_Year__c</field>
         <readable>true</readable>
-        </fieldPermissions>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.LES_Event_Description__c</field>
-         <readable>true</readable>
-     </fieldPermissions>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.ExpectedRevenue </field>
@@ -3454,6 +3504,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Opportunity.RES_Lead__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.LES_Broker_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5532,7 +5587,7 @@
         <field>Quote.RES_Unit_Net_Saleable_Area__c</field>
         <readable>true</readable>
     </fieldPermissions>
-     <fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>Quote.LES_Valid_To__c</field>
         <readable>true</readable>
@@ -5655,6 +5710,21 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Lead.LES_Extension_Approval_Status__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Broker__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Existing_Building__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.LES_Current_Lease_Expiry__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -5807,6 +5877,9 @@
     <layoutAssignments>
         <layout>Product2-Leasing Product Layout</layout>
         <recordType>Product2.RES_Commercial_Leasing</recordType>
+    </layoutAssignments>
+    <layoutAssignments>
+        <layout>LES_Broker__c-Broker Layout</layout>
     </layoutAssignments>
     <objectPermissions>
         <allowCreate>true</allowCreate>
@@ -6426,6 +6499,16 @@
         <viewAllFields>false</viewAllFields>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>true</modifyAllRecords>
+        <object>LES_Broker__c</object>
+        <viewAllFields>true</viewAllFields>
+        <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
     <recordTypeVisibilities>
         <default>true</default>
         <personAccountDefault>true</personAccountDefault>
@@ -6534,9 +6617,9 @@
         <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
-	    <default>false</default>
-	    <recordType>Contract.LES_Non_Government_Commercial_Leasing</recordType>
-	    <visible>true</visible>
+        <default>false</default>
+        <recordType>Contract.LES_Non_Government_Commercial_Leasing</recordType>
+        <visible>true</visible>
     </recordTypeVisibilities>
     <recordTypeVisibilities>
         <default>false</default>
@@ -6561,6 +6644,10 @@
     </tabVisibilities>
     <tabVisibilities>
         <tab>RES_Project_Completion_Report__c</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>LES_Broker__c</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
     <tabVisibilities>

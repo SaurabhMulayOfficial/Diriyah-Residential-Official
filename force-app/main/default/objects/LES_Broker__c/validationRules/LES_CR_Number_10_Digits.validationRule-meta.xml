@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_CR_Number_10_Digits</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(NOT(ISBLANK(LES_CR_Number__c)), NOT(REGEX(LES_CR_Number__c, &quot;\\d{10}&quot;)))</errorConditionFormula>
+    <errorDisplayField>LES_CR_Number__c</errorDisplayField>
+    <errorMessage>CR Number must be exactly 10 digits.</errorMessage>
+</ValidationRule>
