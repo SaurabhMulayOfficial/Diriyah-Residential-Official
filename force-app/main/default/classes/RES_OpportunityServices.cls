@@ -16,17 +16,6 @@ public with sharing class RES_OpportunityServices {
         }
     }
 
-    // DIR-2485: Database.convertLead cannot set the Opportunity record type, so conversion-created Opportunities are
-    // exempt from LES_Opportunity_RT_Match_Lead_RT (LES_LeadConversionService aligns the record type afterwards).
-    public static void flagConversionOpportunities(List<Opportunity> newOpps) {
-        if (!LES_LeadConversionService.isConverting) {
-            return;
-        }
-        for (Opportunity o : newOpps) {
-            o.LES_Skip_RT_Check__c = true;
-        }
-    }
-
     // ---- Stage gate: Non-Government Commercial Leasing, Proposal CL -> Reservation CL ----
     public static final String RT_NON_GOV = 'LES_Non_Government_Commercial_Leasing';
     public static final String FROM_STAGE = 'Proposal CL';
