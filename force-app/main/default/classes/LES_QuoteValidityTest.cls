@@ -4,6 +4,24 @@ private class LES_QuoteValidityTest {
     static void setup() {
         insert new RES_Config_Switch__c(SetupOwnerId = UserInfo.getOrganizationId(), RES_Triggers_Off__c = false, RES_Validation_Rules_Off__c = false);
         insert new LES_Config_Switch__c(SetupOwnerId = UserInfo.getOrganizationId(), LES_Validation_Rules_Off__c = false);
+        grantFieldAccessToRunningUser();
+    }
+
+    // Fields deployed via metadata have no field-level security until a permission set is assigned, so the
+    // user running this class (e.g. a deployment user) may not see Valid To / Validity Status. Give it the
+    // Commercial Leasing permission set that carries them so the tests behave the same in every org.
+    private static void grantFieldAccessToRunningUser() {
+        List<PermissionSet> ps = [SELECT Id FROM PermissionSet WHERE Name = 'LES_Diriyah_Commercial_Leasing_Manager' LIMIT 1];
+        if (ps.isEmpty()) {
+            return;
+        }
+        Id userId = UserInfo.getUserId();
+        if (![SELECT Id FROM PermissionSetAssignment WHERE AssigneeId = :userId AND PermissionSetId = :ps[0].Id].isEmpty()) {
+            return;
+        }
+        System.runAs(new User(Id = userId)) { // separate context avoids mixed-DML with the inserts above
+            insert new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = ps[0].Id);
+        }
     }
 
     private static Id rtId(String sobj, String dev) {
