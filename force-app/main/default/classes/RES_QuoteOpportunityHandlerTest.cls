@@ -4,6 +4,8 @@
  */
 @IsTest
 private class RES_QuoteOpportunityHandlerTest {
+    private static final String RT_NON_GOV = 'LES_Non_Government_Commercial_Leasing';
+
     @TestSetup
     static void setup() {
         insert new RES_Config_Switch__c(SetupOwnerId = UserInfo.getOrganizationId(), RES_Triggers_Off__c = false, RES_Validation_Rules_Off__c = false);
@@ -18,7 +20,7 @@ private class RES_QuoteOpportunityHandlerTest {
         Account a = new Account(Name = 'Handler Test Acct');
         insert a;
         Opportunity o = new Opportunity(Name = 'Handler Opp', AccountId = a.Id, CloseDate = Date.today().addDays(30),
-            StageName = 'Options CL', RecordTypeId = rtId('Opportunity', RES_OpportunityServices.RT_NON_GOV));
+            StageName = 'Options CL', RecordTypeId = rtId('Opportunity', RT_NON_GOV));
         insert o; // runs the Opportunity before/after insert handlers
         return o;
     }
@@ -35,7 +37,7 @@ private class RES_QuoteOpportunityHandlerTest {
     static void quoteInsertAndUpdateRunHandlerPaths() {
         Opportunity o = makeOpp();
         Quote q = new Quote(Name = 'Handler Quote', OpportunityId = o.Id, LES_Valid_For_Days__c = 5,
-            RecordTypeId = rtId('Quote', RES_OpportunityServices.RT_NON_GOV));
+            RecordTypeId = rtId('Quote', RT_NON_GOV));
         insert q; // Quote beforeInsert handler
         q.Description = 'changed';
         update q; // Quote beforeUpdate handler
