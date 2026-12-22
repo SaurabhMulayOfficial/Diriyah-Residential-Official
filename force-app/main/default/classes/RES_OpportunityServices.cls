@@ -16,6 +16,17 @@ public with sharing class RES_OpportunityServices {
         }
     }
 
+    // DIR-2485: Database.convertLead cannot set the Opportunity record type, so conversion-created Opportunities are
+    // exempt from LES_Opportunity_RT_Match_Lead_RT (LES_LeadConversionService aligns the record type afterwards).
+    public static void flagConversionOpportunities(List<Opportunity> newOpps) {
+        if (!LES_LeadConversionService.isConverting) {
+            return;
+        }
+        for (Opportunity o : newOpps) {
+            o.LES_Skip_RT_Check__c = true;
+        }
+    }
+
     // ---- Stage gate: Non-Government Commercial Leasing, Proposal CL -> Reservation CL ----
     public static final String RT_NON_GOV = 'LES_Non_Government_Commercial_Leasing';
     public static final String FROM_STAGE = 'Proposal CL';
@@ -27,6 +38,12 @@ public with sharing class RES_OpportunityServices {
             || FeatureManagement.checkPermission(BYPASS_PERMISSION)) {
             return;
         }
+        applyGate(newOpps, oldMap);
+    }
+
+    // Gate rules without the switch / bypass check, so tests exercise it whoever runs them.
+    @TestVisible
+    private static void applyGate(List<Opportunity> newOpps, Map<Id, Opportunity> oldMap) {
         Map<Id, Schema.RecordTypeInfo> rtById = Schema.SObjectType.Opportunity.getRecordTypeInfosById();
         List<Opportunity> gated = new List<Opportunity>();
         Set<Id> quoteIds = new Set<Id>();
@@ -44,10 +61,14 @@ public with sharing class RES_OpportunityServices {
         if (gated.isEmpty()) {
             return;
         }
-        Map<Id, Quote> quotes = new Map<Id, Quote>([
-            SELECT Id, Status, LineItemCount, LES_Valid_For_Days__c, LES_Valid_To__c, LES_Validity_Status__c
-            FROM Quote WHERE Id IN :quoteIds
-        ]);
+        Map<Id, Quote> quotes = new Map<Id, Quote>();
+        if (!quoteIds.isEmpty()) {
+            quotes = new Map<Id, Quote>([
+                SELECT Id, Status, LineItemCount, LES_Valid_For_Days__c, LES_Valid_To__c, LES_Validity_Status__c
+                FROM Quote WHERE Id IN :quoteIds
+                WITH SYSTEM_MODE
+            ]);
+        }
         for (Opportunity o : gated) {
             List<String> missing = missingItems(quotes.get(o.SyncedQuoteId));
             if (!missing.isEmpty()) {

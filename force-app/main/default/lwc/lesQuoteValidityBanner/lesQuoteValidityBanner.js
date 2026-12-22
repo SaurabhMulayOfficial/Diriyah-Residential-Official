@@ -1,3 +1,4 @@
+// DIR-2233: re-shipped with the Quote validity release so every org gets the full set (PR #1092 never deployed).
 import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import VALID_TO from '@salesforce/schema/Quote.LES_Valid_To__c';
