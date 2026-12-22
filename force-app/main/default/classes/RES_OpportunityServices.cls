@@ -55,10 +55,13 @@ public with sharing class RES_OpportunityServices {
         if (gated.isEmpty()) {
             return;
         }
-        Map<Id, Quote> quotes = new Map<Id, Quote>([
-            SELECT Id, Status, LineItemCount, LES_Valid_For_Days__c, LES_Valid_To__c, LES_Validity_Status__c
-            FROM Quote WHERE Id IN :quoteIds
-        ]);
+        Map<Id, Quote> quotes = new Map<Id, Quote>();
+        if (!quoteIds.isEmpty()) {
+            quotes = new Map<Id, Quote>([
+                SELECT Id, Status, LineItemCount, LES_Valid_For_Days__c, LES_Valid_To__c, LES_Validity_Status__c
+                FROM Quote WHERE Id IN :quoteIds
+            ]);
+        }
         for (Opportunity o : gated) {
             List<String> missing = missingItems(quotes.get(o.SyncedQuoteId));
             if (!missing.isEmpty()) {
