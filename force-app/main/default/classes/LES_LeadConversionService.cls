@@ -9,6 +9,7 @@
  *
  * All queries live in the DAO layer; Residential leads do not use this class.
  */
+// DIR-2485: isConverting tells RES_OpportunityServices which Opportunities are created by this conversion.
 public with sharing class LES_LeadConversionService {
 
     @TestVisible private static final String OPPORTUNITY_START_STAGE = 'Options CL';
