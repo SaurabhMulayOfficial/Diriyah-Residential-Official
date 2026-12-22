@@ -661,12 +661,12 @@ private class RES_ContractItemPriceServicesTest {
     // ─────────────────────────────────────────────────────────────────────────
 
     private static final String GCEO_ROLE_DEV = 'RES_Executive_Corporate_CEO';
-    private static final String CBDU_ROLE_DEV = 'RES_Business_Development_Corporate_CBDO';
+    private static final String CBDO_ROLE_DEV = 'RES_Business_Development_Corporate_CBDO';
 
     // The signer logic only runs when both config records and the GCEO threshold are deployed.
     private static Boolean signerConfigReady() {
         RES_Contract_Signer_Config__mdt g = RES_Contract_Signer_Config__mdt.getInstance('GCEO');
-        RES_Contract_Signer_Config__mdt b = RES_Contract_Signer_Config__mdt.getInstance('CBDU');
+        RES_Contract_Signer_Config__mdt b = RES_Contract_Signer_Config__mdt.getInstance('CBDO');
         return g != null && b != null && g.RES_Signature_Threshold__c != null;
     }
 
@@ -700,7 +700,7 @@ private class RES_ContractItemPriceServicesTest {
         Map<String, Id> result = new Map<String, Id>();
         Id adminProfile = [SELECT Id FROM Profile WHERE Name = 'System Administrator' LIMIT 1].Id;
         System.runAs(new User(Id = UserInfo.getUserId())) {
-            for (String dev : new List<String>{ GCEO_ROLE_DEV, CBDU_ROLE_DEV }) {
+            for (String dev : new List<String>{ GCEO_ROLE_DEV, CBDO_ROLE_DEV }) {
                 List<UserRole> roles = [SELECT Id FROM UserRole WHERE DeveloperName = :dev LIMIT 1];
                 UserRole role = roles.isEmpty() ? new UserRole(Name = dev, DeveloperName = dev) : roles[0];
                 if (roles.isEmpty()) insert role;
@@ -759,7 +759,7 @@ private class RES_ContractItemPriceServicesTest {
     }
 
     @isTest
-    static void populateCompanySigner_highPrice_assignsGceo_thenLowPriceSwitchesToCbdu() {
+    static void populateCompanySigner_highPrice_assignsGceo_thenLowPriceSwitchesToCbdo() {
         Map<String, Id> created = ensureSignerUsers();
         if (!signerConfigReady()) created.clear();
         Contract c = insertPlainContract();
@@ -777,8 +777,8 @@ private class RES_ContractItemPriceServicesTest {
         update cip;
         Test.stopTest();
         Contract afterLow = [SELECT CompanySignedId FROM Contract WHERE Id = :c.Id];
-        if (created.containsKey(CBDU_ROLE_DEV) && created.containsKey(GCEO_ROLE_DEV)) {
-            Assert.areEqual(created.get(CBDU_ROLE_DEV), afterLow.CompanySignedId, 'Lower price switches to CBDU.');
+        if (created.containsKey(CBDO_ROLE_DEV) && created.containsKey(GCEO_ROLE_DEV)) {
+            Assert.areEqual(created.get(CBDO_ROLE_DEV), afterLow.CompanySignedId, 'Lower price switches to CBDO.');
         }
     }
 

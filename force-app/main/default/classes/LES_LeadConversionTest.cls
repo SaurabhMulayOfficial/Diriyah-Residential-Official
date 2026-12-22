@@ -71,6 +71,30 @@ private class LES_LeadConversionTest {
         System.assertEquals('Options CL', o.StageName, 'Leasing Opportunity starts at Options CL');
     }
 
+    // DIR-2485: conversion-created Opportunities skip LES_Opportunity_RT_Match_Lead_RT; manually created ones do not.
+    @IsTest
+    static void conversionFlagsOpportunityToSkipRecordTypeCheck() {
+        Lead l = createLead(RT_NON_GOV, 'SkipRt', false);
+        Test.startTest();
+        qualify(l);
+        Test.stopTest();
+        Id oppId = [SELECT ConvertedOpportunityId FROM Lead WHERE Id = :l.Id].ConvertedOpportunityId;
+        System.assertEquals(true, [SELECT LES_Skip_RT_Check__c FROM Opportunity WHERE Id = :oppId].LES_Skip_RT_Check__c,
+            'Conversion-created Opportunity skips the record type check');
+        System.assertEquals(false, LES_LeadConversionService.isConverting, 'Flag is reset after conversion');
+    }
+
+    @IsTest
+    static void manualOpportunityIsNotFlaggedToSkipRecordTypeCheck() {
+        Opportunity o = new Opportunity(Name = 'Manual', StageName = 'Options CL', CloseDate = Date.today().addDays(30));
+        RES_OpportunityServices.flagConversionOpportunities(new List<Opportunity>{ o });
+        System.assertNotEquals(true, o.LES_Skip_RT_Check__c, 'Outside conversion the check still applies');
+        LES_LeadConversionService.isConverting = true;
+        RES_OpportunityServices.flagConversionOpportunities(new List<Opportunity>{ o });
+        LES_LeadConversionService.isConverting = false;
+        System.assertEquals(true, o.LES_Skip_RT_Check__c);
+    }
+
     @IsTest
     static void governmentLeadConvertsWithoutRfpOrOptionalFields() {
         Lead l = createLead(RT_GOV, 'GovConv', false);

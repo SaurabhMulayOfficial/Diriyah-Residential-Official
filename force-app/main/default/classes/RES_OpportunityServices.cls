@@ -1,3 +1,7 @@
+/**
+ * Opportunity trigger services: soft hold on Reservation, Commercial Leasing Proposal -> Reservation gate
+ * and the conversion flag that exempts lead-conversion Opportunities from the record type check (DIR-2485).
+ */
 public with sharing class RES_OpportunityServices {
     public RES_OpportunityServices() {}
 
