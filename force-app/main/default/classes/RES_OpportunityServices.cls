@@ -66,6 +66,7 @@ public with sharing class RES_OpportunityServices {
             quotes = new Map<Id, Quote>([
                 SELECT Id, Status, LineItemCount, LES_Valid_For_Days__c, LES_Valid_To__c, LES_Validity_Status__c
                 FROM Quote WHERE Id IN :quoteIds
+                WITH SYSTEM_MODE
             ]);
         }
         for (Opportunity o : gated) {
