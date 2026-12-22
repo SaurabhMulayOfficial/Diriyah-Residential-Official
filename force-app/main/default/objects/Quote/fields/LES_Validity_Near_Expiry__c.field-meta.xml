@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LES_Validity_Near_Expiry__c</fullName>
-    <description>Drives the near-expiry banner: Active and Valid To within the next 3 calendar days.</description>
+    <description>Drives the near-expiry banner: Active and Valid To within the next 3 calendar days. Formula only, nothing is stored.</description>
     <formula>AND(NOT(ISBLANK(LES_Valid_To__c)), LES_Valid_To__c &gt;= TODAY(), LES_Valid_To__c - TODAY() &lt;= 3)</formula>
     <label>Validity Near Expiry</label>
     <trackHistory>false</trackHistory>

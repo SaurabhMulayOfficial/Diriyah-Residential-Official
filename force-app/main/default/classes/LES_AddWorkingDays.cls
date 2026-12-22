@@ -1,3 +1,4 @@
+// DIR-2233: re-shipped with the Quote validity release so every org gets the full set (PR #1092 never deployed).
 /**
  * Adds N working days to a base date using the org's Default Business Hours
  * (working weekdays + holidays). It only calculates a date; it never touches the Lead.

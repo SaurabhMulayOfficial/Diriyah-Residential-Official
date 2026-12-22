@@ -20,9 +20,6 @@
                             </visibilityRule>
                         </valueListItems>
                         <valueListItems>
-                            <value>Convert</value>
-                        </valueListItems>
-                        <valueListItems>
                             <value>EmailHighlightAction</value>
                         </valueListItems>
                         <valueListItems>
@@ -1374,16 +1371,6 @@
         <properties>
             <name>actionNames</name>
             <valueList>
-                <valueListItems>
-                    <value>Convert</value>
-                    <visibilityRule>
-                        <criteria>
-                            <leftValue>{!Record.Status}</leftValue>
-                            <operator>EQUAL</operator>
-                            <rightValue>04</rightValue>
-                        </criteria>
-                    </visibilityRule>
-                </valueListItems>
                 <valueListItems>
                     <value>FeedItem.TextPost</value>
                 </valueListItems>

@@ -5,6 +5,7 @@
  *             (extension, no DOA approval). Valid To is never touched otherwise.
  * Working days come from Default Business Hours (Sun-Thu) via LES_AddWorkingDays.
  * Validity Status / banners are formula-driven, so nothing here locks or blocks the quote.
+ * A Valid For (Days) below 1 is ignored: Valid To is left as it was.
  */
 public with sharing class LES_QuoteValidityService {
     private static final Set<String> COMMERCIAL_RT = new Set<String>{
