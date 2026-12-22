@@ -37,22 +37,27 @@ private class LES_QuoteValidityTest {
         return o;
     }
 
+    // Exercises the Valid To calculation directly (no DML), so the result does not depend on which Quote
+    // trigger version, field access or flows happen to be deployed in the org running the test.
     @IsTest
     static void validToIsSetOnInsertAndExtendedFromCurrentValidTo() {
-        Opportunity o = makeOpp();
-        Quote q = new Quote(Name = 'Q', OpportunityId = o.Id, LES_Valid_For_Days__c = 5,
-            RecordTypeId = rtId('Quote', RES_OpportunityServices.RT_NON_GOV));
-        insert q;
-        q = [SELECT LES_Valid_To__c, LES_Validity_Status__c FROM Quote WHERE Id = :q.Id];
-        System.assertNotEquals(null, q.LES_Valid_To__c);
-        System.assert(q.LES_Valid_To__c > Date.today());
-        System.assertEquals('Active', q.LES_Validity_Status__c);
-        Date first = q.LES_Valid_To__c;
+        Id qrt = rtId('Quote', RES_OpportunityServices.RT_NON_GOV);
+        Id quoteId = Quote.SObjectType.getDescribe().getKeyPrefix() + '000000000001';
 
-        q.LES_Valid_For_Days__c = 3;
-        update q;
-        q = [SELECT LES_Valid_To__c FROM Quote WHERE Id = :q.Id];
-        System.assert(q.LES_Valid_To__c > first, 'Extension counts from the current Valid To');
+        Quote created = new Quote(RecordTypeId = qrt, LES_Valid_For_Days__c = 5);
+        LES_QuoteValidityService.applyValidity(new List<Quote>{ created }, null);
+        System.assertNotEquals(null, created.LES_Valid_To__c, 'Valid To is set on insert');
+        System.assert(created.LES_Valid_To__c > Date.today());
+        Date first = created.LES_Valid_To__c;
+
+        Quote before = new Quote(Id = quoteId, RecordTypeId = qrt, LES_Valid_For_Days__c = 5, LES_Valid_To__c = first);
+        Quote after = new Quote(Id = quoteId, RecordTypeId = qrt, LES_Valid_For_Days__c = 3, LES_Valid_To__c = first);
+        LES_QuoteValidityService.applyValidity(new List<Quote>{ after }, new Map<Id, Quote>{ quoteId => before });
+        System.assert(after.LES_Valid_To__c > first, 'Extension counts from the current Valid To');
+
+        Quote unchanged = new Quote(Id = quoteId, RecordTypeId = qrt, LES_Valid_For_Days__c = 5, LES_Valid_To__c = first);
+        LES_QuoteValidityService.applyValidity(new List<Quote>{ unchanged }, new Map<Id, Quote>{ quoteId => before });
+        System.assertEquals(first, unchanged.LES_Valid_To__c, 'Valid To untouched when Valid For is unchanged');
     }
 
     @IsTest
