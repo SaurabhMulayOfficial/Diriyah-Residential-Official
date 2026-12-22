@@ -12,6 +12,8 @@
 public with sharing class LES_LeadConversionService {
 
     @TestVisible private static final String OPPORTUNITY_START_STAGE = 'Options CL';
+    /** True only while Database.convertLead runs; read by RES_OpportunityServices to set Opportunity.LES_Skip_RT_Check__c (DIR-2485). */
+    public static Boolean isConverting = false;
     private static final Integer MAX_MESSAGE_LENGTH = 255; // RES_Lead_Conversion_Event__e.Error_Message__c
 
     public class Outcome {
@@ -55,8 +57,11 @@ public with sharing class LES_LeadConversionService {
         }
 
         try {
+            isConverting = true;
             outcome.results = Database.convertLead(converts, false, AccessLevel.USER_MODE);
+            isConverting = false;
         } catch (Exception ex) {
+            isConverting = false;
             for (Id leadId : convertedLeadIds) {
                 outcome.failures.put(leadId, withMatchedAccount('Lead conversion failed: ' + ex.getMessage(), attempted.get(leadId)));
             }
