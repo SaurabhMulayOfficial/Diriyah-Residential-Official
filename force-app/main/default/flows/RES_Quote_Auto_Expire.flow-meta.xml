@@ -1,77 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>Email_Expire_Failure</name>
-        <label>Email Expire Failure</label>
+        <name>Send_Fault_Email</name>
+        <label>Send Fault Email</label>
         <locationX>704</locationX>
-        <locationY>276</locationY>
+        <locationY>1100</locationY>
         <actionName>emailSimple</actionName>
         <actionType>emailSimple</actionType>
         <connector>
-            <targetReference>Log_Expire_Failure</targetReference>
+            <targetReference>Log_Failure</targetReference>
         </connector>
         <faultConnector>
-            <targetReference>Log_Expire_Failure</targetReference>
+            <targetReference>Log_Failure</targetReference>
         </faultConnector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
         <inputParameters>
-            <name>emailAddresses</name>
+            <name>emailAddressesArray</name>
             <value>
-                <stringValue>syed.ashraf@globant.com,nikhil.takawale@globant.com</stringValue>
+                <elementReference>colEmails</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
             <name>emailSubject</name>
             <value>
-                <stringValue>ACTION NEEDED: RES Quote Auto Expire failed (Expire Old Non-Primary Quotes)</stringValue>
+                <stringValue>ACTION NEEDED: RES Quote Auto Expire failed ({!vFailedStep})</stringValue>
             </value>
         </inputParameters>
         <inputParameters>
             <name>emailBody</name>
             <value>
-                <stringValue>The scheduled flow RES Quote Auto Expire failed at step "Expire Old Non-Primary Quotes". No quotes were expired in this run.
+                <stringValue>The scheduled flow RES Quote Auto Expire failed at step "{!vFailedStep}". No quotes were expired in this run.
 
-Error: {!$Flow.FaultMessage}
-
-Flow interview: {!$Flow.InterviewGuid}
-Time: {!$Flow.CurrentDateTime}
-
-A record was also written to Integration Logs (RES_Integration_Log__c).</stringValue>
-            </value>
-        </inputParameters>
-    </actionCalls>
-    <actionCalls>
-        <name>Email_Reset_Failure</name>
-        <label>Email Reset Failure</label>
-        <locationX>704</locationX>
-        <locationY>384</locationY>
-        <actionName>emailSimple</actionName>
-        <actionType>emailSimple</actionType>
-        <connector>
-            <targetReference>Log_Reset_Failure</targetReference>
-        </connector>
-        <faultConnector>
-            <targetReference>Log_Reset_Failure</targetReference>
-        </faultConnector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>emailAddresses</name>
-            <value>
-                <stringValue>syed.ashraf@globant.com,nikhil.takawale@globant.com</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailSubject</name>
-            <value>
-                <stringValue>ACTION NEEDED: RES Quote Auto Expire failed (Reset System Flag)</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailBody</name>
-            <value>
-                <stringValue>The scheduled flow RES Quote Auto Expire failed at step "Reset System Flag". No quotes were expired in this run.
-
-Error: {!$Flow.FaultMessage}
+Error: {!vFaultMessage}
 
 Flow interview: {!$Flow.InterviewGuid}
 Time: {!$Flow.CurrentDateTime}
@@ -82,7 +42,85 @@ A record was also written to Integration Logs (RES_Integration_Log__c).</stringV
     </actionCalls>
     <apiVersion>67.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <description>DIR-763: Daily scheduled job. Sets Status = Expired (and ExpirationDate = today, via the system bypass flag) on every Quote that is NOT the Primary Quote (IsSyncing = false) and has not been modified in more than 3 months (90 days). Already-Expired quotes are skipped so they are not reprocessed. Cancelled and Customer Approved quotes are also skipped because RES_LockCancelledQuote / RES_QuoteCustomerApprovedLockHandler lock them against edits (DIR-2225). Faults on either update are logged to RES_Integration_Log__c and an alert email is sent directly (independent of the RES_Integration_Admins group) instead of surfacing as an unhandled flow error. Once Expired, RES_Expired_Quote_Locked makes the quote read-only (cannot be used), and RES_System_Statuses_Locked prevents anyone from manually setting Status back to Expired.</description>
+    <assignments>
+        <name>Set_Step_Expire</name>
+        <label>Set Step Expire</label>
+        <locationX>704</locationX>
+        <locationY>276</locationY>
+        <assignmentItems>
+            <assignToReference>vFailedStep</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Expire Old Non-Primary Quotes</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vFaultMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Alert_Group</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_Step_Reset</name>
+        <label>Set Step Reset</label>
+        <locationX>704</locationX>
+        <locationY>384</locationY>
+        <assignmentItems>
+            <assignToReference>vFailedStep</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Reset System Flag</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>vFaultMessage</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Alert_Group</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Collect_Member_Id</name>
+        <label>Collect Member Id</label>
+        <locationX>704</locationX>
+        <locationY>700</locationY>
+        <assignmentItems>
+            <assignToReference>colUserIds</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Members.UserOrGroupId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Members</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Collect_Email</name>
+        <label>Collect Email</label>
+        <locationX>704</locationX>
+        <locationY>1000</locationY>
+        <assignmentItems>
+            <assignToReference>colEmails</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Users.Email</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Users</targetReference>
+        </connector>
+    </assignments>
+    <description>DIR-763: Daily scheduled job. Sets Status = Expired (and ExpirationDate = today, via the system bypass flag) on every Quote that is NOT the Primary Quote (IsSyncing = false) and has not been modified in more than 3 months (90 days). Already-Expired quotes are skipped so they are not reprocessed. Cancelled and Customer Approved quotes are also skipped because RES_LockCancelledQuote / RES_QuoteCustomerApprovedLockHandler lock them against edits (DIR-2225). Faults on either update are logged to RES_Integration_Log__c and an alert email is sent to the active members of the RES_Integration_Admins public group (resolved at run time, no hardcoded addresses) instead of surfacing as an unhandled flow error. Once Expired, RES_Expired_Quote_Locked makes the quote read-only (cannot be used), and RES_System_Statuses_Locked prevents anyone from manually setting Status back to Expired.</description>
     <environments>Default</environments>
     <formulas>
         <name>fThreshold</name>
@@ -91,22 +129,50 @@ A record was also written to Integration Logs (RES_Integration_Log__c).</stringV
     </formulas>
     <interviewLabel>RES Quote Auto Expire {!$Flow.CurrentDateTime}</interviewLabel>
     <label>RES Quote Auto Expire</label>
+    <loops>
+        <name>Loop_Members</name>
+        <label>Loop Members</label>
+        <locationX>704</locationX>
+        <locationY>700</locationY>
+        <collectionReference>Get_Group_Members</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Collect_Member_Id</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Get_Member_Users</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>Loop_Users</name>
+        <label>Loop Users</label>
+        <locationX>704</locationX>
+        <locationY>1000</locationY>
+        <collectionReference>Get_Member_Users</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Collect_Email</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Send_Fault_Email</targetReference>
+        </noMoreValuesConnector>
+    </loops>
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
-        <name>Log_Expire_Failure</name>
-        <label>Log Expire Failure</label>
-        <locationX>440</locationX>
-        <locationY>276</locationY>
+        <name>Log_Failure</name>
+        <label>Log Failure</label>
+        <locationX>704</locationX>
+        <locationY>1200</locationY>
         <inputAssignments>
             <field>RES_Class_Method__c</field>
             <value>
-                <stringValue>RES_Quote_Auto_Expire (Flow) - Expire Old Non-Primary Quotes</stringValue>
+                <stringValue>RES_Quote_Auto_Expire (Flow) - {!vFailedStep}</stringValue>
             </value>
         </inputAssignments>
         <inputAssignments>
             <field>RES_Error_Message__c</field>
             <value>
-                <elementReference>$Flow.FaultMessage</elementReference>
+                <elementReference>vFaultMessage</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>
@@ -123,37 +189,85 @@ A record was also written to Integration Logs (RES_Integration_Log__c).</stringV
         </inputAssignments>
         <object>RES_Integration_Log__c</object>
     </recordCreates>
-    <recordCreates>
-        <name>Log_Reset_Failure</name>
-        <label>Log Reset Failure</label>
-        <locationX>440</locationX>
-        <locationY>384</locationY>
-        <inputAssignments>
-            <field>RES_Class_Method__c</field>
+    <recordLookups>
+        <name>Get_Alert_Group</name>
+        <label>Get Alert Group</label>
+        <locationX>704</locationX>
+        <locationY>500</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Group_Members</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Log_Failure</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>RES_Quote_Auto_Expire (Flow) - Reset System Flag</stringValue>
+                <stringValue>RES_Integration_Admins</stringValue>
             </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RES_Error_Message__c</field>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Group_Members</name>
+        <label>Get Group Members</label>
+        <locationX>704</locationX>
+        <locationY>600</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Members</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Log_Failure</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>GroupId</field>
+            <operator>EqualTo</operator>
             <value>
-                <elementReference>$Flow.FaultMessage</elementReference>
+                <elementReference>Get_Alert_Group.Id</elementReference>
             </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RES_Object_Name__c</field>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>GroupMember</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Member_Users</name>
+        <label>Get Member Users</label>
+        <locationX>704</locationX>
+        <locationY>900</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Users</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Log_Failure</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>In</operator>
             <value>
-                <stringValue>Quote</stringValue>
+                <elementReference>colUserIds</elementReference>
             </value>
-        </inputAssignments>
-        <inputAssignments>
-            <field>RES_Request_Name__c</field>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
             <value>
-                <stringValue>RES Quote Auto Expire</stringValue>
+                <booleanValue>true</booleanValue>
             </value>
-        </inputAssignments>
-        <object>RES_Integration_Log__c</object>
-    </recordCreates>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordUpdates>
         <name>Expire_Old_Non_Primary_Quotes</name>
         <label>Expire Old Non-Primary Quotes</label>
@@ -163,7 +277,7 @@ A record was also written to Integration Logs (RES_Integration_Log__c).</stringV
             <targetReference>Reset_System_Flag</targetReference>
         </connector>
         <faultConnector>
-            <targetReference>Email_Expire_Failure</targetReference>
+            <targetReference>Set_Step_Expire</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -227,7 +341,7 @@ A record was also written to Integration Logs (RES_Integration_Log__c).</stringV
         <locationX>176</locationX>
         <locationY>384</locationY>
         <faultConnector>
-            <targetReference>Email_Reset_Failure</targetReference>
+            <targetReference>Set_Step_Reset</targetReference>
         </faultConnector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -266,4 +380,32 @@ A record was also written to Integration Logs (RES_Integration_Log__c).</stringV
         <triggerType>Scheduled</triggerType>
     </start>
     <status>Active</status>
+    <variables>
+        <name>colEmails</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>colUserIds</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>vFailedStep</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>vFaultMessage</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
 </Flow>
