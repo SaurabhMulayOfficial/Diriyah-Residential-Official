@@ -59,4 +59,48 @@ private class LES_QuoteValidityTest {
         System.assert(newOpp.hasErrors(), 'Expected stage gate error');
         System.assert(newOpp.getErrors()[0].getMessage().contains('Cannot move to Reservation'));
     }
+
+    private static Opportunity[] stageMove(Id syncedQuoteId) {
+        Id rt = rtId('Opportunity', RES_OpportunityServices.RT_NON_GOV);
+        Id oppId = Opportunity.SObjectType.getDescribe().getKeyPrefix() + '000000000001';
+        Opportunity oldOpp = new Opportunity(Id = oppId, RecordTypeId = rt, StageName = 'Proposal CL');
+        Opportunity newOpp = new Opportunity(Id = oppId, RecordTypeId = rt, StageName = 'Reservation CL', SyncedQuoteId = syncedQuoteId);
+        return new Opportunity[]{ oldOpp, newOpp };
+    }
+
+    @IsTest
+    static void gateBlocksWhenNoSyncedQuote() {
+        Opportunity[] m = stageMove(null);
+        RES_OpportunityServices.applyGate(new List<Opportunity>{ m[1] }, new Map<Id, Opportunity>{ m[0].Id => m[0] });
+        System.assert(m[1].hasErrors(), 'Expected stage gate error');
+        System.assert(m[1].getErrors()[0].getMessage().contains('Cannot move to Reservation'));
+    }
+
+    @IsTest
+    static void gateListsDraftQuoteProblems() {
+        Opportunity o = makeOpp();
+        Quote q = new Quote(Name = 'Q', OpportunityId = o.Id, LES_Valid_For_Days__c = 5,
+            RecordTypeId = rtId('Quote', RES_OpportunityServices.RT_NON_GOV));
+        insert q;
+        Opportunity[] m = stageMove(q.Id);
+        RES_OpportunityServices.applyGate(new List<Opportunity>{ m[1] }, new Map<Id, Opportunity>{ m[0].Id => m[0] });
+        System.assert(m[1].hasErrors(), 'Draft quote must be blocked');
+        System.assert(m[1].getErrors()[0].getMessage().contains('Approved'));
+    }
+
+    @IsTest
+    static void gateIgnoresOtherStageMoves() {
+        Opportunity[] m = stageMove(null);
+        m[1].StageName = 'Negotiation';
+        RES_OpportunityServices.validateProposalToReservation(new List<Opportunity>{ m[1] }, new Map<Id, Opportunity>{ m[0].Id => m[0] });
+        System.assert(!m[1].hasErrors());
+    }
+
+    @IsTest
+    static void softHoldIgnoresNonReservationStages() {
+        Opportunity[] m = stageMove(null);
+        m[1].StageName = 'Negotiation';
+        RES_OpportunityServices.applySoftHoldOnProducts(new List<Opportunity>{ m[1] }, new Map<Id, Opportunity>{ m[0].Id => m[0] });
+        System.assert(!m[1].hasErrors());
+    }
 }

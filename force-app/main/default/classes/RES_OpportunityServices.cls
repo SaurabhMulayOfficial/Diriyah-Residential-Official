@@ -27,6 +27,12 @@ public with sharing class RES_OpportunityServices {
             || FeatureManagement.checkPermission(BYPASS_PERMISSION)) {
             return;
         }
+        applyGate(newOpps, oldMap);
+    }
+
+    // Gate rules without the switch / bypass check, so tests exercise it whoever runs them.
+    @TestVisible
+    private static void applyGate(List<Opportunity> newOpps, Map<Id, Opportunity> oldMap) {
         Map<Id, Schema.RecordTypeInfo> rtById = Schema.SObjectType.Opportunity.getRecordTypeInfosById();
         List<Opportunity> gated = new List<Opportunity>();
         Set<Id> quoteIds = new Set<Id>();
