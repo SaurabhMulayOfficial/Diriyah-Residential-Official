@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <apiVersion>67.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <actionCalls>
         <name>Opportunity_Stage_Update</name>
         <label>Opportunity Stage Update</label>
@@ -31,6 +29,8 @@
         <nameSegment>RES_OpportunityStageUpdateValidation</nameSegment>
         <offset>0</offset>
     </actionCalls>
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>Increment_Root_Line_Count</name>
         <label>Increment Root Line Count</label>
@@ -59,13 +59,20 @@
     </customErrors>
     <decisions>
         <name>Check_Flow_Switch</name>
-        <label>Check Flow Switch</label>
+        <label>Check Record Type And Config Switch</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
-            <name>Outcome_1_of_Check_Flow_Switch</name>
+            <name>Residential_Path</name>
             <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Quote.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>RES_Residential_Sales</stringValue>
+                </rightValue>
+            </conditions>
             <conditions>
                 <leftValueReference>$Setup.RES_Config_Switch__c.RES_Flows_Off__c</leftValueReference>
                 <operator>EqualTo</operator>
@@ -76,7 +83,29 @@
             <connector>
                 <targetReference>Check_Is_Root_Line</targetReference>
             </connector>
-            <label>Outcome 1 of Check Flow Switch</label>
+            <label>Residential Quote And Residential Flows On</label>
+        </rules>
+        <rules>
+            <name>Commercial_Path</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Quote.RecordType.DeveloperName</leftValueReference>
+                <operator>StartsWith</operator>
+                <rightValue>
+                    <stringValue>LES_</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Setup.RES_Config_Switch__c.LES_Flows_Off__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Quote_Record</targetReference>
+            </connector>
+            <label>Commercial Quote And Commercial Flows On</label>
         </rules>
     </decisions>
     <decisions>
@@ -84,10 +113,10 @@
         <label>Check Is Root Line</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnectorLabel>Root Or Standalone Line</defaultConnectorLabel>
         <defaultConnector>
             <targetReference>Get_All_Quote_Line_Items_On_Quote</targetReference>
         </defaultConnector>
+        <defaultConnectorLabel>Root Or Standalone Line</defaultConnectorLabel>
         <rules>
             <name>Is_Bundle_Component_Or_Non_Positive_Line</name>
             <conditionLogic>1 OR 2 OR 3 OR 4</conditionLogic>
@@ -130,10 +159,10 @@
         <label>Check Line Is Component Or Child</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnectorLabel>Unparented Positive-Quantity Non-Component Line</defaultConnectorLabel>
         <defaultConnector>
             <targetReference>Increment_Root_Line_Count</targetReference>
         </defaultConnector>
+        <defaultConnectorLabel>Unparented Positive-Quantity Non-Component Line</defaultConnectorLabel>
         <rules>
             <name>Is_Component_Or_Child_Or_Non_Positive</name>
             <conditionLogic>1 OR 2 OR 3 OR 4 OR 5</conditionLogic>
@@ -183,10 +212,10 @@
         <label>Check Root Line Count</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnectorLabel>Single Root Line</defaultConnectorLabel>
         <defaultConnector>
             <targetReference>Get_Quote_Record</targetReference>
         </defaultConnector>
+        <defaultConnectorLabel>Single Root Line</defaultConnectorLabel>
         <rules>
             <name>Multiple_Root_Lines</name>
             <conditionLogic>and</conditionLogic>
@@ -203,7 +232,7 @@
             <label>Multiple Root Lines</label>
         </rules>
     </decisions>
-    <description>DIR-1782 (revised - CIP type based component detection): V7 base (delegates Opportunity stage transitions to RES_OpportunityStageUpdateValidation) plus a RES_Config_Switch__c gate and bundle-aware validation: a Quote may have only one root unit/bundle. ParentQuoteLineItemId is NOT yet populated on bundle component lines at insert time (the platform links them in a later step), so a line is classified as a bundle component by its product CIP type (QuoteLineItem.RES_CIP_Type__c = Payment Plan, Installment or Service Charge) rather than by PriceWaterfallIdentifier: the constraint engine can stamp a "ref_" identifier on the bundle ROOT line as well as on its components, so a "ref_" prefix is not a reliable component marker (in UAT most bundle roots carry it, which let a second bundle bypass the check). A line with a blank or Unit CIP type counts as a root. Root detection additionally excludes any line with Quantity &lt;= 0: a unit swap creates a -1 quantity line for the outgoing unit alongside a +1 line for the incoming one, and the outgoing line must not count toward the "one unit" limit. The line count is computed via Get_All_Quote_Line_Items_On_Quote (filtered on QuoteId only) + a Loop rather than a second SOQL filter on ParentQuoteLineItemId, because the platform rejects a QuoteLineItem query WHERE clause that includes ParentQuoteLineItemId once QuoteId stops being a single-value equality match - which is exactly what happens when Flow bulkifies this record-triggered flow across QuoteLineItem inserts spanning multiple Quotes in one transaction.</description>
+    <description>Two paths: Residential (RES_Residential_Sales + RES_Flows_Off__c) keeps the original one-root-line rule; Commercial (LES_* + LES_Flows_Off__c) skips it so ramp years can add several Base Rent lines. DIR-1782 (revised - CIP type based component detection): V7 base (delegates Opportunity stage transitions to RES_OpportunityStageUpdateValidation) plus a RES_Config_Switch__c gate and bundle-aware validation: a Quote may have only one root unit/bundle. ParentQuoteLineItemId is NOT yet populated on bundle component lines at insert time (the platform links them in a later step), so a line is classified as a bundle component by its product CIP type (QuoteLineItem.RES_CIP_Type__c = Payment Plan, Installment or Service Charge) rather than by PriceWaterfallIdentifier: the constraint engine can stamp a &quot;ref_&quot; identifier on the bundle ROOT line as well as on its components, so a &quot;ref_&quot; prefix is not a reliable component marker (in UAT most bundle roots carry it, which let a second bundle bypass the check). A line with a blank or Unit CIP type counts as a root. Root detection additionally excludes any line with Quantity &lt;= 0: a unit swap creates a -1 quantity line for the outgoing unit alongside a +1 line for the incoming one, and the outgoing line must not count toward the &quot;one unit&quot; limit. The line count is computed via Get_All_Quote_Line_Items_On_Quote (filtered on QuoteId only) + a Loop rather than a second SOQL filter on ParentQuoteLineItemId, because the platform rejects a QuoteLineItem query WHERE clause that includes ParentQuoteLineItemId once QuoteId stops being a single-value equality match - which is exactly what happens when Flow bulkifies this record-triggered flow across QuoteLineItem inserts spanning multiple Quotes in one transaction.</description>
     <environments>Default</environments>
     <interviewLabel>RES Quote Line Item - After Insert - After Update - Update Opportunity Stage {!$Flow.CurrentDateTime}</interviewLabel>
     <label>RES Quote Line Item - After Insert - After Update - Update Opportunity Stage</label>
