@@ -29,6 +29,19 @@
         </assignmentItems>
     </assignments>
     <assignments>
+        <name>Assign_Related_Contract</name>
+        <label>Assign Related Contract</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.DIR_Related_Contract_Id__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.RelatedRecordId</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
         <name>Assign_Remarks_Hours</name>
         <label>Assign Remarks &amp; Hours</label>
         <locationX>0</locationX>
@@ -125,6 +138,21 @@
                 <targetReference>Get_Payment_Plan</targetReference>
             </connector>
             <label>Yes, Product2</label>
+        </rules>
+        <rules>
+            <name>Yes_Contract</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RelatedRecordObjectName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Contract</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Assign_Related_Contract</targetReference>
+            </connector>
+            <label>Yes, Contract</label>
         </rules>
     </decisions>
     <decisions>
