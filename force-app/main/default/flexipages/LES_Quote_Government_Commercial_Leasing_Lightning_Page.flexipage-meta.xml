@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- DIR-2233: re-shipped with the Quote validity release so every org gets the full set (PR #1092 never deployed). -->
 <FlexiPage xmlns="http://soap.sforce.com/2006/04/metadata">
     <flexiPageRegions>
         <itemInstances>
@@ -317,7 +316,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.LES_Valid_For_Days__c</fieldItem>
                 <identifier>RecordLES_Valid_For_Days_cField</identifier>
@@ -329,8 +328,8 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LES_Validity_Status__c</fieldItem>
-                <identifier>RecordLES_Validity_Status_cField</identifier>
+                <fieldItem>Record.LES_Valid_To__c</fieldItem>
+                <identifier>RecordLES_Valid_To_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-9f76dcac-9ffb-4aa9-b591-0b85af7c0d6e</name>
@@ -343,8 +342,18 @@
                     <name>uiBehavior</name>
                     <value>none</value>
                 </fieldInstanceProperties>
-                <fieldItem>Record.LES_Valid_To__c</fieldItem>
-                <identifier>RecordLES_Valid_To_cField</identifier>
+                <fieldItem>Record.LES_Extend_By_Days__c</fieldItem>
+                <identifier>RecordLES_Extend_By_Days_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.LES_Validity_Status__c</fieldItem>
+                <identifier>RecordLES_Validity_Status_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-e73590cd-9c07-47ab-9bc6-0565617b1d96</name>
