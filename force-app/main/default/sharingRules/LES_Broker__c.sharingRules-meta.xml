@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingOwnerRules>
+        <fullName>LES_Share_Broker_Records_with_Account_Managers</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Share Broker Records with Account Managers</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Account_Manager</role>
+        </sharedTo>
+        <sharedFrom>
+            <roleAndSubordinatesInternal>LES_Commercial_Leasing_Operation_Head</roleAndSubordinatesInternal>
+        </sharedFrom>
+    </sharingOwnerRules>
+</SharingRules>

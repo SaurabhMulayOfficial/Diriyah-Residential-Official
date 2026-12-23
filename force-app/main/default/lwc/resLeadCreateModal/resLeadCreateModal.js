@@ -73,6 +73,14 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
     @track corporateTitleValue = '';
     @track crNumberValue = '';
     @track moveInDateValue = '';
+    @track brokerIdValue = '';
+    @track existingBuildingValue = '';
+    @track leaseExpiryValue = '';
+
+    brokerMatchingInfo = { primaryField: { fieldPath: 'Name' } };
+    brokerFilter = {
+        criteria: [{ fieldPath: 'LES_Status__c', operator: 'eq', value: 'Active' }]
+    };
     @track requiredSpaceValue = '';
     @track requiredSpaceOptions = [];
 
@@ -303,6 +311,11 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.clearFieldError(field);
     }
 
+    handleBrokerChange(event) {
+        this.brokerIdValue = event.detail.recordId || '';
+        this.clearFieldError('LES_Broker__c');
+    }
+
     handleMobileChange(event) {
         this.mobileLocalValue = event.detail.phone || '';
         this.mobileCountryCode = event.detail.countryCode || '+966';
@@ -331,6 +344,10 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.showEventYear = this.isLeasing && value === 'Events';
         if (value !== 'Z05') {
             this.moveInDateValue = '';
+            this.brokerIdValue = '';
+            this.existingBuildingValue = '';
+            this.leaseExpiryValue = '';
+            this.clearFieldError('LES_Broker__c');
         }
         if (!this.showEventYear) {
             this.eventYearValue = '';
@@ -460,6 +477,10 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             }
             if (!this.emailValue.trim() && !this.mobileValue) {
                 validationErrors.Email = 'Provide at least one of Email or Mobile.';
+                isValid = false;
+            }
+            if (this.showBrokerFields && !this.brokerIdValue) {
+                validationErrors.LES_Broker__c = 'Broker Name is required when Lead Source is Broker.';
                 isValid = false;
             }
             if (this.showEventYear && !this.eventYearValue) {
@@ -621,6 +642,12 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             case 'LES_Move_In_Date__c':
                 this.moveInDateValue = value;
                 break;
+            case 'LES_Existing_Building__c':
+                this.existingBuildingValue = value;
+                break;
+            case 'LES_Current_Lease_Expiry__c':
+                this.leaseExpiryValue = value;
+                break;
             case 'LES_Required_Space_Range__c':
                 this.requiredSpaceValue = value;
                 break;
@@ -739,6 +766,9 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
         if (this.isLeasing && this.showBrokerFields) {
             this.addToPayload(fieldValues, 'LES_Move_In_Date__c', this.moveInDateValue);
+            this.addToPayload(fieldValues, 'LES_Broker__c', this.brokerIdValue);
+            this.addToPayload(fieldValues, 'LES_Existing_Building__c', this.existingBuildingValue);
+            this.addToPayload(fieldValues, 'LES_Current_Lease_Expiry__c', this.leaseExpiryValue);
         }
         if (this.isLeasing) {
             this.addToPayload(fieldValues, 'LES_Required_Space_Range__c', this.requiredSpaceValue);
@@ -784,6 +814,9 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.corporateTitleValue = '';
         this.crNumberValue = '';
         this.moveInDateValue = '';
+        this.brokerIdValue = '';
+        this.existingBuildingValue = '';
+        this.leaseExpiryValue = '';
         this.requiredSpaceValue = '';
 
         this.errors = {};
