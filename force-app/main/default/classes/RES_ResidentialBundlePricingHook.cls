@@ -1053,9 +1053,11 @@ global class RES_ResidentialBundlePricingHook implements RevSignaling.SignalingA
                     || (String.isNotBlank(sellingModelId) && String.isNotBlank(pricebookEntryId))) {
                 continue;
             }
-            missingLines.add(new MissingPriceLine(
+            MissingPriceLine missingLine = new MissingPriceLine(
                 new List<Object>{ dataPath.get(1), dataPath.get(2) }, productId, sellingModelId, String.isBlank(sellingModelId)
-            ));
+            );
+            missingLine.isPeriodBoundaryMissing = String.isBlank(getTagValue(tagValue, 'StartProrationPeriod'));
+            missingLines.add(missingLine);
         }
         if (missingLines.isEmpty()) {
             return updates;
@@ -1111,6 +1113,11 @@ global class RES_ResidentialBundlePricingHook implements RevSignaling.SignalingA
                 attributes.add(new Map<String, Object>{ 'attributeName' => 'ProductSellingModel', 'attributeValue' => sellingModelId });
                 if (option != null && option.ProductSellingModel?.SellingModelType != null) {
                     attributes.add(new Map<String, Object>{ 'attributeName' => 'SellingModelType', 'attributeValue' => option.ProductSellingModel.SellingModelType });
+                    // Lines added from the catalog arrive without a proration period; term-defined lines
+                    // fail proration ("Enter a start proration period ...") without one. Default to Anniversary.
+                    if (line.isPeriodBoundaryMissing && option.ProductSellingModel.SellingModelType == 'TermDefined') {
+                        attributes.add(new Map<String, Object>{ 'attributeName' => 'PeriodBoundary', 'attributeValue' => 'Anniversary' });
+                    }
                 }
             }
             if (entry != null) {
@@ -1204,6 +1211,7 @@ global class RES_ResidentialBundlePricingHook implements RevSignaling.SignalingA
         String productId;
         String sellingModelId;
         Boolean isSellingModelMissing;
+        Boolean isPeriodBoundaryMissing = false;
 
         MissingPriceLine(List<Object> nodePath, String productId, String sellingModelId, Boolean isSellingModelMissing) {
             this.nodePath = nodePath;
