@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Comrcial_Leasing_Non_Govt_Quotes</fullName>
+    <columns>QUOTE.QUOTENUMBER</columns>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>OPPORTUNITY.NAME</columns>
+    <columns>QUOTE.RECORDTYPE</columns>
+    <columns>QUOTE.STATUS</columns>
+    <columns>QUOTE.ISSYNCING</columns>
+    <columns>QUOTE.TOTALPRICE</columns>
+    <columns>Owner</columns>
+    <columns>RES_Current_Date__c</columns>
+    <columns>CreatedBy</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>QUOTE.RECORDTYPE</field>
+        <operation>equals</operation>
+        <value>Quote.LES_Non_Government_Commercial_Leasing</value>
+    </filters>
+    <label>Commercial Leasing Non-Government Quotes</label>
+    <sharedTo>
+        <role>LES_Commercial_Leasing_Account_Manager</role>
+        <role>LES_Commercial_Leasing_Department_Head</role>
+        <role>LES_Commercial_Leasing_Head</role>
+        <role>LES_Commercial_Leasing_Operation</role>
+        <role>LES_Commercial_Leasing_Operation_Head</role>
+    </sharedTo>
+</ListView>
