@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LES_Broker_Code__c</fullName>
+    <caseSensitive>false</caseSensitive>
     <externalId>true</externalId>
     <label>Broker Code</label>
-    <length>20</length>    <required>false</required>
+    <length>20</length>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
     <trackTrending>false</trackTrending>
     <type>Text</type>
-    <caseSensitive>false</caseSensitive>
     <unique>true</unique>
 </CustomField>

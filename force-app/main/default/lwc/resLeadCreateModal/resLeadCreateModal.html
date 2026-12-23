@@ -252,7 +252,7 @@
                                 </div>
                             </template>
 
-                            <!-- Broker lead source: Move-in Date (optional) -->
+                            <!-- Broker lead source: Move-in Date, Broker Name (required), Existing Building, Lease Expiry -->
                             <template if:true={showBrokerFields}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="moveInDate">Move-in Date</label>
@@ -260,6 +260,40 @@
                                         <input type="date" id="moveInDate" class="slds-input"
                                             data-field="LES_Move_In_Date__c"
                                             value={moveInDateValue}
+                                            onchange={handleFieldChange} />
+                                    </div>
+                                </div>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <lightning-record-picker
+                                        label="Broker Name"
+                                        object-api-name="LES_Broker__c"
+                                        placeholder="Search active brokers..."
+                                        filter={brokerFilter}
+                                        matching-info={brokerMatchingInfo}
+                                        value={brokerIdValue}
+                                        required
+                                        onchange={handleBrokerChange}>
+                                    </lightning-record-picker>
+                                    <template if:true={errors.LES_Broker__c}>
+                                        <p class="form-error">{errors.LES_Broker__c}</p>
+                                    </template>
+                                </div>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="existingBuilding">Existing Building</label>
+                                    <div class="slds-form-element__control">
+                                        <input type="text" id="existingBuilding" class="slds-input"
+                                            data-field="LES_Existing_Building__c"
+                                            maxlength="255"
+                                            value={existingBuildingValue}
+                                            onchange={handleFieldChange} />
+                                    </div>
+                                </div>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="leaseExpiry">Lease Expiry</label>
+                                    <div class="slds-form-element__control">
+                                        <input type="date" id="leaseExpiry" class="slds-input"
+                                            data-field="LES_Current_Lease_Expiry__c"
+                                            value={leaseExpiryValue}
                                             onchange={handleFieldChange} />
                                     </div>
                                 </div>
