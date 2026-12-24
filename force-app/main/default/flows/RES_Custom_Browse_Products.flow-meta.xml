@@ -379,7 +379,7 @@
         <connector>
             <targetReference>Loop_Through_Available_Products</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
+        <filterLogic>1 AND (2 OR 3)</filterLogic>
         <filters>
             <field>RES_Business_Entity__c</field>
             <operator>In</operator>
@@ -392,6 +392,13 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Available</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>RES_Unit_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Available - Leasing</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>false</getFirstRecordOnly>
