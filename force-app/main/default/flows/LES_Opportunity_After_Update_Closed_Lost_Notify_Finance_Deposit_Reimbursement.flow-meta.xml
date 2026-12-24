@@ -1,62 +1,56 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
-    <actionCalls>
-        <name>Send_Bell_Notification</name>
-        <label>Send Bell Notification</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>customNotificationAction</actionName>
-        <actionType>customNotificationAction</actionType>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>customNotifTypeId</name>
-            <value>
-                <elementReference>Get_Custom_Notification.Id</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>recipientIds</name>
-            <value>
-                <elementReference>recipientIds</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>title</name>
-            <value>
-                <stringValue>Reservation Deposit Reimbursement Required</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>body</name>
-            <value>
-                <elementReference>bellNotificationBody</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>targetPageRef</name>
-            <value>
-                <elementReference>targetPageRef</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>customNotificationAction</nameSegment>
-        <offset>0</offset>
-    </actionCalls>
     <apiVersion>68.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
-        <name>Add_Recipient</name>
-        <label>Add Recipient</label>
+        <name>Set_Merge_Fields</name>
+        <label>Set Merge Fields</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
-            <assignToReference>recipientIds</assignToReference>
+            <assignToReference>mergeFields</assignToReference>
             <operator>Add</operator>
             <value>
-                <elementReference>Loop_Finance_Users.Id</elementReference>
+                <stringValue>Finance Team</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.Account.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.StageName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>$Record.RES_Reason_for_Lost__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>recordURL</elementReference>
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Loop_Finance_Users</targetReference>
+            <targetReference>Send_Notification_To_Finance_Team</targetReference>
         </connector>
     </assignments>
     <decisions>
@@ -83,53 +77,9 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Finance_Role</targetReference>
+                <targetReference>Set_Merge_Fields</targetReference>
             </connector>
             <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Finance_Role_Found</name>
-        <label>Finance Role Found?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnectorLabel>Role Not Found</defaultConnectorLabel>
-        <rules>
-            <name>Role_Found</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Finance_Role</leftValueReference>
-                <operator>IsNull</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Get_Finance_Users</targetReference>
-            </connector>
-            <label>Role Found</label>
-        </rules>
-    </decisions>
-    <decisions>
-        <name>Finance_Users_Found</name>
-        <label>Finance Users Found?</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnectorLabel>No Users</defaultConnectorLabel>
-        <rules>
-            <name>Users_Found</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>Get_Finance_Users</leftValueReference>
-                <operator>IsEmpty</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Loop_Finance_Users</targetReference>
-            </connector>
-            <label>Users Found</label>
         </rules>
     </decisions>
     <decisions>
@@ -148,6 +98,28 @@
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
+            <connector>
+                <targetReference>Is_Leasing_Opportunity_RT</targetReference>
+            </connector>
+            <label>Flow On</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Is_Leasing_Opportunity_RT</name>
+        <label>Is Leasing Opportunity RT?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Leasing_Opp_RT</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
             <conditions>
                 <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
                 <operator>EqualTo</operator>
@@ -158,7 +130,7 @@
             <connector>
                 <targetReference>Get_Primary_Quote</targetReference>
             </connector>
-            <label>Flow On</label>
+            <label>Leasing Opp RT</label>
         </rules>
     </decisions>
     <description>When a Non-Government Leasing opportunity moves to Closed Lost and its contract has a reservation deposit, notify Finance - Approver - Accounts Receivable to reimburse manually.</description>
@@ -169,26 +141,19 @@
         <expression>&quot;Opportunity &quot; &amp; {!$Record.Name} &amp; &quot; was moved to Closed Lost. A reservation deposit was collected, please reimburse it to the customer manually.&quot;</expression>
     </formulas>
     <formulas>
+        <name>recordURL</name>
+        <dataType>String</dataType>
+        <expression>LEFT({!$Api.Partner_Server_URL_260}, 
+FIND(&apos;/services&apos;, {!$Api.Partner_Server_URL_260})) &amp; 
+{!$Record.Id}</expression>
+    </formulas>
+    <formulas>
         <name>targetPageRef</name>
         <dataType>String</dataType>
         <expression>&quot;{type: &apos;standard__recordPage&apos;, attributes: {recordId: &apos;&quot; &amp; {!$Record.Id} &amp; &quot;&apos;, objectApiName: &apos;Opportunity&apos;, actionName: &apos;view&apos;}}&quot;</expression>
     </formulas>
     <interviewLabel>LES Opportunity Closed Lost Notify Finance {!$Flow.CurrentDateTime}</interviewLabel>
     <label>LES Opportunity - After Update - Closed Lost Notify Finance For Deposit Reimbursement</label>
-    <loops>
-        <name>Loop_Finance_Users</name>
-        <label>Loop Finance Users</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <collectionReference>Get_Finance_Users</collectionReference>
-        <iterationOrder>Asc</iterationOrder>
-        <nextValueConnector>
-            <targetReference>Add_Recipient</targetReference>
-        </nextValueConnector>
-        <noMoreValuesConnector>
-            <targetReference>Get_Custom_Notification</targetReference>
-        </noMoreValuesConnector>
-    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -227,76 +192,6 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>Contract</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Custom_Notification</name>
-        <label>Get Custom Notification</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Send_Bell_Notification</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>LES_Reservation_Deposit_Reimbursement</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>CustomNotificationType</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Finance_Role</name>
-        <label>Get Finance Approver AR Role</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Finance_Role_Found</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>DeveloperName</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>RES_Finance_Approver_Accounts_Receivable</stringValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>UserRole</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
-        <name>Get_Finance_Users</name>
-        <label>Get Finance Approver AR Users</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>Finance_Users_Found</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>UserRoleId</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>Get_Finance_Role.Id</elementReference>
-            </value>
-        </filters>
-        <filters>
-            <field>IsActive</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </filters>
-        <getFirstRecordOnly>false</getFirstRecordOnly>
-        <object>User</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -353,6 +248,68 @@
         <triggerType>RecordAfterSave</triggerType>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>Send_Notification_To_Finance_Team</name>
+        <label>Send Notification To Finance Team</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>LES_Contract_Send_Email_To_Finance_Team</flowName>
+        <inputAssignments>
+            <name>bellNotificationBody</name>
+            <value>
+                <elementReference>bellNotificationBody</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>bellNotificationTitle</name>
+            <value>
+                <stringValue>Reservation Deposit Reimbursement Required</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>customNotificationName</name>
+            <value>
+                <stringValue>LES_Reservation_Deposit_Reimbursement</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>emailTemplateName</name>
+            <value>
+                <stringValue>LES_Opportunity_Closed_Lost_Notification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>mergeFields</name>
+            <value>
+                <elementReference>mergeFields</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>publicGroupDeveloperName</name>
+            <value>
+                <stringValue>RES_Finance_Team_Group</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>recordId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>sendBellNotification</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <variables>
+        <name>mergeFields</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
     <variables>
         <name>recipientIds</name>
         <dataType>String</dataType>
