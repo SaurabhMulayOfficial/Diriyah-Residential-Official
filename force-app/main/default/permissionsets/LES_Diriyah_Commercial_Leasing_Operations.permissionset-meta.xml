@@ -545,6 +545,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Opportunity.LES_Comment__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Opportunity.LES_RFP_Number__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1652,11 +1657,11 @@
         <recordType>Contact.RES_Company</recordType>
         <visible>true</visible>
     </recordTypeVisibilities>
-    <recordTypeVisibilities>
-        <!--default>true</default-->
+    <!--<recordTypeVisibilities>
+        <default>true</default>
         <recordType>Product2.RES_Commercial_Leasing</recordType>
         <visible>true</visible>
-    </recordTypeVisibilities>
+    </recordTypeVisibilities>-->
     <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
