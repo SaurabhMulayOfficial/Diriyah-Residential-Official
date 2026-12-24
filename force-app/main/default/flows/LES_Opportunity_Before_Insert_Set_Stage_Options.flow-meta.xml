@@ -25,6 +25,110 @@
             <isFieldError>false</isFieldError>
         </customErrorMessages>
     </customErrors>
+    <customErrors>
+        <name>Error_Message</name>
+        <label>Error Message</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Proposal_Selected_On_Insert</targetReference>
+        </connector>
+        <customErrorMessages>
+            <errorMessage>Opportunity record type must match the Account type: use Government Commercial Leasing for Government Accounts, and Non-Government Commercial Leasing for Non-Government Accounts.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Check_Flow_On_Off_And_Record_Type</name>
+        <label>Check Flow On/Off and Record Type?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Flow Off Or Other Record Type</defaultConnectorLabel>
+        <rules>
+            <name>Flow_On</name>
+            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+            <conditions>
+                <leftValueReference>$Setup.LES_Config_Switch__c.LES_Flows_Off__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Non_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Opportunity_RT</targetReference>
+            </connector>
+            <label>Flow On</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Opportunity_RT</name>
+        <label>Check Opportunity RT</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Check_Proposal_Selected_On_Insert</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Government_Opportunity</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Opportunity_RT.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Account.LES_Government_Account__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Error_Message</targetReference>
+            </connector>
+            <label>Government Opportunity</label>
+        </rules>
+        <rules>
+            <name>Non_Government_Opportunity</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Opportunity_RT.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Non_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Account.LES_Government_Account__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Error_Message</targetReference>
+            </connector>
+            <label>Non-Government Opportunity</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Check_Proposal_Selected_On_Insert</name>
         <label>Check Proposal Selected On Insert</label>
@@ -58,39 +162,32 @@
         </rules>
     </decisions>
     <decisions>
-        <name>Check_Flow_On_Off_And_Record_Type</name>
-        <label>Check Flow On/Off and Record Type?</label>
+        <name>Is_Leasing_Opportunity_RT</name>
+        <label>Is Leasing Opportunity RT?</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <defaultConnectorLabel>Flow Off Or Other Record Type</defaultConnectorLabel>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
         <rules>
-            <name>Flow_On</name>
-            <conditionLogic>1 AND (2 OR 3)</conditionLogic>
+            <name>Leasing_Opportunity</name>
+            <conditionLogic>or</conditionLogic>
             <conditions>
-                <leftValueReference>$Setup.LES_Config_Switch__c.LES_Flows_Off__c</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>false</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <leftValueReference>Get_Opportunity_RT.DeveloperName</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>LES_Government_Commercial_Leasing</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
-                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <leftValueReference>Get_Opportunity_RT.DeveloperName</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
                     <stringValue>LES_Non_Government_Commercial_Leasing</stringValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Check_Proposal_Selected_On_Insert</targetReference>
+                <targetReference>Check_Opportunity_RT</targetReference>
             </connector>
-            <label>Flow On</label>
+            <label>Leasing Opportunity</label>
         </rules>
     </decisions>
     <description>Before-insert: sets Opportunity Stage to Options CL (DIR-2069) for Commercial Leasing record types. Controlled by LES_Config_Switch__c.LES_Flows_Off__c.</description>
@@ -116,6 +213,27 @@
         </value>
     </processMetadataValues>
     <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Opportunity_RT</name>
+        <label>Get Opportunity RT</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Is_Leasing_Opportunity_RT</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.RecordTypeId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>RecordType</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
