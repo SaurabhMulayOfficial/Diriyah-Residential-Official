@@ -58,6 +58,31 @@ private class LES_QuoteValidityTest {
         Quote unchanged = new Quote(Id = quoteId, RecordTypeId = qrt, LES_Valid_For_Days__c = 5, LES_Valid_To__c = first);
         LES_QuoteValidityService.applyValidity(new List<Quote>{ unchanged }, new Map<Id, Quote>{ quoteId => before });
         System.assertEquals(first, unchanged.LES_Valid_To__c, 'Valid To untouched when Valid For is unchanged');
+
+        // Valid For = 0 means "expires today"
+        Quote zero = new Quote(RecordTypeId = qrt, LES_Valid_For_Days__c = 0);
+        LES_QuoteValidityService.applyValidity(new List<Quote>{ zero }, null);
+        System.assertEquals(Date.today(), zero.LES_Valid_To__c, 'Valid For 0 expires today');
+
+        // Extend By (Days) extends again even with the same Valid For, then clears itself
+        Quote ext = new Quote(Id = quoteId, RecordTypeId = qrt, LES_Valid_For_Days__c = 5,
+            LES_Valid_To__c = first, LES_Extend_By_Days__c = 2);
+        LES_QuoteValidityService.applyValidity(new List<Quote>{ ext }, new Map<Id, Quote>{ quoteId => before });
+        System.assert(ext.LES_Valid_To__c > first, 'Extend By moves Valid To forward');
+        System.assertEquals(null, ext.LES_Extend_By_Days__c, 'Extend By is cleared after use');
+        System.assertEquals(7, ext.LES_Valid_For_Days__c, 'Valid For becomes the running total (5 + 2)');
+
+        Quote zeroExt = new Quote(Id = quoteId, RecordTypeId = qrt, LES_Valid_For_Days__c = 5,
+            LES_Valid_To__c = first, LES_Extend_By_Days__c = 0);
+        LES_QuoteValidityService.applyValidity(new List<Quote>{ zeroExt }, new Map<Id, Quote>{ quoteId => before });
+        System.assertEquals(first, zeroExt.LES_Valid_To__c, 'Extend By 0 changes nothing');
+        System.assertEquals(null, zeroExt.LES_Extend_By_Days__c, 'Extend By 0 is cleared');
+
+        // Valid For changed AND Extend By given: both move the date
+        Quote both = new Quote(Id = quoteId, RecordTypeId = qrt, LES_Valid_For_Days__c = 3,
+            LES_Valid_To__c = first, LES_Extend_By_Days__c = 2);
+        LES_QuoteValidityService.applyValidity(new List<Quote>{ both }, new Map<Id, Quote>{ quoteId => before });
+        System.assert(both.LES_Valid_To__c > after.LES_Valid_To__c, 'Valid For and Extend By both move Valid To');
     }
 
     @IsTest
