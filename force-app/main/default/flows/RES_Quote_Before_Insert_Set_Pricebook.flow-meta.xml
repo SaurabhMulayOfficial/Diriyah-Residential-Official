@@ -3,6 +3,38 @@
     <apiVersion>67.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
+        <name>Set_Available_Leasing_Product_Status_Filter</name>
+        <label>Set Available - Leasing Product Status Filter</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.RES_Product_Status_Filter__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Available - Leasing</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Related_Price_Book</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_Available_Product_Status_Filter</name>
+        <label>Set Available Product Status Filter</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.RES_Product_Status_Filter__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Available</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Related_Price_Book</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
         <name>Set_PriceBook_Id_On_Quote</name>
         <label>Set PriceBook Id On Quote</label>
         <locationX>0</locationX>
@@ -15,6 +47,53 @@
             </value>
         </assignmentItems>
     </assignments>
+    <decisions>
+        <name>Determine_Quote_Record_Type</name>
+        <label>Determine Quote Record Type</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Related_Price_Book</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Residential_Sales</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>RES_Residential_Sales</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Available_Product_Status_Filter</targetReference>
+            </connector>
+            <label>Residential Sales</label>
+        </rules>
+        <rules>
+            <name>Commercial_Leasing</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Non_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Available_Leasing_Product_Status_Filter</targetReference>
+            </connector>
+            <label>Commercial Leasing</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Is_Flow_Flag_Enabled</name>
         <label>Is Flow Flag Enabled</label>
@@ -61,7 +140,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Related_Price_Book</targetReference>
+                <targetReference>Determine_Quote_Record_Type</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
