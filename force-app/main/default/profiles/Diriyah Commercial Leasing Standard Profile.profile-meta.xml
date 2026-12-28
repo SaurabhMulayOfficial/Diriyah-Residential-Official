@@ -6,6 +6,10 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
+        <apexClass>DiscoverProductFlowAction</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>RES_AccountConvertedLeadController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -73,6 +77,11 @@
         <fieldPermissions>
         <editable>true</editable>
         <field>Quote.LES_RFP_Number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Quote.RES_Product_Status_Filter__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -284,11 +293,9 @@
         <tab>standard-Quote</tab>
         <visibility>DefaultOn</visibility>
     </tabVisibilities>
-    </tabVisibilities>
         <tabVisibilities>
         <tab>standard-ProductCategory</tab>
         <visibility>DefaultOn</visibility>
-    </tabVisibilities>
     </tabVisibilities>
         <tabVisibilities>
         <tab>standard-ProductCatalog</tab>
