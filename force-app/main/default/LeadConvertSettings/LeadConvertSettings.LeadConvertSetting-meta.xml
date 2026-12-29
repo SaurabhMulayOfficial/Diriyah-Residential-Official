@@ -68,6 +68,10 @@
             <outputField>RES_Identification_Type__c</outputField>
         </mappingFields>
         <mappingFields>
+            <inputField>LES_Lead_Record_Type_Name__c</inputField>
+            <outputField>LES_Lead_Record_Type_Name__c</outputField>
+        </mappingFields>
+        <mappingFields>
             <inputField>RES_Marketing_Permission__c</inputField>
             <outputField>RES_Marketing_Permission__c</outputField>
         </mappingFields>
@@ -180,14 +184,6 @@
             <outputField>RES_Customer_Interest__c</outputField>
         </mappingFields>
         <mappingFields>
-            <inputField>RES_Project__c</inputField>
-            <outputField>RES_Project__c</outputField>
-        </mappingFields>
-        <mappingFields>
-            <inputField>LES_RFP_Number__c</inputField>
-            <outputField>LES_RFP_Number__c</outputField>
-        </mappingFields>
-        <mappingFields>
             <inputField>LES_Event_Description__c</inputField>
             <outputField>LES_Event_Description__c</outputField>
         </mappingFields>
@@ -196,8 +192,24 @@
             <outputField>LES_Event_Year__c</outputField>
         </mappingFields>
         <mappingFields>
-            <inputField>LES_Required_Space_Range__c</inputField>
+            <inputField>LES_Lease_Description__c</inputField>
+            <outputField>LES_Lease_Description__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>RES_Project__c</inputField>
+            <outputField>RES_Project__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>RES_Required_Space_Range__c</inputField>
             <outputField>LES_Required_Space_Range__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>LES_RFP_Number__c</inputField>
+            <outputField>LES_RFP_Number__c</outputField>
+        </mappingFields>
+        <mappingFields>
+            <inputField>LES_Type_of_Lease__c</inputField>
+            <outputField>LES_Type_of_Lease__c</outputField>
         </mappingFields>
         <outputObject>Opportunity</outputObject>
     </objectMapping>
