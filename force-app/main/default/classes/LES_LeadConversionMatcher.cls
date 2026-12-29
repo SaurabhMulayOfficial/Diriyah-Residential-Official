@@ -7,8 +7,8 @@
  *   - Matched Company Account -> reused. If one of its Contacts is the same person (same Mobile or Email) that Contact
  *     is reused as well, otherwise a new Contact is created on the matched Account.
  *   - No Account match        -> a new Account and Contact are created (no matching of Contacts by mobile alone).
- *   - A matched Account / Contact the converting user cannot read -> no target, an error message is returned instead
- *     (conversion would otherwise fail with an access error).
+ *   - A matched Account / Contact the converting user cannot read is still the target: RES_LeadConvertExecutor attaches
+ *     the lead to it ignoring sharing (DIR-2588; the CR number is unique, so a second Account cannot be created).
  *
  * Residential leads keep using RES_LeadConversionHandler.resolveConversionTargets.
  */
@@ -21,7 +21,6 @@ public with sharing class LES_LeadConversionMatcher {
         public Id accountId;
         public String accountName; // name of the matched existing Account (for messages)
         public Id contactId;
-        public String error;
     }
 
     public static Boolean isLeasingLead(Lead l) {
@@ -72,33 +71,15 @@ public with sharing class LES_LeadConversionMatcher {
             }
         }
 
-        Set<Id> toCheck = new Set<Id>(companyAccountIds);
-        toCheck.addAll(leadToContactId.values());
-        Set<Id> readable = readableRecordIds(toCheck);
-
         for (Id leadId : leadToAccountId.keySet()) {
             Id accountId = leadToAccountId.get(leadId);
             if (!companyAccountIds.contains(accountId)) {
                 continue;
             }
             Target t = targets.get(leadId);
-            if (!readable.contains(accountId)) {
-                t.error = 'A matching company account (' + accounts.get(accountId).Name + ') already exists but you do not have access to it. '
-                        + 'Please contact your administrator to convert this lead.';
-                continue;
-            }
             t.accountId = accountId;
             t.accountName = accounts.get(accountId).Name;
-            Id contactId = leadToContactId.get(leadId);
-            if (contactId != null) {
-                if (readable.contains(contactId)) {
-                    t.contactId = contactId;
-                } else {
-                    t.error = 'A matching contact already exists on the account (' + accounts.get(accountId).Name + ') but you do not have access to it. '
-                            + 'Please contact your administrator to convert this lead.';
-                    t.accountId = null;
-                }
-            }
+            t.contactId = leadToContactId.get(leadId);
         }
         return targets;
     }
@@ -190,9 +171,5 @@ public with sharing class LES_LeadConversionMatcher {
             }
         }
         return null;
-    }
-
-    private static Set<Id> readableRecordIds(Set<Id> recordIds) {
-        return new RES_UserDAOLayer().getReadableRecordIds(UserInfo.getUserId(), recordIds);
     }
 }

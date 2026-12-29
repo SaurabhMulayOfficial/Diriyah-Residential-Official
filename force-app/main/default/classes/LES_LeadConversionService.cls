@@ -35,10 +35,6 @@ public with sharing class LES_LeadConversionService {
         List<Id> convertedLeadIds = new List<Id>();
         for (Lead l : leads) {
             LES_LeadConversionMatcher.Target target = targets.get(l.Id);
-            if (target.error != null) {
-                outcome.failures.put(l.Id, target.error);
-                continue;
-            }
             Database.LeadConvert lc = new Database.LeadConvert();
             lc.setLeadId(l.Id);
             lc.setConvertedStatus(convertedStatus);
@@ -59,7 +55,7 @@ public with sharing class LES_LeadConversionService {
 
         try {
             isConverting = true;
-            outcome.results = Database.convertLead(converts, false, AccessLevel.USER_MODE);
+            outcome.results = RES_LeadConvertExecutor.convert(converts);
             isConverting = false;
         } catch (Exception ex) {
             isConverting = false;
