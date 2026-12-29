@@ -170,7 +170,7 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
         }  
         
         try {
-            List<Datacloud.FindDuplicatesResult> results = Datacloud.FindDuplicates.findDuplicates(inputLeads); 
+            List<Datacloud.FindDuplicatesResult> results = RES_DuplicateFinder.find(inputLeads); 
             for (Integer i = 0; i < results.size(); i++) {
                 Datacloud.FindDuplicatesResult result = results[i];
                 if (!result.isSuccess()) {
