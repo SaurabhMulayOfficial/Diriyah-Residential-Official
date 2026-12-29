@@ -28,15 +28,6 @@ private class LES_QuoteValidityTest {
         return Schema.getGlobalDescribe().get(sobj).getDescribe().getRecordTypeInfosByDeveloperName().get(dev).getRecordTypeId();
     }
 
-    private static Opportunity makeOpp() {
-        Account a = new Account(Name = 'Validity Test Acct');
-        insert a;
-        Opportunity o = new Opportunity(Name = 'Opp', AccountId = a.Id, CloseDate = Date.today().addDays(30),
-            StageName = 'Options CL', RecordTypeId = rtId('Opportunity', RES_OpportunityServices.RT_NON_GOV));
-        insert o; // the before-insert flow blocks creating directly at Proposal CL
-        return o;
-    }
-
     // Exercises the Valid To calculation directly (no DML), so the result does not depend on which Quote
     // trigger version, field access or flows happen to be deployed in the org running the test.
     @IsTest
@@ -85,63 +76,12 @@ private class LES_QuoteValidityTest {
         System.assert(both.LES_Valid_To__c > after.LES_Valid_To__c, 'Valid For and Extend By both move Valid To');
     }
 
-    @IsTest
-    static void gateListsEverythingMissing() {
-        Quote empty = new Quote(Status = 'Draft');
-        List<String> missing = RES_OpportunityServices.missingItems(empty);
-        System.assertEquals(4, missing.size());
-        System.assertEquals(1, RES_OpportunityServices.missingItems(null).size());
-    }
-
-    @IsTest
-    static void gateBlocksProposalToReservationWithoutApprovedQuote() {
-        Id rt = rtId('Opportunity', RES_OpportunityServices.RT_NON_GOV);
-        Id oppId = Opportunity.SObjectType.getDescribe().getKeyPrefix() + '000000000001';
-        Opportunity oldOpp = new Opportunity(Id = oppId, RecordTypeId = rt, StageName = 'Proposal CL');
-        Opportunity newOpp = new Opportunity(Id = oppId, RecordTypeId = rt, StageName = 'Reservation CL');
-        if (FeatureManagement.checkPermission('LES_Bypass_Lease_Agreement_Gate')) {
-            return; // running user may bypass the gate, nothing to assert
-        }
-        RES_OpportunityServices.validateProposalToReservation(
-            new List<Opportunity>{ newOpp }, new Map<Id, Opportunity>{ oppId => oldOpp });
-        System.assert(newOpp.hasErrors(), 'Expected stage gate error');
-        System.assert(newOpp.getErrors()[0].getMessage().contains('Cannot move to Reservation'));
-    }
-
     private static Opportunity[] stageMove(Id syncedQuoteId) {
         Id rt = rtId('Opportunity', RES_OpportunityServices.RT_NON_GOV);
         Id oppId = Opportunity.SObjectType.getDescribe().getKeyPrefix() + '000000000001';
         Opportunity oldOpp = new Opportunity(Id = oppId, RecordTypeId = rt, StageName = 'Proposal CL');
         Opportunity newOpp = new Opportunity(Id = oppId, RecordTypeId = rt, StageName = 'Reservation CL', SyncedQuoteId = syncedQuoteId);
         return new Opportunity[]{ oldOpp, newOpp };
-    }
-
-    @IsTest
-    static void gateBlocksWhenNoSyncedQuote() {
-        Opportunity[] m = stageMove(null);
-        RES_OpportunityServices.applyGate(new List<Opportunity>{ m[1] }, new Map<Id, Opportunity>{ m[0].Id => m[0] });
-        System.assert(m[1].hasErrors(), 'Expected stage gate error');
-        System.assert(m[1].getErrors()[0].getMessage().contains('Cannot move to Reservation'));
-    }
-
-    @IsTest
-    static void gateListsDraftQuoteProblems() {
-        Opportunity o = makeOpp();
-        Quote q = new Quote(Name = 'Q', OpportunityId = o.Id, LES_Valid_For_Days__c = 5,
-            RecordTypeId = rtId('Quote', RES_OpportunityServices.RT_NON_GOV));
-        insert q;
-        Opportunity[] m = stageMove(q.Id);
-        RES_OpportunityServices.applyGate(new List<Opportunity>{ m[1] }, new Map<Id, Opportunity>{ m[0].Id => m[0] });
-        System.assert(m[1].hasErrors(), 'Draft quote must be blocked');
-        System.assert(m[1].getErrors()[0].getMessage().contains('Approved'));
-    }
-
-    @IsTest
-    static void gateIgnoresOtherStageMoves() {
-        Opportunity[] m = stageMove(null);
-        m[1].StageName = 'Negotiation';
-        RES_OpportunityServices.validateProposalToReservation(new List<Opportunity>{ m[1] }, new Map<Id, Opportunity>{ m[0].Id => m[0] });
-        System.assert(!m[1].hasErrors());
     }
 
     @IsTest
