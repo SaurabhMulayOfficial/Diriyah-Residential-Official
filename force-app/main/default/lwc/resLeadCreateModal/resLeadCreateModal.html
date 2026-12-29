@@ -378,20 +378,21 @@
                                 </div>
                             </template>
 
-                            <!-- Description (required when Type of Lease is Other) -->
+                            <!-- Lease Description (required when Type of Lease is Other) -->
                             <template if:true={showLeaseDescription}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="leaseDescription">
-                                        <abbr class="slds-required" title="required">*</abbr>Description
+                                        <abbr class="slds-required" title="required">*</abbr>Lease Description
                                     </label>
                                     <div class="slds-form-element__control">
                                         <textarea id="leaseDescription" class="slds-textarea"
-                                            data-field="Description"
+                                            data-field="LES_Lease_Description__c"
+                                            maxlength="255"
                                             value={leaseDescriptionValue}
                                             onchange={handleFieldChange}></textarea>
                                     </div>
-                                    <template if:true={errors.Description}>
-                                        <p class="form-error">{errors.Description}</p>
+                                    <template if:true={errors.LES_Lease_Description__c}>
+                                        <p class="form-error">{errors.LES_Lease_Description__c}</p>
                                     </template>
                                 </div>
                             </template>

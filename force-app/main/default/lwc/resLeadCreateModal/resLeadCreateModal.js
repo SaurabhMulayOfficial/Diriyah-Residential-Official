@@ -472,7 +472,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 isValid = false;
             }
             if (this.showLeaseDescription && !this.leaseDescriptionValue.trim()) {
-                validationErrors.Description = 'Description is required when Type of Lease is Other.';
+                validationErrors.LES_Lease_Description__c = 'Lease Description is required when Type of Lease is Other.';
                 isValid = false;
             }
             if (!this.emailValue.trim() && !this.mobileValue) {
@@ -608,12 +608,12 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 this.typeOfLeaseValue = value;
                 if (value !== 'Other') {
                     this.leaseDescriptionValue = '';
-                    this.clearFieldError('Description');
+                    this.clearFieldError('LES_Lease_Description__c');
                 }
                 break;
-            case 'Description':
+            case 'LES_Lease_Description__c':
                 this.leaseDescriptionValue = value;
-                this.clearFieldError('Description');
+                this.clearFieldError('LES_Lease_Description__c');
                 break;
             case 'LES_Event_Description__c':
                 this.eventDescriptionValue = value;
@@ -750,7 +750,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
         if (this.isLeasing) {
             this.addToPayload(fieldValues, 'LES_Type_of_Lease__c', this.typeOfLeaseValue);
-            this.addToPayload(fieldValues, 'Description', this.showLeaseDescription ? this.leaseDescriptionValue : '');
+            this.addToPayload(fieldValues, 'LES_Lease_Description__c', this.showLeaseDescription ? this.leaseDescriptionValue : '');
         }
         this.addToPayload(fieldValues, 'LES_Event_Year__c', this.eventYearValue);
         this.addToPayload(fieldValues, 'LES_Event_Description__c', this.eventDescriptionValue);
