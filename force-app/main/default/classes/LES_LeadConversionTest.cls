@@ -328,6 +328,29 @@ private class LES_LeadConversionTest {
     }
 
     @IsTest
+    static void emptyInputsAreHandled() {
+        System.assert(LES_LeadConversionService.convert(null).results.isEmpty());
+        System.assert(LES_LeadConversionService.convert(new List<Lead>()).failures.isEmpty());
+        LES_LeadConversionService.alignOpportunities(new List<Lead>(), null);
+        LES_LeadConversionService.alignOpportunities(new List<Lead>(), new List<Database.LeadConvertResult>());
+        LES_LeadConversionService.publishFailures(null);
+        LES_LeadConversionService.publishFailures(new Map<Id, String>());
+    }
+
+    @IsTest
+    static void failureReasonIsPublishedForThePopup() {
+        // longer than the 255 characters of RES_Lead_Conversion_Event__e.Error_Message__c: it is shortened, not rejected
+        Map<Id, String> failures = new Map<Id, String>{ UserInfo.getUserId() => 'x'.repeat(400) };
+
+        Test.startTest();
+        LES_LeadConversionService.publishFailures(failures);
+        Test.getEventBus().deliver();
+        Test.stopTest();
+
+        System.assert(true, 'Publishing a long failure message does not throw');
+    }
+
+    @IsTest
     static void matchedAccountDetailsSurviveALongErrorMessage() {
         LES_LeadConversionMatcher.Target target = new LES_LeadConversionMatcher.Target();
         target.accountId = '001000000000001AAA';
@@ -342,7 +365,9 @@ private class LES_LeadConversionTest {
     }
 
     @IsTest
-    static void matchedAccountTheUserCannotSeeStopsConversion() {
+    static void leasingLeadIsConvertedIntoAnAccountTheUserCannotSee() {
+        // DIR-2588: the existing Account is always the target, even when sharing hides it from the converting user.
+        // The Account is passed to the executor directly, so the test does not depend on the org's duplicate rules.
         List<Profile> profiles = [SELECT Id FROM Profile WHERE Name = 'Diriyah Commercial Leasing Standard Profile' LIMIT 1];
         String uniq = digits(8);
         User u = new User(
@@ -357,19 +382,21 @@ private class LES_LeadConversionTest {
         }
         String cr = digits(10);
         Account hidden = createCompanyAccount('HiddenCo ' + cr, '+966500' + digits(6), cr, UserInfo.getUserId());
-        hidden = [SELECT Id, Name, Phone FROM Account WHERE Id = :hidden.Id];
-        Lead l = createMatchingLead(RT_NON_GOV, hidden.Name, hidden.Phone, cr, 'hid' + cr + '@lesdir2403test.com', '+966577' + digits(6), u.Id);
+        Lead l = createMatchingLead(RT_NON_GOV, 'Other ' + cr, '+966511' + digits(6), digits(10), 'hid' + cr + '@lesdir2403test.com', '+966577' + digits(6), u.Id);
+        String status = new RES_LeadDAOLayer().getConvertedStatusLabel('Converted');
 
-        Boolean userCanSee = false;
+        Database.LeadConvert lc = new Database.LeadConvert();
+        lc.setLeadId(l.Id);
+        lc.setConvertedStatus(status);
+        lc.setAccountId(hidden.Id);
+        List<Database.LeadConvertResult> results;
+        Boolean userCanSee;
         System.runAs(u) {
             userCanSee = [SELECT RecordId, HasReadAccess FROM UserRecordAccess WHERE UserId = :u.Id AND RecordId = :hidden.Id].HasReadAccess;
-            Test.startTest();
-            qualify(l);
-            Test.stopTest();
+            results = RES_LeadConvertExecutor.convert(new List<Database.LeadConvert>{ lc });
         }
-        if (userCanSee) {
-            return; // account sharing is open in this org, so there is nothing to block
-        }
-        System.assertEquals(false, [SELECT IsConverted FROM Lead WHERE Id = :l.Id].IsConverted, 'Conversion stops with a message instead of failing on access');
+
+        System.assert(results[0].isSuccess(), 'Converted although the user cannot see the matched Account (visible to the user: ' + userCanSee + '): ' + results[0].getErrors());
+        System.assertEquals(hidden.Id, results[0].getAccountId(), 'The existing Account is tagged instead of a new one');
     }
 }

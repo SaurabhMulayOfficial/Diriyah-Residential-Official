@@ -128,7 +128,7 @@ public with sharing class RES_LeadConversionQueueable implements Queueable {
         }
     
         try{
-            return Database.convertLead(leadsToConvertList, false, AccessLevel.USER_MODE);
+            return RES_LeadConvertExecutor.convert(leadsToConvertList);
         } catch(Exception ex){
             System.debug(LoggingLevel.ERROR, 'Conversion failed: ' + ex.getMessage());
             return new List<Database.LeadConvertResult>();
