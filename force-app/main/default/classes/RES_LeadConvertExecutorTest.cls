@@ -75,6 +75,35 @@ private class RES_LeadConvertExecutorTest {
     }
 
     @IsTest
+    static void matchedAccountTheUserCannotSeeStaysTheConversionTarget() {
+        // UAT "Test Copperline": the duplicate search found the Commercial Leasing Account, but resolving its type through
+        // a with-sharing DAO dropped it because the specialist cannot read it. It must stay the target.
+        User specialist = createSpecialist();
+        Account hidden = RES_TestDataFactory.createAccountWithName('Hidden Leasing Account Target');
+        Lead lead = RES_TestDataFactory.createLeadWithProject('dir2588target@test.com', PROJECT);
+        update new Lead(Id = lead.Id, OwnerId = specialist.Id);
+        lead = [SELECT Id, MobilePhone, RecordTypeId, OwnerId FROM Lead WHERE Id = :lead.Id];
+
+        Map<Id, RES_LeadConversionHandler.ConversionTarget> targets;
+        System.runAs(specialist) {
+            Map<Id, List<SObject>> duplicates = new Map<Id, List<SObject>>{ lead.Id => new List<SObject>{ hidden } };
+            targets = RES_LeadConversionHandler.resolveConversionTargets(new List<Lead>{ lead }, duplicates, new Map<String, Id>());
+        }
+
+        System.assertEquals(hidden.Id, targets.get(lead.Id).accountId, 'The matched Account is kept although the user cannot read it');
+    }
+
+    @IsTest
+    static void duplicateFinderRunsTheDuplicateRules() {
+        // The result depends on the org's duplicate rules, so only that the call works is asserted here
+        List<Datacloud.FindDuplicatesResult> results = RES_DuplicateFinder.find(new List<SObject>{
+            new Account(Name = 'Finder Probe Account ' + String.valueOf(Math.abs(Crypto.getRandomLong())).left(8))
+        });
+        System.assertEquals(1, results.size());
+        System.assert(results[0].isSuccess());
+    }
+
+    @IsTest
     static void emptyInputGivesEmptyResult() {
         System.assert(RES_LeadConvertExecutor.convert(null).isEmpty());
         System.assert(RES_LeadConvertExecutor.convert(new List<Database.LeadConvert>()).isEmpty());

@@ -152,7 +152,7 @@ public with sharing class RES_LeadConversionHandler {
             }
         }
 
-        Map<Id, Account> accountMap = new RES_AccountDAOLayer().getAccountTypesByIds(new Set<Id>(leadToAccountId.values()));
+        Map<Id, Account> accountMap = new RES_AccountMatchDAOLayer().getAccountTypesByIds(new Set<Id>(leadToAccountId.values()));
         Map<Id, Contact> contactMap = new RES_ContactDAOLayer().getContactsWithAccountTypeByIds(new Set<Id>(leadToContactId.values()));
 
         Map<String, List<Contact>> contactsByMobile = new Map<String, List<Contact>>();
@@ -267,7 +267,7 @@ public with sharing class RES_LeadConversionHandler {
         }
         
         try {
-            List<Datacloud.FindDuplicatesResult> results = Datacloud.FindDuplicates.findDuplicates(inputLeads);
+            List<Datacloud.FindDuplicatesResult> results = RES_DuplicateFinder.find(inputLeads);
             for (Integer i = 0; i < results.size(); i++) {
                 Datacloud.FindDuplicatesResult result = results[i];
                 if (!result.isSuccess()) {

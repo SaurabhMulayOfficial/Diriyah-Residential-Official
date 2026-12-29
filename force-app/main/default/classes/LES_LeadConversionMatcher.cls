@@ -44,7 +44,7 @@ public with sharing class LES_LeadConversionMatcher {
             return targets;
         }
 
-        Map<Id, Account> accounts = new RES_AccountDAOLayer().getAccountNamesAndTypesByIds(new Set<Id>(leadToAccountId.values()));
+        Map<Id, Account> accounts = new RES_AccountMatchDAOLayer().getAccountNamesAndTypesByIds(new Set<Id>(leadToAccountId.values()));
 
         Set<Id> companyAccountIds = new Set<Id>();
         for (Account a : accounts.values()) {
@@ -123,7 +123,7 @@ public with sharing class LES_LeadConversionMatcher {
             }
             List<Datacloud.FindDuplicatesResult> found;
             try {
-                found = Datacloud.FindDuplicates.findDuplicates(chunk);
+                found = RES_DuplicateFinder.find(chunk);
             } catch (Exception ex) {
                 System.debug(LoggingLevel.ERROR, 'Account duplicate check failed: ' + ex.getMessage());
                 continue;
