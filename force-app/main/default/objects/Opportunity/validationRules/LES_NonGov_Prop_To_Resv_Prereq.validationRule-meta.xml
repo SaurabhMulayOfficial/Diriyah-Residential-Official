@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_NonGov_Prop_To_Resv_Prereq</fullName>
+    <active>true</active>
+    <description>Non-Government Commercial Leasing only: blocks Options CL or Proposal CL to Reservation CL unless the synced Quote has a unit, validity dates/status and is Approved. Skipped via LES_Bypass_Stage_Validations or the switch.</description>
+    <errorConditionFormula>AND(
+    NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),
+    NOT($Permission.LES_Bypass_Stage_Validations),
+    $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;,
+    ISCHANGED(StageName),
+    OR(
+        ISPICKVAL(PRIORVALUE(StageName), &quot;Options CL&quot;),
+        ISPICKVAL(PRIORVALUE(StageName), &quot;Proposal CL&quot;)
+    ),
+    ISPICKVAL(StageName, &quot;Reservation CL&quot;),
+    OR(
+        ISBLANK(SyncedQuoteId),
+        SyncedQuote.LineItemCount &lt; 1,
+        ISBLANK(SyncedQuote.LES_Valid_For_Days__c),
+        ISBLANK(SyncedQuote.LES_Valid_To__c),
+        ISBLANK(SyncedQuote.LES_Validity_Status__c),
+        TEXT(SyncedQuote.Status) &lt;&gt; &quot;Approved&quot;
+    )
+)</errorConditionFormula>
+    <errorMessage>Please complete the pre-requisite mentioned in the guidance before moving to the next step.</errorMessage>
+</ValidationRule>
