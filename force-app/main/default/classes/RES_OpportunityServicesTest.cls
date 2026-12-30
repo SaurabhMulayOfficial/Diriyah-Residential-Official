@@ -42,8 +42,8 @@ private class RES_OpportunityServicesTest {
         System.assert(!newOpp.hasErrors(), 'No stage change means no soft hold is attempted');
     }
 
-    // ---- Stage transition validation rules (Government and Non-Government Commercial Leasing) ----
-    // LES_Govt_NonGovt_Opt_To_Prop_Prereq and LES_Govt_NonGovt_Prop_To_Resv_Prereq, including the
+    // ---- Stage transition validation rules (Non-Government Commercial Leasing only) ----
+    // LES_NonGov_Opt_To_Prop_Prereq and LES_NonGov_Prop_To_Resv_Prereq, including the
     // LES_Validation_Rules_Off__c switch and the LES_Bypass_Stage_Validations custom permission.
     private static final String LES_RT_GOV = 'LES_Government_Commercial_Leasing';
     private static final String RULE_MESSAGE = 'Please complete the pre-requisite mentioned in the guidance before moving to the next step.';
@@ -76,11 +76,15 @@ private class RES_OpportunityServicesTest {
     }
 
     @IsTest
-    static void optionsToProposalBlockedWithoutSyncedQuote_forBothRecordTypes() {
-        for (String rt : new List<String>{ RES_OpportunityServices.RT_NON_GOV, LES_RT_GOV }) {
-            Opportunity o = makeStageOpp(rt);
-            assertBlocked(updateStage(o, 'Proposal CL'), rt);
-        }
+    static void optionsToProposalBlockedWithoutSyncedQuote_nonGovernment() {
+        Opportunity o = makeStageOpp(RES_OpportunityServices.RT_NON_GOV);
+        assertBlocked(updateStage(o, 'Proposal CL'), 'Non-Government Options CL -> Proposal CL');
+    }
+
+    @IsTest
+    static void governmentOpportunityIsNotGated() {
+        Opportunity o = makeStageOpp(LES_RT_GOV);
+        System.assertEquals(null, updateStage(o, 'Proposal CL'), 'The stage rules apply to Non-Government opportunities only');
     }
 
     @IsTest
@@ -100,11 +104,9 @@ private class RES_OpportunityServicesTest {
     }
 
     @IsTest
-    static void optionsToReservationSkippingProposalIsBlocked_forBothRecordTypes() {
-        for (String rt : new List<String>{ RES_OpportunityServices.RT_NON_GOV, LES_RT_GOV }) {
-            Opportunity o = makeStageOpp(rt);
-            assertBlocked(updateStage(o, 'Reservation CL'), rt + ' Options CL -> Reservation CL');
-        }
+    static void optionsToReservationSkippingProposalIsBlocked() {
+        Opportunity o = makeStageOpp(RES_OpportunityServices.RT_NON_GOV);
+        assertBlocked(updateStage(o, 'Reservation CL'), 'Non-Government Options CL -> Reservation CL');
     }
 
     @IsTest

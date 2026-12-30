@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>LES_Govt_NonGovt_Opt_To_Prop_Prereq</fullName>
-    <active>true</active>
+    <active>false</active>
     <description>Govt and Non-Govt Commercial Leasing: blocks Options CL to Proposal CL unless the synced Quote has a unit. Skipped via LES_Bypass_Stage_Validations or the LES_Validation_Rules_Off__c switch.</description>
     <errorConditionFormula>AND(
     NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),
