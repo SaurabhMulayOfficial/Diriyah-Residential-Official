@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ListView xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>RES_Payment_Plan</fullName>
+    <columns>RES_Product_External_ID__c</columns>
     <columns>PRODUCT2.NAME</columns>
     <columns>RES_Business_Entity__c</columns>
+    <columns>PRODUCT2.ACTIVE</columns>
+    <columns>RES_Approval_Status__c</columns>
     <columns>PRODUCT2.AVAILABILITY_DATE</columns>
     <columns>PRODUCT2.DISCONTINUED_DATE</columns>
     <filterScope>Everything</filterScope>
@@ -13,9 +16,13 @@
     </filters>
     <label>Residential Payment Plans</label>
     <sharedTo>
-        <roleAndSubordinates>DevCo</roleAndSubordinates>
-        <roleAndSubordinates>RES_Business_Development_Corporate_CBDO</roleAndSubordinates>
-        <roleAndSubordinates>RES_Finance_Corporate_CFO</roleAndSubordinates>
+        <group>RES_Chief_Business_Development_Officer</group>
+        <group>RES_Chief_Finance_Officer_Group</group>
+        <group>RES_DevCo_Team</group>
+        <group>RES_Executive_Director_Treasury</group>
+        <group>RES_Finance_Accounts_Receivable_Team</group>
+        <group>RES_Finance_Team_Group</group>
         <group>RES_Operations_Group</group>
+        <group>RES_System_Administrator_Users</group>
     </sharedTo>
 </ListView>
