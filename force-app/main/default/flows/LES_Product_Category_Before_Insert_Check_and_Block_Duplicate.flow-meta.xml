@@ -36,9 +36,38 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Get_Record_Exist</targetReference>
+                <targetReference>if_Property_ID_Changed</targetReference>
             </connector>
             <label>Config Switch</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>if_Property_ID_Changed</name>
+        <label>if Property ID Changed</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Yes</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>ISNEW</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RES_Property_Id__c</leftValueReference>
+                <operator>IsChanged</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Record_Exist</targetReference>
+            </connector>
+            <label>Yes</label>
         </rules>
     </decisions>
     <decisions>
@@ -64,6 +93,11 @@
         </rules>
     </decisions>
     <environments>Default</environments>
+    <formulas>
+        <name>ISNEW</name>
+        <dataType>Boolean</dataType>
+        <expression>ISNEW()</expression>
+    </formulas>
     <interviewLabel>Product Category - Duplicate Checks {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Product Category - Before Insert - Check and Block Duplicate</label>
     <processMetadataValues>
@@ -116,6 +150,13 @@
                 <booleanValue>false</booleanValue>
             </value>
         </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>ProductCategory</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
@@ -127,7 +168,7 @@
             <targetReference>Config</targetReference>
         </connector>
         <object>ProductCategory</object>
-        <recordTriggerType>Create</recordTriggerType>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>
     </start>
     <status>Active</status>
