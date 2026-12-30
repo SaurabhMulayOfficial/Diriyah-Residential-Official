@@ -5,8 +5,7 @@
 public with sharing class RES_LeadServices {
     public static Set<Lead> avoidReassignment = new Set<Lead>();
 
-    public static List<RES_LeadDeduplicationHandler.LeadDuplicateWrapper> leadDuplicateWrapper = 
-    new List<RES_LeadDeduplicationHandler.LeadDuplicateWrapper>();
+    public static Map<Id, Database.LeadConvertResult> conversionResults = new Map<Id, Database.LeadConvertResult>();
 
     public static List<RES_ReassignmentLogicHandler.leadRoutingWrapper> routingUpdates = new List<RES_ReassignmentLogicHandler.leadRoutingWrapper>();
     
@@ -27,7 +26,7 @@ public with sharing class RES_LeadServices {
             leadIds.add(input.leadId);
         }
 
-        List<Lead> queriedLeads = new RES_LeadDAOLayer().getLeadsById(leadIds);
+        List<Lead> queriedLeads = new RES_LeadDAOLayer().getLeadsByIds_extended(leadIds);
         if(!queriedLeads.isEmpty()){
 
             RES_ReassignmentLogicHandler.runLeadReassignment(queriedLeads, routingUpdates);
@@ -41,6 +40,10 @@ public with sharing class RES_LeadServices {
                 l.RES_SLA_Breach_Time__c = null;
                 l.status = '01';
                 l.RES_Lead_Sub_Status__c =  null;
+                if(l.RES_Reassignment_Count__c == null){
+                    l.RES_Reassignment_Count__c = 0;
+                }
+                l.RES_Reassignment_Count__c += 1;
             }
             
             try{
@@ -100,10 +103,12 @@ public with sharing class RES_LeadServices {
                 if(l.LeadSource == 'Z09'){
                     continue;
                 }
-                if(l.Status != oldMap.get(l.Id).Status && l.OwnerId == Userinfo.getUserId()){
-                    if(l.RES_SLA_Status__c == 'Running' && SYSTEM.now() < l.RES_SLA_Due_Time__c){
+                if(l.Status != oldMap.get(l.Id).Status){
+                    if(l.RES_SLA_Status__c == 'Running' && SYSTEM.now() < l.RES_SLA_Due_Time__c && l.Status != '01'){
                         l.RES_SLA_Status__c = 'Met';
                         l.RES_SLA_Due_Time__c = null;
+                        l.RES_SLA_Met_Time__c = SYSTEM.now();
+                        l.RES_Lead_Response_Time__c = calculateResponseTime(l, bh);
                     }    
                 }
                 else if(l.RES_SLA_Status__c != oldMap.get(l.Id).RES_SLA_Status__c && l.RES_SLA_Status__c == 'Breached'){
@@ -111,7 +116,7 @@ public with sharing class RES_LeadServices {
                     leadForReassignment.add(l);
                 }
                 else if((oldmap.get(l.Id).OwnerId == null && String.valueOf(l.ownerId).startsWith('005')) || (l.OwnerId != oldmap.get(l.Id).OwnerId && String.valueOf(l.ownerId).startsWith('005'))){
-                    if(l.RES_SLA_Status__c != 'Met'){
+                    if(l.RES_SLA_Status__c != 'Met' && l.status == '01'){
                         startSla(l, bh, slaInHours, false);
                     }
                 }
@@ -131,6 +136,22 @@ public with sharing class RES_LeadServices {
         }
     }
 
+    private static String calculateResponseTime(Lead leadRecord, BusinessHours bh){
+        Datetime startTime = leadRecord.RES_SLA_Start_Time__c;
+        Datetime endTime   = leadRecord.RES_SLA_Met_Time__c;
+
+        Long diffMillis = BusinessHours.diff(bh.Id, startTime, endTime);
+        Long totalSeconds = diffMillis / 1000;
+        Long hours = totalSeconds / 3600;
+        leadRecord.RES_Lead_Response_Time_Hours__c = hours;
+        Long minutes = Math.mod(totalSeconds, 3600) / 60;
+        leadRecord.RES_Lead_Response_Time_Minutes__c = minutes;
+        Long seconds = Math.mod(totalSeconds, 60);
+        leadRecord.RES_Lead_Response_Time_Seconds__c = seconds;
+        String formattedTime = String.valueOf(hours).leftPad(2, '0') + ':' + String.valueOf(minutes).leftPad(2, '0') + ':' + String.valueOf(seconds).leftPad(2, '0');
+        return formattedTime;
+    }
+
     private static void startSla(Lead l, BusinessHours bh, Integer slaInHours, Boolean shouldCycleCount){
         if(l.RES_SLA_Cycle_Count__c == null)l.RES_SLA_Cycle_Count__c=0;
         if(shouldCycleCount == true){
@@ -138,21 +159,45 @@ public with sharing class RES_LeadServices {
         }
         l.RES_SLA_Start_Time__c = SYSTEM.now();
         l.RES_SLA_Status__c = 'Running';
-        l.RES_SLA_Due_Time__c = BusinessHours.add(bh.Id,SYSTEM.now(), slaInHours * 60 * 60 * 1000);
+
+        Long randomMs = 60000L + (Long)(Math.random() * 1740001);
+        Long expectedTime = (Long)slaInHours * 60L * 60L * 1000L;
+        Long diff = expectedTime - randomMs;    
+        l.RES_SLA_Due_Time__c = BusinessHours.add(bh.Id,SYSTEM.now(), diff);
     }
 
 
+    private static final Set<String> OFFICE_LEASING_INTEREST_TYPES = new Set<String>{ 'DL_COL', 'OFFICE_LEASING' };
+    private static final Set<String> RETAIL_LEASING_INTEREST_TYPES = new Set<String>{
+        'B2B_Retail_Leasing', 'DIRIYAHSQ_APPOINT', 'JAQA_REGISTER_INT', 'ZALLALREGISINTEREST'
+    };
+    private static final String GOVERNMENT_COMPANY_TYPE = 'Z3'; // Government/Semi-Government
+
     public static void selectLeadRecordType(List<Lead> newLeadList){
-        Id individualRecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName()
-                                    .get('RES_Individual').getRecordTypeId();
-        Id companyRecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName()
-                                    .get('RES_Company').getRecordTypeId();
+        Map<String, Schema.RecordTypeInfo> leadRecordTypes = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName();
+        Id individualRecordTypeId = leadRecordTypes.get('RES_Individual').getRecordTypeId();
+        Id companyRecordTypeId = leadRecordTypes.get('RES_Company').getRecordTypeId();
+        Id governmentLeasingRecordTypeId = leadRecordTypes.get('LES_Government_Commercial_Leasing').getRecordTypeId();
+        Id nonGovernmentLeasingRecordTypeId = leadRecordTypes.get('LES_Non_Government_Commercial_Leasing').getRecordTypeId();
 
         for (Lead l : newLeadList) {
             if(l.LeadSource == 'Z06' && l.RES_Form_Submission_ID__c != null){
                 if(l.RES_Marketing_Area__c == 'BRANDED_RESIDENTIAL' || l.RES_Marketing_Area__c == 'WADI_SAFAR'){
                     l.RecordTypeId = individualRecordTypeId;
-                } else {
+                }
+                else if(l.RES_Marketing_Area__c == 'OFFICE_LEASING' && OFFICE_LEASING_INTEREST_TYPES.contains(l.RES_Interest_Type__c)){
+                    // Commercial office leasing. The Diriyah Leasing website form (OFFICE_LEASING / DL_COL) does not capture
+                    // Company Type, so a blank Company Type defaults to Non-Government.
+                    if(l.LES_Company_Type__c == GOVERNMENT_COMPANY_TYPE){
+                        l.RecordTypeId = governmentLeasingRecordTypeId;
+                    } else {
+                        l.RecordTypeId = nonGovernmentLeasingRecordTypeId;
+                    }
+                }
+                else if(l.RES_Marketing_Area__c == 'B2B_RETAIL_LEASING' && RETAIL_LEASING_INTEREST_TYPES.contains(l.RES_Interest_Type__c)){
+                    // here you can defined record type assignment logic for retail leasing once record types are exists
+                }
+                else {
                     l.RecordTypeId = companyRecordTypeId;
                 }
             }
@@ -163,12 +208,12 @@ public with sharing class RES_LeadServices {
         RES_ReassignmentLogicHandler.runLeadReassignment(leadList, routingUpdates);
     }
 
-    public static void applyDeduplicationRules(List<Lead> leadList){
-        RES_LeadDeduplicationHandler.apply(leadList,leadDuplicateWrapper);
+    public static void applyDeduplicationRules(List<Lead> leadList, String recordTypeName){
+        RES_LeadDeduplicationHandler.apply(leadList,recordTypeName);
     }
 
-    public static void processDeduplicationResults(){
-        RES_LeadDeduplicationHandler.processResults(leadDuplicateWrapper);
+    public static void processDuplicationEmails(){
+        RES_LeadDeduplicationHandler.processEmails();
     }
 
     public static void updateRoutingRecordResults(){
@@ -212,10 +257,12 @@ public with sharing class RES_LeadServices {
         }
 
         for(Lead l: leadList){
-            if(l.OwnerId != oldMap.get(l.Id).OwnerId){
-                if(userToWorkloadMapping.containsKey(l.ownerId)){
-                    Id workId = userToWorkloadMapping.get(l.ownerId);
-                    routingRecordsToInsert.add(new RES_Lead_Routing__c(RES_Assignment_Workload__c = workId,  RES_Lead__c = l.Id));
+            if(l.status == '01' || l.status == '02'){
+                if(l.OwnerId != oldMap.get(l.Id).OwnerId){
+                    if(userToWorkloadMapping.containsKey(l.ownerId)){
+                        Id workId = userToWorkloadMapping.get(l.ownerId);
+                        routingRecordsToInsert.add(new RES_Lead_Routing__c(RES_Assignment_Workload__c = workId,  RES_Lead__c = l.Id));
+                    }
                 }
             }
         }
@@ -234,28 +281,37 @@ public with sharing class RES_LeadServices {
             System.debug('Failed to delete lead routing records: ' + e.getMessage());
         }
     }
+    public static void clearStaticVariables(){
+        routingUpdates.clear();
+    }
 
+        /**
+     * @description Converts qualified leads synchronously in beforeUpdate
+     *              Stores results for publishing in afterUpdate
+     */
     public static void convertQualifiedLeads(List<Lead> leads, Map<Id, Lead> oldMap){
-        Id rtId_company = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('RES_Company').getRecordTypeId();
-        Id rtId_individual = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('RES_Individual').getRecordTypeId();
+        Id rtIdCompany = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('RES_Company').getRecordTypeId();
+        Id rtIdIndividual = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('RES_Individual').getRecordTypeId();
+        
         List<Lead> qualifiedLeads = new List<Lead>();
         for(Lead l : leads){
-            if(l.RecordTypeId != rtId_company && l.RecordTypeId != rtId_individual){
+            if(l.RecordTypeId != rtIdCompany && l.RecordTypeId != rtIdIndividual){
                 continue;
             }
             if(l.Status == '04' && oldMap.get(l.Id).Status != '04'){
                 qualifiedLeads.add(l);  
             }
         }
-        System.debug('qualifiedLeads-->'+qualifiedLeads);
         if(qualifiedLeads.isEmpty()){
             return;
         }
-        RES_LeadConversionHandler.handleLeadConversion(qualifiedLeads);
+        try {
+            if(Limits.getQueueableJobs() == 0) {
+                System.enqueueJob(new RES_LeadConversionQueueable(qualifiedLeads));
+            }
+        } catch(Exception ex) {
+            System.debug(LoggingLevel.ERROR, 'Failed to enqueue: ' + ex.getMessage());
+        }
     }
 
-    public static void clearStaticVariables(){
-        leadDuplicateWrapper.clear();
-        routingUpdates.clear();
-    }
 }

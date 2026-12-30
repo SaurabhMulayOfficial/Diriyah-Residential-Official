@@ -4,6 +4,7 @@
     <label>Sub Stage</label>
     <required>false</required>
     <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>true</trackHistory>
     <type>Picklist</type>
     <valueSet>
         <controllingField>StageName</controllingField>
@@ -21,13 +22,5 @@
                 <label>Proposal Sent</label>
             </value>
         </valueSetDefinition>
-        <valueSettings>
-            <controllingFieldValue>Work in Progress</controllingFieldValue>
-            <valueName>Enquiry Sent</valueName>
-        </valueSettings>
-        <valueSettings>
-            <controllingFieldValue>Work in Progress</controllingFieldValue>
-            <valueName>Proposal Sent</valueName>
-        </valueSettings>
     </valueSet>
 </CustomField>

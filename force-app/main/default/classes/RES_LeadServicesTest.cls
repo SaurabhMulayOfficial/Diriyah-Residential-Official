@@ -31,7 +31,8 @@ private class RES_LeadServicesTest {
                 Status = 'New',
                 MobilePhone ='+1424124214',
                 OwnerId = u.Id,
-                RES_SLA_Cycle_Count__c = 0
+                RES_SLA_Cycle_Count__c = 0,
+                RES_SLA_Start_Time__c  = SYSTEM.NOW()
             );
 
             insert l;
@@ -60,7 +61,8 @@ private class RES_LeadServicesTest {
                 MobilePhone ='+1424124215',
                 RES_SLA_Status__c = 'Running',
                 RES_SLA_Cycle_Count__c = 1,
-                RES_SLA_Due_Time__c = System.now().addHours(5)
+                RES_SLA_Due_Time__c = System.now().addHours(5),
+                RES_SLA_Start_Time__c  = SYSTEM.NOW()
             );
 
             insert l;
@@ -103,7 +105,8 @@ private class RES_LeadServicesTest {
                 MobilePhone ='+1424124216',
                 RES_SLA_Status__c = 'Running',
                 RES_SLA_Cycle_Count__c = 1,
-                RES_Previous_Lead_Owner__c = q.Id
+                RES_Previous_Lead_Owner__c = q.Id,
+                RES_SLA_Start_Time__c  = SYSTEM.NOW()
             );
 
             insert l;

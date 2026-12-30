@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Account_Created_By_Conversion</name>
+        <label>Account Created By This Conversion?</label>
+        <locationX>182</locationX>
+        <locationY>947</locationY>
+        <defaultConnector>
+            <targetReference>Government_Lead_Check</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No (existing Account)</defaultConnectorLabel>
+        <rules>
+            <name>Yes_New_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Converted_Account</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>AccountCreatedInThisConversion</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Flag_Account</targetReference>
+            </connector>
+            <label>Yes - new Account</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>Honours LES_Config_Switch__c.LES_Flows_Off__c directly, so the flow has no dependency on a shared sub-flow that is not deployed to every org.</description>
+        <name>Commercial_Record</name>
+        <label>Leasing Flows On?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Flows Off</defaultConnectorLabel>
+        <rules>
+            <name>IsCommercial</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Setup.LES_Config_Switch__c.LES_Flows_Off__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Record_Type_Check</targetReference>
+            </connector>
+            <label>Flows On</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <description>DIR-2069: a Government lead marks the converted Account as a Government Account (new or matched existing Account).</description>
+        <name>Government_Lead_Check</name>
+        <label>Government Lead?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Non-Government</defaultConnectorLabel>
+        <rules>
+            <name>Is_Government_Lead</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Flag_Government_Account</targetReference>
+            </connector>
+            <label>Government</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Lead_Converted_Check</name>
+        <label>Lead Converted Check</label>
+        <locationX>380</locationX>
+        <locationY>731</locationY>
+        <defaultConnectorLabel>Not a New Conversion (no action)</defaultConnectorLabel>
+        <rules>
+            <name>Lead_Just_Converted</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.IsConverted</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record__Prior.IsConverted</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.ConvertedAccountId</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Converted_Account</targetReference>
+            </connector>
+            <label>Lead Just Converted</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Record_Type_Check</name>
+        <label>Record Type Check</label>
+        <locationX>611</locationX>
+        <locationY>623</locationY>
+        <defaultConnectorLabel>Other Record Types (no action)</defaultConnectorLabel>
+        <rules>
+            <name>Commercial_Leasing_Lead</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.RecordType.DeveloperName</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>LES_Non_Government_Commercial_Leasing</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Lead_Converted_Check</targetReference>
+            </connector>
+            <label>Commercial Leasing Lead</label>
+        </rules>
+    </decisions>
+    <description>Fires on every Lead update (no entry criteria) so other record-type paths can be added; Record Type Check routes by Lead record type. Commercial Leasing path (Government / Non-Government): if the Account was created by that conversion, sets Account.LES_Commercial_Leasing_Account__c = true. For Government leads the converted Account (new or existing) also gets LES_Government_Account__c = true (DIR-2069). Add new outcomes to Record Type Check for other record types.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>AccountCreatedInThisConversion</name>
+        <dataType>Boolean</dataType>
+        <expression>{!Get_Converted_Account.CreatedDate} &gt;= ({!$Flow.CurrentDateTime} - 0.00347)</expression>
+    </formulas>
+    <interviewLabel>LES Lead After Update - Flag Commercial Leasing Account {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>LES Lead After Update - Flag Commercial Leasing Account</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Converted_Account</name>
+        <label>Get Converted Account</label>
+        <locationX>182</locationX>
+        <locationY>839</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Account_Created_By_Conversion</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.ConvertedAccountId</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Flag_Account</name>
+        <label>Flag Account as Commercial Leasing</label>
+        <connector>
+            <targetReference>Government_Lead_Check</targetReference>
+        </connector>
+        <locationX>50</locationX>
+        <locationY>1055</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.ConvertedAccountId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>LES_Commercial_Leasing_Account__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>Account</object>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Flag_Government_Account</name>
+        <label>Flag Account as Government</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.ConvertedAccountId</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>LES_Government_Account__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>Account</object>
+    </recordUpdates>
+    <start>
+        <locationX>485</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Commercial_Record</targetReference>
+        </connector>
+        <object>Lead</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

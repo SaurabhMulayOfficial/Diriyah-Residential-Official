@@ -8,7 +8,6 @@
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <faultConnector>
-            <isGoTo>true</isGoTo>
             <targetReference>Fault</targetReference>
         </faultConnector>
         <flowTransactionModel>CurrentTransaction</flowTransactionModel>
@@ -21,7 +20,7 @@
         <inputParameters>
             <name>recipientIds</name>
             <value>
-                <elementReference>userIds</elementReference>
+                <elementReference>UserIds_T</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -46,74 +45,6 @@
         <offset>0</offset>
     </actionCalls>
     <actionCalls>
-        <name>Send_Email_To_Manager</name>
-        <label>Send Email To Manager</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>emailSimple</actionName>
-        <actionType>emailSimple</actionType>
-        <connector>
-            <targetReference>Send_Breach_Notification</targetReference>
-        </connector>
-        <faultConnector>
-            <targetReference>Fault</targetReference>
-        </faultConnector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>recipientAddresses</name>
-            <value>
-                <collectionElements>
-                    <elementReference>Emails</elementReference>
-                </collectionElements>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>senderType</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>OrgWideEmailAddress</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>senderAddress</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>syed.ashraf@globant.com</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>composeEmailContent</name>
-            <value>
-                <stringValue>True</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailSubject</name>
-            <value>
-                <stringValue>Lead SLA Breach: Requires Immediate Attention</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailBody</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>&lt;p&gt;Hello {!User.Name},&lt;/p&gt;&lt;p&gt;The following Lead had exceeded the SLA response time of 24 hours.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Lead Name:&lt;/strong&gt; &lt;a href=&quot;{!OrgBaseUrl}lightning/r/Lead/{!LeadId}/view&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;{!LeadName}&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Lead Owner:&lt;/strong&gt; {!ownerName}&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Created On:&lt;/strong&gt; {!LeadRecord.CreatedDate}&lt;/p&gt;&lt;p&gt;&lt;strong&gt;SLA Target:&lt;/strong&gt; {!LeadRecord.RES_SLA_Due_Time__c}&lt;/p&gt;&lt;p&gt;Please take immediate action to follow up.&lt;/p&gt;</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>sendRichBody</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>recipientId</name>
-        </inputParameters>
-        <nameSegment>emailSimple</nameSegment>
-        <offset>0</offset>
-        <versionString>2.0.1</versionString>
-    </actionCalls>
-    <actionCalls>
         <name>Send_Opportunity_Won_Notification</name>
         <label>Send Opportunity Won Notification</label>
         <locationX>0</locationX>
@@ -121,7 +52,7 @@
         <actionName>customNotificationAction</actionName>
         <actionType>customNotificationAction</actionType>
         <connector>
-            <targetReference>Send_Opportunity_Won_Notification_To_Maneger</targetReference>
+            <targetReference>Merge_fields</targetReference>
         </connector>
         <faultConnector>
             <isGoTo>true</isGoTo>
@@ -137,7 +68,7 @@
         <inputParameters>
             <name>recipientIds</name>
             <value>
-                <elementReference>userIds</elementReference>
+                <elementReference>UserIds_T</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
@@ -161,94 +92,8 @@
         <nameSegment>customNotificationAction</nameSegment>
         <offset>0</offset>
     </actionCalls>
-    <actionCalls>
-        <name>Send_Opportunity_Won_Notification_To_Maneger</name>
-        <label>Send Opportunity Won Notification To Maneger</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <actionName>emailSimple</actionName>
-        <actionType>emailSimple</actionType>
-        <faultConnector>
-            <isGoTo>true</isGoTo>
-            <targetReference>Fault</targetReference>
-        </faultConnector>
-        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
-        <inputParameters>
-            <name>recipientAddresses</name>
-            <value>
-                <collectionElements>
-                    <elementReference>Emails</elementReference>
-                </collectionElements>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>senderType</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>OrgWideEmailAddress</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>senderAddress</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>syed.ashraf@globant.com</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>composeEmailContent</name>
-            <value>
-                <stringValue>True</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailSubject</name>
-            <value>
-                <stringValue>🎉 Opportunity Closed Won — {!opportunityRecord.Name}</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>emailBody</name>
-            <value>
-                <inputConfiguratorMode>Custom</inputConfiguratorMode>
-                <stringValue>&lt;p&gt;Hello {!User.Name},&lt;/p&gt;&lt;p&gt;Congratulations! The following Opportunity has been marked as Closed Won.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Opportunity Name:&lt;/strong&gt;  &lt;a href=&quot;{!OrgBaseUrl}lightning/r/Opportunity/{!opportunityRecord.Id}/view&quot; rel=&quot;noopener noreferrer&quot; target=&quot;_blank&quot;&gt;{!opportunityRecord.Name}&lt;/a&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Opportunity Owner:&lt;/strong&gt; {!ownerName}&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Close Date:&lt;/strong&gt; {!opportunityRecord.CloseDate}&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Stage:&lt;/strong&gt; {!opportunityRecord.StageName}&lt;/p&gt;&lt;p&gt;Please log in to Salesforce to review and take any necessary follow-up actions.&lt;/p&gt;</stringValue>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>sendRichBody</name>
-            <value>
-                <booleanValue>true</booleanValue>
-            </value>
-        </inputParameters>
-        <nameSegment>emailSimple</nameSegment>
-        <offset>0</offset>
-        <versionString>2.0.1</versionString>
-    </actionCalls>
     <apiVersion>66.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
-    <assignments>
-        <name>Collecting_User_Id_s_and_Email</name>
-        <label>Collecting User Id&apos;s and Email</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>Emails</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>Loop_Through_Users.Email</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
-            <assignToReference>userIds</assignToReference>
-            <operator>Add</operator>
-            <value>
-                <elementReference>Loop_Through_Users.Id</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>Loop_Through_Users</targetReference>
-        </connector>
-    </assignments>
     <assignments>
         <name>Fault</name>
         <label>Fault</label>
@@ -261,6 +106,115 @@
                 <elementReference>$Flow.FaultMessage</elementReference>
             </value>
         </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Merge_fields</name>
+        <label>Merge fields</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>userFullName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>opportunityRecord.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>ownerName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>closeDate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>opportunityRecord.StageName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>OpportunityURL</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>SubjectMerge</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>opportunityRecord.Name</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Send_Opportunity_Won_Emails</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Populate_Merge_Fields</name>
+        <label>Populate Merge Fields</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>userFullName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>LeadName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>ownerName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>leadCreatedDate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>slaDueDate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>mergeFields</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>LeadLink</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>RES_Send_Email_To_Manager</targetReference>
+        </connector>
     </assignments>
     <decisions>
         <name>Check_Notification_Type</name>
@@ -298,29 +252,45 @@
             </connector>
             <label>Opportunity Closed Won</label>
         </rules>
-        <rules>
-            <name>OverDue_Task</name>
-            <conditionLogic>and</conditionLogic>
-            <conditions>
-                <leftValueReference>NotificationType</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <stringValue>OverDueTaskNotification</stringValue>
-                </rightValue>
-            </conditions>
-            <label>OverDue Task</label>
-        </rules>
     </decisions>
     <environments>Default</environments>
     <formulas>
+        <name>closeDate</name>
+        <dataType>String</dataType>
+        <expression>TEXT({!opportunityRecord.CloseDate})</expression>
+    </formulas>
+    <formulas>
+        <name>leadCreatedDate</name>
+        <dataType>String</dataType>
+        <expression>Text({!LeadRecord.CreatedDate})</expression>
+    </formulas>
+    <formulas>
         <name>LeadLink</name>
         <dataType>String</dataType>
-        <expression>LEFT({!$Api.Partner_Server_URL_260}, FIND(&quot;/services&quot;, {!$Api.Partner_Server_URL_260})-1)  &amp; &quot;/lightning/r/Lead/&quot; &amp;  {!LeadRecord.Id} &amp; &quot;/view&quot;</expression>
+        <expression>LEFT(
+    {!$Api.Partner_Server_URL_610},
+    FIND(&quot;/services&quot;, {!$Api.Partner_Server_URL_610})
+)
+&amp;
+&quot;/&quot;
+&amp;
+{!LeadRecord.Id}</expression>
     </formulas>
     <formulas>
         <name>oppLink</name>
         <dataType>String</dataType>
         <expression>LEFT({!$Api.Partner_Server_URL_260}, FIND(&quot;/services&quot;, {!$Api.Partner_Server_URL_260})-1)  &amp; &quot;/lightning/r/Opportunity/&quot; &amp;  {!opportunityRecord.Id} &amp; &quot;/view&quot;</expression>
+    </formulas>
+    <formulas>
+        <name>OpportunityURL</name>
+        <dataType>String</dataType>
+        <expression>LEFT(
+    {!$Api.Partner_Server_URL_670},
+    FIND(&apos;/services&apos;, {!$Api.Partner_Server_URL_670}) - 1
+)
+&amp; &apos;/lightning/r/Opportunity/&apos;
+&amp; {!opportunityRecord.Id}
+&amp; &apos;/view&apos;</expression>
     </formulas>
     <formulas>
         <name>oppWonNotificationBody</name>
@@ -332,22 +302,18 @@
         <dataType>String</dataType>
         <expression>LEFT({!$Api.Partner_Server_URL_370}, FIND(&quot;/services&quot;, {!$Api.Partner_Server_URL_370}))</expression>
     </formulas>
+    <formulas>
+        <name>slaDueDate</name>
+        <dataType>String</dataType>
+        <expression>Text({!LeadRecord.RES_SLA_Due_Time__c})</expression>
+    </formulas>
+    <formulas>
+        <name>userFullName</name>
+        <dataType>String</dataType>
+        <expression>{!User.FirstName} + &quot; &quot; + {!User.LastName}</expression>
+    </formulas>
     <interviewLabel>RES AutoLaunchFlow - Notify User&apos;s Manager {!$Flow.CurrentDateTime}</interviewLabel>
     <label>RES AutoLaunchFlow - Notify User&apos;s Manager</label>
-    <loops>
-        <name>Loop_Through_Users</name>
-        <label>Loop Through Users</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <collectionReference>userRecords</collectionReference>
-        <iterationOrder>Asc</iterationOrder>
-        <nextValueConnector>
-            <targetReference>Collecting_User_Id_s_and_Email</targetReference>
-        </nextValueConnector>
-        <noMoreValuesConnector>
-            <targetReference>Check_Notification_Type</targetReference>
-        </noMoreValuesConnector>
-    </loops>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -395,7 +361,7 @@
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Send_Email_To_Manager</targetReference>
+            <targetReference>Populate_Merge_Fields</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -413,10 +379,123 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Loop_Through_Users</targetReference>
+            <targetReference>UserEmails</targetReference>
         </connector>
     </start>
     <status>Active</status>
+    <subflows>
+        <name>RES_Send_Email_To_Manager</name>
+        <label>RES Send Email To Manager</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Send_Breach_Notification</targetReference>
+        </connector>
+        <flowName>RES_AutolaunchFlow_Send_Emails_With_Merge_Fields</flowName>
+        <inputAssignments>
+            <name>ApexEmailTemplateAPIName</name>
+            <value>
+                <stringValue>RES_Lead_SLA_breached_Notification</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>mergeFields</name>
+            <value>
+                <elementReference>mergeFields</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>orgWideEmailAddressDisplayName</name>
+            <value>
+                <elementReference>$Label.Org_Wide_Email</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>recipients</name>
+            <value>
+                <elementReference>UserEmails</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <subflows>
+        <name>Send_Opportunity_Won_Emails</name>
+        <label>Send Opportunity Won Emails</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <flowName>RES_AutolaunchFlow_Send_Emails_With_Merge_Fields</flowName>
+        <inputAssignments>
+            <name>ApexEmailTemplateAPIName</name>
+            <value>
+                <stringValue>RES_Opportunity_Close_Won</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>mergeFields</name>
+            <value>
+                <elementReference>mergeFields</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>orgWideEmailAddressDisplayName</name>
+            <value>
+                <elementReference>$Label.Org_Wide_Email</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>recipients</name>
+            <value>
+                <elementReference>UserEmails</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <name>subjectMergeFields</name>
+            <value>
+                <elementReference>SubjectMerge</elementReference>
+            </value>
+        </inputAssignments>
+    </subflows>
+    <transforms>
+        <name>UserEmails</name>
+        <label>UserEmails</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>UserIds_T</targetReference>
+        </connector>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <scale>0</scale>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <transformValues>
+            <transformValueActions>
+                <transformType>Map</transformType>
+                <value>
+                    <elementReference>userRecords[$EachItem].Email</elementReference>
+                </value>
+            </transformValueActions>
+        </transformValues>
+    </transforms>
+    <transforms>
+        <name>UserIds_T</name>
+        <label>UserIds</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Notification_Type</targetReference>
+        </connector>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <scale>0</scale>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <transformValues>
+            <transformValueActions>
+                <transformType>Map</transformType>
+                <value>
+                    <elementReference>userRecords[$EachItem].Id</elementReference>
+                </value>
+            </transformValueActions>
+        </transformValues>
+    </transforms>
     <variables>
         <name>Emails</name>
         <dataType>String</dataType>
@@ -454,6 +533,13 @@
         <objectType>Lead</objectType>
     </variables>
     <variables>
+        <name>mergeFields</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
         <name>NotificationType</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
@@ -480,6 +566,13 @@
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>SubjectMerge</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
         <isOutput>false</isOutput>
     </variables>
     <variables>

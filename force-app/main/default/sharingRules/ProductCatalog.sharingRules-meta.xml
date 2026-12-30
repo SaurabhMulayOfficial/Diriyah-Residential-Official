@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SharingRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <sharingCriteriaRules>
+        <fullName>RES_Read_CFO_Role</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Read CFO Role</label>
+        <sharedTo>
+            <role>RES_Finance_Corporate_CFO</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Residential Sales</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>RES_Read_CSO_Internal_Roles_and_subordinates</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Read CSO Internal Roles and subordinates</label>
+        <sharedTo>
+            <roleAndSubordinatesInternal>RES_Sales_Enterprise_Chief_Sales_Office</roleAndSubordinatesInternal>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Residential Sales</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>false</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>RES_Read_DevCo_Role</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Read DevCo Role</label>
+        <sharedTo>
+            <role>DevCo</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Residential Sales</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>RES_Read_Write_Operation_Roles_and_subordinates</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Read/Write Operation Roles and subordinates</label>
+        <sharedTo>
+            <roleAndSubordinatesInternal>RES_Sales_Operations_Executive_Director</roleAndSubordinatesInternal>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Residential Sales</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>false</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Write_CSO_Role</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Read/Write CSO Role</label>
+        <sharedTo>
+            <role>RES_Sales_Enterprise_Chief_Sales_Office</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Residential Sales</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>false</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Commercial_Leasing_Account_Manager</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Read Commercial Leasing Account Manager</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Account_Manager</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Commercial_Leasing_Head</fullName>
+        <accessLevel>Read</accessLevel>
+        <label>Read Commercial Leasing Head</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Head</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Write_Commercial_Leasing_Department_Head</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Read/Write Commercial Leasing Department Head</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Department_Head</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Write_Commercial_Leasing_Operation</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Read/Write Commercial Leasing Operation</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Operation</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+    <sharingCriteriaRules>
+        <fullName>Read_Write_Commercial_Leasing_Operation_Head</fullName>
+        <accessLevel>Edit</accessLevel>
+        <label>Read/Write Commercial Leasing Operation Head</label>
+        <sharedTo>
+            <role>LES_Commercial_Leasing_Operation_Head</role>
+        </sharedTo>
+        <criteriaItems>
+            <field>RecordTypeId</field>
+            <operation>equals</operation>
+            <value>Commercial Leasing</value>
+        </criteriaItems>
+        <includeRecordsOwnedByAll>true</includeRecordsOwnedByAll>
+    </sharingCriteriaRules>
+</SharingRules>

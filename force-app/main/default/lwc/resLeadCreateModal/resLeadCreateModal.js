@@ -2,6 +2,7 @@ import { LightningElement, track, api, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
+import { getPicklistValues as getRecordTypePicklistValues } from 'lightning/uiObjectInfoApi';
 
 import getPicklistValues from '@salesforce/apex/RES_LeadCreateController.getPicklistValues';
 import isSystemAdmin from '@salesforce/apex/RES_LeadCreateController.isSystemAdmin';
@@ -9,11 +10,15 @@ import hasLeadSourceAccessByRole from '@salesforce/apex/RES_LeadCreateController
 import createLead from '@salesforce/apex/RES_LeadCreateController.createLead';
 import getFilteredLeadSourceValues from '@salesforce/apex/RES_LeadCreateController.getFilteredLeadSourceValues';
 import getFilteredIdentificationTypeValues from '@salesforce/apex/RES_LeadCreateController.getFilteredIdentificationTypeValues';
+import getLeasingLeadSourceValues from '@salesforce/apex/RES_LeadCreateController.getLeasingLeadSourceValues';
+import getEventYearValues from '@salesforce/apex/RES_LeadCreateController.getEventYearValues';
 import getCityscapeYearValues from '@salesforce/apex/RES_LeadCreateController.getCityscapeYearValues';
 import getRecordTypeById from '@salesforce/apex/RES_LeadCreateController.getRecordTypeById';
 
+import HAS_BROKER_LEAD_CREATION from '@salesforce/customPermission/Broker_Lead_Creation';
 import USER_ID from '@salesforce/user/Id';
 import NAME_FIELD from '@salesforce/schema/User.Name';
+import CORPORATE_TITLE_FIELD from '@salesforce/schema/Lead.RES_Corporate_Title__c';
 
 export default class ResLeadCreateModal extends NavigationMixin(LightningElement) {
     @api showButton = false;
@@ -24,12 +29,28 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
     @track _rtDevName = '';
     @track _rtName = '';
 
+    // Record-type-aware values; the Apex describe returns every active value regardless of record type.
+    @wire(getRecordTypePicklistValues, { recordTypeId: '$_rtId', fieldApiName: CORPORATE_TITLE_FIELD })
+    wiredCorporateTitle({ data }) {
+        if (data) {
+            this.corporateTitleOptions = data.values.map((v) => ({ label: v.label, value: v.value }));
+        }
+    }
+
     @track salutationOptions = [];
     @track genderOptions = [];
     @track identificationTypeOptions = [];
     @track corporateTitleOptions = [];
     @track filteredLeadSourceOptions = [];
     @track cityscapeYearOptions = [];
+    @track leasingLeadSourceOptions = [];
+    @track eventYearOptions = [];
+    @track eventYearValue = '';
+    @track showEventYear = false;
+    @track eventDescriptionValue = '';
+    @track typeOfLeaseOptions = [];
+    @track typeOfLeaseValue = '';
+    @track leaseDescriptionValue = '';
 
     @track salutationValue = '';
     @track firstNameValue = '';
@@ -51,6 +72,17 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
     @track websiteValue = '';
     @track corporateTitleValue = '';
     @track crNumberValue = '';
+    @track moveInDateValue = '';
+    @track brokerIdValue = '';
+    @track existingBuildingValue = '';
+    @track leaseExpiryValue = '';
+
+    brokerMatchingInfo = { primaryField: { fieldPath: 'Name' } };
+    brokerFilter = {
+        criteria: [{ fieldPath: 'LES_Status__c', operator: 'eq', value: 'Active' }]
+    };
+    @track requiredSpaceValue = '';
+    @track requiredSpaceOptions = [];
 
     @track errors = {};
     @track isSaving = false;
@@ -76,6 +108,8 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 'Salutation',
                 'GenderIdentity',
                 'LeadSource',
+                'LES_Type_of_Lease__c',
+                'LES_Required_Space_Range__c',
                 'RES_Identification_Type__c',
                 'RES_Corporate_Title__c'
             ];
@@ -172,6 +206,10 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 identificationTypeValues,
                 corporateTitleValues,
                 cityscapeYearValues,
+                leasingSourceValues,
+                eventYearValues,
+                typeOfLeaseValues,
+                requiredSpaceValues,
                 adminUser,
                 hasLeadSourceAccess
             ] = await Promise.all([
@@ -182,6 +220,10 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                 getFilteredIdentificationTypeValues(),
                 getPicklistValues({ fieldApiName: 'RES_Corporate_Title__c' }),
                 getCityscapeYearValues(),
+                getLeasingLeadSourceValues(),
+                getEventYearValues(),
+                getPicklistValues({ fieldApiName: 'LES_Type_of_Lease__c' }),
+                getPicklistValues({ fieldApiName: 'LES_Required_Space_Range__c' }),
                 isSystemAdmin(),
                 hasLeadSourceAccessByRole()
             ]);
@@ -189,8 +231,15 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             this.salutationOptions = salutationValues || [];
             this.genderOptions = genderValues || [];
             this.identificationTypeOptions = identificationTypeValues || [];
-            this.corporateTitleOptions = corporateTitleValues || [];
+            // Keep the record-type-aware list from the wire; only fall back to all values without a record type.
+            if (!this._rtId) {
+                this.corporateTitleOptions = corporateTitleValues || [];
+            }
             this.cityscapeYearOptions = cityscapeYearValues || [];
+            this.leasingLeadSourceOptions = leasingSourceValues || [];
+            this.eventYearOptions = eventYearValues || [];
+            this.typeOfLeaseOptions = typeOfLeaseValues || [];
+            this.requiredSpaceOptions = requiredSpaceValues || [];
             this.canSeeLeadSource = adminUser || hasLeadSourceAccess;
 
             if (adminUser) {
@@ -262,10 +311,15 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.clearFieldError(field);
     }
 
+    handleBrokerChange(event) {
+        this.brokerIdValue = event.detail.recordId || '';
+        this.clearFieldError('LES_Broker__c');
+    }
+
     handleMobileChange(event) {
         this.mobileLocalValue = event.detail.phone || '';
         this.mobileCountryCode = event.detail.countryCode || '+966';
-        this.mobileValue = event.detail.fullPhoneNumber || '';
+        this.mobileValue = event.detail.phone ? (event.detail.fullPhoneNumber || '') : '';
         this.clearFieldError('MobilePhone');
     }
 
@@ -287,6 +341,19 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
         this.leadSourceValue = value;
         this.showCityscapeYear = value === 'Cityscape';
+        this.showEventYear = this.isLeasing && value === 'Events';
+        if (value !== 'Z05') {
+            this.moveInDateValue = '';
+            this.brokerIdValue = '';
+            this.existingBuildingValue = '';
+            this.leaseExpiryValue = '';
+            this.clearFieldError('LES_Broker__c');
+        }
+        if (!this.showEventYear) {
+            this.eventYearValue = '';
+            this.eventDescriptionValue = '';
+            this.clearFieldError('LES_Event_Year__c');
+        }
 
         this.clearFieldError('LeadSource');
 
@@ -381,7 +448,7 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
             this.mobileLocalValue = mobileComponent.phone || '';
             this.mobileCountryCode = mobileComponent.countryCode || '+966';
-            this.mobileValue = mobileComponent.fullPhoneNumber || '';
+            this.mobileValue = mobileComponent.phone ? (mobileComponent.fullPhoneNumber || '') : '';
 
             if (!mobileValidation.isValid) {
                 isValid = false;
@@ -399,7 +466,28 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             }
         }
 
-        if (this.canSeeLeadSource && !this.leadSourceValue) {
+        if (this.isLeasing) {
+            if (!this.leadSourceValue) {
+                validationErrors.LeadSource = 'Lead Source is required.';
+                isValid = false;
+            }
+            if (this.showLeaseDescription && !this.leaseDescriptionValue.trim()) {
+                validationErrors.LES_Lease_Description__c = 'Lease Description is required when Type of Lease is Other.';
+                isValid = false;
+            }
+            if (!this.emailValue.trim() && !this.mobileValue) {
+                validationErrors.Email = 'Provide at least one of Email or Mobile.';
+                isValid = false;
+            }
+            if (this.showBrokerFields && !this.brokerIdValue) {
+                validationErrors.LES_Broker__c = 'Broker Name is required when Lead Source is Broker.';
+                isValid = false;
+            }
+            if (this.showEventYear && !this.eventYearValue) {
+                validationErrors.LES_Event_Year__c = 'Event Year is required when Lead Source is Events.';
+                isValid = false;
+            }
+        } else if (this.canSeeLeadSource && !this.leadSourceValue) {
             validationErrors.LeadSource = 'Lead Source is required.';
             isValid = false;
         }
@@ -468,11 +556,11 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
                     }
                 }
             }
-        } else {
+        } else if (!this.showGender) {
             this.genderValue = '';
         }
 
-        if (this.isResidentialCompany === true) {
+        if (this.isCompanyForm === true) {
             if (!this.companyValue.trim()) {
                 validationErrors.Company = 'Company is required.';
                 isValid = false;
@@ -510,6 +598,26 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             case 'RES_Cityscape_Year__c':
                 this.cityscapeYearValue = value;
                 break;
+            case 'LES_Event_Year__c':
+                this.eventYearValue = value;
+                if (!value) {
+                    this.eventDescriptionValue = '';
+                }
+                break;
+            case 'LES_Type_of_Lease__c':
+                this.typeOfLeaseValue = value;
+                if (value !== 'Other') {
+                    this.leaseDescriptionValue = '';
+                    this.clearFieldError('LES_Lease_Description__c');
+                }
+                break;
+            case 'LES_Lease_Description__c':
+                this.leaseDescriptionValue = value;
+                this.clearFieldError('LES_Lease_Description__c');
+                break;
+            case 'LES_Event_Description__c':
+                this.eventDescriptionValue = value;
+                break;
             case 'GenderIdentity':
                 this.genderValue = value;
                 break;
@@ -531,13 +639,25 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             case 'RES_CR_Number__c':
                 this.crNumberValue = value;
                 break;
+            case 'LES_Move_In_Date__c':
+                this.moveInDateValue = value;
+                break;
+            case 'LES_Existing_Building__c':
+                this.existingBuildingValue = value;
+                break;
+            case 'LES_Current_Lease_Expiry__c':
+                this.leaseExpiryValue = value;
+                break;
+            case 'LES_Required_Space_Range__c':
+                this.requiredSpaceValue = value;
+                break;
             default:
                 break;
         }
     }
 
     setGenderFromSalutation(salutation) {
-        if (!this.isResidentialIndividual) {
+        if (!this.showGender) {
             this.genderValue = '';
             return;
         }
@@ -571,12 +691,14 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
 
     isMaleSalutation() {
         const salutation = (this.salutationValue || '').toLowerCase();
-        return salutation === 'mr.' || salutation === 'mr' || salutation === 'prince';
+        return salutation === '0002' || salutation === 'z006' ||
+            salutation === 'mr.' || salutation === 'mr' || salutation === 'prince';
     }
 
     isFemaleSalutation() {
         const salutation = (this.salutationValue || '').toLowerCase();
-        return salutation === 'ms.' || salutation === 'ms' || salutation === 'princess';
+        return salutation === '0001' || salutation === 'z008' ||
+            salutation === 'ms.' || salutation === 'ms' || salutation === 'princess';
     }
 
     getGenderValueByLabel(label) {
@@ -617,16 +739,42 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.addToPayload(fieldValues, 'LeadSource', this.leadSourceValue);
         this.addToPayload(fieldValues, 'RES_Cityscape_Year__c', this.cityscapeYearValue);
 
-        if (this.isResidentialIndividual === true) {
+        if (this.showGender) {
             this.addToPayload(fieldValues, 'GenderIdentity', this.genderValue);
+        }
+
+        if (this.isResidentialIndividual === true) {
             this.addToPayload(fieldValues, 'RES_Identification_Type__c', this.identificationTypeValue);
             this.addToPayload(fieldValues, 'RES_Identification_Number__c', this.identificationNumberValue);
         }
 
-        if (this.isResidentialCompany === true) {
+        if (this.isLeasing) {
+            this.addToPayload(fieldValues, 'LES_Type_of_Lease__c', this.typeOfLeaseValue);
+            this.addToPayload(fieldValues, 'LES_Lease_Description__c', this.showLeaseDescription ? this.leaseDescriptionValue : '');
+        }
+        this.addToPayload(fieldValues, 'LES_Event_Year__c', this.eventYearValue);
+        this.addToPayload(fieldValues, 'LES_Event_Description__c', this.eventDescriptionValue);
+
+        if (this.isCompanyForm === true) {
             this.addToPayload(fieldValues, 'Company', this.companyValue);
+        }
+
+        if (this.isResidentialCompany === true) {
             this.addToPayload(fieldValues, 'Website', this.websiteValue);
             this.addToPayload(fieldValues, 'RES_Corporate_Title__c', this.corporateTitleValue);
+        }
+
+        if (this.isLeasing && this.showBrokerFields) {
+            this.addToPayload(fieldValues, 'LES_Move_In_Date__c', this.moveInDateValue);
+            this.addToPayload(fieldValues, 'LES_Broker__c', this.brokerIdValue);
+            this.addToPayload(fieldValues, 'LES_Existing_Building__c', this.existingBuildingValue);
+            this.addToPayload(fieldValues, 'LES_Current_Lease_Expiry__c', this.leaseExpiryValue);
+        }
+        if (this.isLeasing) {
+            this.addToPayload(fieldValues, 'LES_Required_Space_Range__c', this.requiredSpaceValue);
+        }
+
+        if (this.showCrNumber) {
             this.addToPayload(fieldValues, 'RES_CR_Number__c', this.crNumberValue);
         }
 
@@ -653,6 +801,11 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.emailValue = '';
         this.leadSourceValue = '';
         this.cityscapeYearValue = '';
+        this.eventYearValue = '';
+        this.eventDescriptionValue = '';
+        this.showEventYear = false;
+        this.typeOfLeaseValue = '';
+        this.leaseDescriptionValue = '';
         this.genderValue = '';
         this.identificationTypeValue = '';
         this.identificationNumberValue = '';
@@ -660,6 +813,11 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
         this.websiteValue = '';
         this.corporateTitleValue = '';
         this.crNumberValue = '';
+        this.moveInDateValue = '';
+        this.brokerIdValue = '';
+        this.existingBuildingValue = '';
+        this.leaseExpiryValue = '';
+        this.requiredSpaceValue = '';
 
         this.errors = {};
         this.showCityscapeYear = false;
@@ -727,5 +885,52 @@ export default class ResLeadCreateModal extends NavigationMixin(LightningElement
             this.normalizedRtDevName.includes('residential_company') ||
             this.normalizedRtName.includes('residential_company')
         );
+    }
+
+    get showCrNumber() {
+        return this.isResidentialCompany === true || this.isLeasing;
+    }
+
+    get isLeasing() {
+        return this.normalizedRtDevName.startsWith('les_');
+    }
+
+    get isCompanyForm() {
+        return this.isResidentialCompany || this.isLeasing;
+    }
+
+    get showLeadSource() {
+        return this.isLeasing || this.canSeeLeadSource;
+    }
+
+    get activeLeadSourceOptions() {
+        if (!this.isLeasing) {
+            return this.filteredLeadSourceOptions;
+        }
+        // 'Z05' (Broker) is only selectable by users with the Broker Lead Creation custom permission.
+        return this.leasingLeadSourceOptions.filter(
+            (opt) => opt.value !== 'Z05' || HAS_BROKER_LEAD_CREATION
+        );
+    }
+
+    get showBrokerFields() {
+        return this.isLeasing && this.leadSourceValue === 'Z05';
+    }
+
+    get showEventDescription() {
+        return this.isLeasing && this.showEventYear;
+    }
+
+    get showLeaseDescription() {
+        return this.isLeasing && this.typeOfLeaseValue === 'Other';
+    }
+
+    // Leasing leads need Email OR Mobile (checked in validate); Residential keeps Mobile mandatory.
+    get isMobileRequired() {
+        return !this.isLeasing;
+    }
+
+    get showGender() {
+        return this.isResidentialIndividual || this.isLeasing;
     }
 }

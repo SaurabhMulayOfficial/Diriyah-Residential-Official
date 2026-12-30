@@ -1,0 +1,990 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Integration Log</label>
+    <protected>false</protected>
+    <values>
+        <field>Html_Body__c</field>
+        <value xsi:type="xsd:string">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;&gt;
+
+&lt;style&gt;
+html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    background: #eef1f6;
+    font-family: Arial, Helvetica, sans-serif;
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+}
+
+table {
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+td {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+a {
+    text-decoration: none;
+}
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.page {
+    width: 100%;
+    background: #eef1f6;
+    padding: 35px 10px;
+}
+
+.main {
+    width: 600px;
+    max-width: 600px;
+    background: #ffffff;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid #dfe4ec;
+}
+
+/* =========================================================
+   TOP NAV
+========================================================= */
+
+.nav {
+    background: #10162b;
+    padding: 16px 28px;
+}
+
+.nav-brand {
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.nav-brand span {
+    color: #7885ff;
+}
+
+.nav-right {
+    color: #747d99;
+    font-size: 9px;
+    line-height: 14px;
+    text-align: right;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.hero {
+    background: #10162b;
+    padding: 30px 30px 34px;
+}
+
+.hero-left {
+    width: 67%;
+    vertical-align: middle;
+}
+
+.hero-right {
+    width: 33%;
+    vertical-align: middle;
+    text-align: right;
+}
+
+.eyebrow {
+    color: #8c97ff;
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: bold;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.title {
+    margin-top: 9px;
+    color: #ffffff;
+    font-size: 30px;
+    line-height: 37px;
+    font-weight: 800;
+}
+
+.title .accent {
+    color: #ff7187;
+}
+
+.subtitle {
+    margin-top: 11px;
+    color: #a8b0c5;
+    font-size: 12px;
+    line-height: 20px;
+    max-width: 355px;
+}
+
+/* =========================================================
+   FUNNY BUT SOPHISTICATED ILLUSTRATION
+========================================================= */
+
+.scene {
+    position: relative;
+    display: inline-block;
+    width: 145px;
+    height: 125px;
+}
+
+.shadow {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    width: 105px;
+    height: 12px;
+    background: #0a0f20;
+    border-radius: 50%;
+}
+
+/* monitor */
+
+.monitor {
+    position: absolute;
+    right: 13px;
+    top: 10px;
+    width: 104px;
+    height: 76px;
+    background: #ffffff;
+    border-radius: 11px;
+    box-shadow: 0 14px 30px rgba(0,0,0,0.24);
+}
+
+.monitor-screen {
+    position: absolute;
+    left: 7px;
+    top: 7px;
+    width: 90px;
+    height: 61px;
+    background: #f1f3ff;
+    border-radius: 6px;
+}
+
+.screen-top {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    width: 70px;
+    height: 5px;
+    background: #dce0f7;
+    border-radius: 4px;
+}
+
+.screen-line-1,
+.screen-line-2,
+.screen-line-3 {
+    position: absolute;
+    left: 10px;
+    height: 5px;
+    border-radius: 4px;
+}
+
+.screen-line-1 {
+    top: 24px;
+    width: 47px;
+    background: #cbd1ed;
+}
+
+.screen-line-2 {
+    top: 34px;
+    width: 61px;
+    background: #d9ddf2;
+}
+
+.screen-line-3 {
+    top: 44px;
+    width: 38px;
+    background: #e0e3f4;
+}
+
+.monitor-stand {
+    position: absolute;
+    right: 55px;
+    top: 86px;
+    width: 9px;
+    height: 17px;
+    background: #d8dce8;
+}
+
+.monitor-base {
+    position: absolute;
+    right: 42px;
+    top: 101px;
+    width: 35px;
+    height: 6px;
+    background: #c9cedb;
+    border-radius: 6px;
+}
+
+/* alert bubble */
+
+.alert-bubble {
+    position: absolute;
+    right: -2px;
+    top: 0;
+    width: 39px;
+    height: 39px;
+    line-height: 39px;
+    text-align: center;
+    background: #ff627b;
+    color: #ffffff;
+    border-radius: 50%;
+    border: 4px solid #10162b;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+/* little notification */
+
+.notification {
+    position: absolute;
+    left: 2px;
+    bottom: 21px;
+    width: 58px;
+    height: 37px;
+    background: #ffffff;
+    border-radius: 9px;
+    box-shadow: 0 9px 20px rgba(0,0,0,0.18);
+}
+
+.notification-line {
+    position: absolute;
+    left: 9px;
+    top: 9px;
+    width: 35px;
+    height: 5px;
+    background: #dce1ee;
+    border-radius: 4px;
+}
+
+.notification-dot {
+    position: absolute;
+    left: 9px;
+    top: 21px;
+    width: 8px;
+    height: 8px;
+    background: #ff627b;
+    border-radius: 50%;
+}
+
+.notification-text {
+    position: absolute;
+    left: 23px;
+    top: 20px;
+    width: 27px;
+    height: 5px;
+    background: #e1e4ed;
+    border-radius: 4px;
+}
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.content {
+    padding: 28px 30px 30px;
+}
+
+/* =========================================================
+   INTEGRATION HEADER
+========================================================= */
+
+.integration {
+    width: 100%;
+    padding-bottom: 21px;
+    border-bottom: 1px solid #e8ebf1;
+}
+
+.integration-label {
+    color: #8a92a6;
+    font-size: 9px;
+    line-height: 13px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.integration-name {
+    margin-top: 5px;
+    color: #1c2338;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.integration-meta {
+    margin-top: 5px;
+    color: #7c8499;
+    font-size: 11px;
+    line-height: 17px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.failed {
+    display: inline-block;
+    padding: 7px 11px;
+    background: #fff0f2;
+    color: #d74861;
+    border-radius: 20px;
+    font-size: 10px;
+    line-height: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   ERROR MESSAGE
+========================================================= */
+
+.error {
+    margin-top: 23px;
+}
+
+.section-label {
+    color: #4c556c;
+    font-size: 10px;
+    line-height: 14px;
+    font-weight: bold;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    margin-bottom: 9px;
+}
+
+.error-card {
+    background: #fff8f9;
+    border: 1px solid #f3dfe4;
+    border-radius: 14px;
+    padding: 16px;
+}
+
+.error-icon {
+    width: 31px;
+    vertical-align: top;
+}
+
+.error-icon-box {
+    width: 27px;
+    height: 27px;
+    line-height: 27px;
+    text-align: center;
+    background: #ffe4e9;
+    color: #d74760;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.error-text {
+    padding-left: 11px;
+    color: #2b3043;
+    font-size: 13px;
+    line-height: 21px;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* =========================================================
+   DETAILS
+========================================================= */
+
+.details {
+    margin-top: 23px;
+}
+
+.details-card {
+    width: 100%;
+    border: 1px solid #e4e8ef;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.details-card td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 11px;
+    line-height: 17px;
+}
+
+.details-card tr:last-child td {
+    border-bottom: none;
+}
+
+.detail-label {
+    width: 28%;
+    background: #fafbfc;
+    color: #8a92a6;
+    vertical-align: top;
+}
+
+.detail-value {
+    width: 72%;
+    color: #222a3f;
+    font-weight: bold;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* =========================================================
+   CTA
+========================================================= */
+
+.cta {
+    margin-top: 24px;
+    background: #f3f4ff;
+    border-radius: 15px;
+    padding: 17px 18px;
+    border: 1px solid #e0e3fb;
+}
+
+.cta-title {
+    color: #252c46;
+    font-size: 12px;
+    line-height: 17px;
+    font-weight: bold;
+}
+
+.cta-text {
+    margin-top: 3px;
+    color: #858da1;
+    font-size: 10px;
+    line-height: 15px;
+}
+
+.cta-button-cell {
+    width: 150px;
+    text-align: right;
+    vertical-align: middle;
+}
+
+.cta-button {
+    display: inline-block;
+    padding: 11px 15px;
+    background: #5965dc;
+    color: #ffffff !important;
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.footer {
+    padding: 19px 25px;
+    background: #f7f8fa;
+    border-top: 1px solid #e8ebf0;
+    text-align: center;
+}
+
+.footer-text {
+    color: #8a92a5;
+    font-size: 10px;
+    line-height: 17px;
+}
+
+.footer-text strong {
+    color: #596177;
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media only screen and (max-width: 620px) {
+
+    .page {
+        padding: 7px 4px !important;
+    }
+
+    .main {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-radius: 16px !important;
+    }
+
+    .nav {
+        padding: 12px 15px !important;
+    }
+
+    .nav-brand {
+        font-size: 8px !important;
+    }
+
+    .nav-right {
+        font-size: 7px !important;
+    }
+
+    .hero {
+        padding: 22px 16px 25px !important;
+    }
+
+    .hero-left {
+        width: 67% !important;
+    }
+
+    .hero-right {
+        width: 33% !important;
+    }
+
+    .eyebrow {
+        font-size: 8px !important;
+        line-height: 12px !important;
+        letter-spacing: 1px !important;
+    }
+
+    .title {
+        margin-top: 6px !important;
+        font-size: 21px !important;
+        line-height: 26px !important;
+    }
+
+    .subtitle {
+        margin-top: 7px !important;
+        font-size: 10px !important;
+        line-height: 16px !important;
+    }
+
+    .scene {
+        transform: scale(0.70);
+        transform-origin: center right;
+        margin-right: -17px;
+    }
+
+    .content {
+        padding: 20px 13px 23px !important;
+    }
+
+    .integration {
+        padding-bottom: 15px !important;
+    }
+
+    .integration-label {
+        font-size: 8px !important;
+    }
+
+    .integration-name {
+        font-size: 15px !important;
+        line-height: 20px !important;
+    }
+
+    .integration-meta {
+        font-size: 8px !important;
+        line-height: 13px !important;
+    }
+
+    .failed {
+        padding: 5px 7px !important;
+        font-size: 8px !important;
+    }
+
+    .error,
+    .details {
+        margin-top: 15px !important;
+    }
+
+    .section-label {
+        font-size: 8px !important;
+        margin-bottom: 7px !important;
+    }
+
+    .error-card {
+        padding: 12px !important;
+    }
+
+    .error-icon {
+        width: 27px !important;
+    }
+
+    .error-icon-box {
+        width: 23px !important;
+        height: 23px !important;
+        line-height: 23px !important;
+        font-size: 11px !important;
+    }
+
+    .error-text {
+        padding-left: 8px !important;
+        font-size: 11px !important;
+        line-height: 18px !important;
+    }
+
+    .details-card td {
+        padding: 9px !important;
+        font-size: 9px !important;
+        line-height: 14px !important;
+    }
+
+    .cta {
+        margin-top: 17px !important;
+        padding: 12px !important;
+    }
+
+    .cta-title {
+        font-size: 10px !important;
+        line-height: 14px !important;
+    }
+
+    .cta-text {
+        font-size: 8px !important;
+        line-height: 13px !important;
+    }
+
+    .cta-button-cell {
+        width: 106px !important;
+    }
+
+    .cta-button {
+        padding: 9px 9px !important;
+        font-size: 8px !important;
+    }
+
+    .footer {
+        padding: 15px 12px !important;
+    }
+
+    .footer-text {
+        font-size: 8px !important;
+        line-height: 14px !important;
+    }
+}
+&lt;/style&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+
+&lt;table width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+&lt;tr&gt;
+&lt;td class=&quot;page&quot; align=&quot;center&quot;&gt;
+
+&lt;table class=&quot;main&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+
+&lt;!-- =========================================================
+     TOP NAV
+========================================================= --&gt;
+
+&lt;tr&gt;
+&lt;td class=&quot;nav&quot;&gt;
+
+&lt;table width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+&lt;tr&gt;
+
+&lt;td class=&quot;nav-brand&quot;&gt;
+&lt;span&gt;●&lt;/span&gt;&amp;nbsp; Integration Monitoring
+&lt;/td&gt;
+
+&lt;td class=&quot;nav-right&quot;&gt;
+System Notification
+&lt;/td&gt;
+
+&lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;/td&gt;
+&lt;/tr&gt;
+
+&lt;!-- =========================================================
+     HERO
+========================================================= --&gt;
+
+&lt;tr&gt;
+&lt;td class=&quot;hero&quot;&gt;
+
+&lt;table width=&quot;100%&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; border=&quot;0&quot;&gt;
+&lt;tr&gt;
+
+&lt;td class=&quot;hero-left&quot; valign=&quot;middle&quot;&gt;
+
+&lt;div class=&quot;eyebrow&quot;&gt;
+Automated Integration Alert
+&lt;/div&gt;
+
+&lt;div class=&quot;title&quot;&gt;
+&lt;span&gt;Attention required.&lt;/span&gt;&lt;br&gt;
+An integration request&lt;br&gt;
+has failed.
+&lt;/div&gt;
+
+&lt;div class=&quot;subtitle&quot;&gt;
+The request could not be completed successfully.
+The relevant details and integration log are available below.
+&lt;/div&gt;
+
+&lt;/td&gt;
+
+&lt;td class=&quot;hero-right&quot; valign=&quot;middle&quot;&gt;
+
+&lt;div class=&quot;scene&quot;&gt;
+
+&lt;div class=&quot;shadow&quot;&gt;&lt;/div&gt;
+
+&lt;div class=&quot;monitor&quot;&gt;
+
+&lt;div class=&quot;monitor-screen&quot;&gt;
+
+&lt;div class=&quot;screen-top&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;screen-line-1&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;screen-line-2&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;screen-line-3&quot;&gt;&lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;div class=&quot;monitor-stand&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;monitor-base&quot;&gt;&lt;/div&gt;
+
+&lt;div class=&quot;alert-bubble&quot;&gt;!&lt;/div&gt;
+
+&lt;div class=&quot;notification&quot;&gt;
+
+&lt;div class=&quot;notification-line&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;notification-dot&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;notification-text&quot;&gt;&lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;/div&gt;
+
+&lt;/td&gt;
+
+&lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;/td&gt;
+&lt;/tr&gt;
+
+&lt;!-- =========================================================
+     CONTENT
+========================================================= --&gt;
+
+&lt;tr&gt;
+&lt;td class=&quot;content&quot;&gt;
+
+&lt;!-- INTEGRATION --&gt;
+
+&lt;table class=&quot;integration&quot;
+width=&quot;100%&quot;
+cellpadding=&quot;0&quot;
+cellspacing=&quot;0&quot;
+border=&quot;0&quot;&gt;
+
+&lt;tr&gt;
+
+&lt;td valign=&quot;middle&quot;&gt;
+
+&lt;div class=&quot;integration-label&quot;&gt;
+Integration
+&lt;/div&gt;
+
+&lt;div class=&quot;integration-name&quot;&gt;
+{0}
+&lt;/div&gt;
+
+&lt;div class=&quot;integration-meta&quot;&gt;
+Service: {1}
+&amp;nbsp;&amp;nbsp;•&amp;nbsp;&amp;nbsp;
+Method: {2}
+&lt;/div&gt;
+
+&lt;/td&gt;
+
+&lt;td width=&quot;80&quot;
+align=&quot;right&quot;
+valign=&quot;middle&quot;&gt;
+
+&lt;span class=&quot;failed&quot;&gt;
+● FAILED
+&lt;/span&gt;
+
+&lt;/td&gt;
+
+&lt;/tr&gt;
+
+&lt;/table&gt;
+
+&lt;!-- ERROR --&gt;
+
+&lt;div class=&quot;error&quot;&gt;
+
+&lt;div class=&quot;section-label&quot;&gt;
+Error Message
+&lt;/div&gt;
+
+&lt;table class=&quot;error-card&quot;
+width=&quot;100%&quot;
+cellpadding=&quot;0&quot;
+cellspacing=&quot;0&quot;
+border=&quot;0&quot;&gt;
+
+&lt;tr&gt;
+
+&lt;td class=&quot;error-icon&quot;&gt;
+
+&lt;div class=&quot;error-icon-box&quot;&gt;
+!
+&lt;/div&gt;
+
+&lt;/td&gt;
+
+&lt;td class=&quot;error-text&quot;&gt;
+
+{3}
+
+&lt;/td&gt;
+
+&lt;/tr&gt;
+
+&lt;/table&gt;
+
+&lt;/div&gt;
+
+&lt;!-- DETAILS --&gt;
+
+&lt;div class=&quot;details&quot;&gt;
+
+&lt;div class=&quot;section-label&quot;&gt;
+Object Details
+&lt;/div&gt;
+
+&lt;table class=&quot;details-card&quot;
+width=&quot;100%&quot;
+cellpadding=&quot;0&quot;
+cellspacing=&quot;0&quot;
+border=&quot;0&quot;&gt;
+
+&lt;tr&gt;
+
+&lt;td class=&quot;detail-label&quot;&gt;
+Object
+&lt;/td&gt;
+
+&lt;td class=&quot;detail-value&quot;&gt;
+{4}
+&lt;/td&gt;
+
+&lt;/tr&gt;
+
+&lt;tr&gt;
+
+&lt;td class=&quot;detail-label&quot;&gt;
+Record
+&lt;/td&gt;
+
+&lt;td class=&quot;detail-value&quot;&gt;
+{5}
+&lt;/td&gt;
+
+&lt;/tr&gt;
+
+&lt;tr&gt;
+
+&lt;td class=&quot;detail-label&quot;&gt;
+Record ID
+&lt;/td&gt;
+
+&lt;td class=&quot;detail-value&quot; style=&quot;font-family:monospace;&quot;&gt;
+{6}
+&lt;/td&gt;
+
+&lt;/tr&gt;
+
+&lt;/table&gt;
+
+&lt;/div&gt;
+
+&lt;!-- CTA --&gt;
+
+&lt;table class=&quot;cta&quot;
+width=&quot;100%&quot;
+cellpadding=&quot;0&quot;
+cellspacing=&quot;0&quot;
+border=&quot;0&quot;&gt;
+
+&lt;tr&gt;
+
+&lt;td valign=&quot;middle&quot;&gt;
+
+&lt;div class=&quot;cta-title&quot;&gt;
+Review the integration log
+&lt;/div&gt;
+
+&lt;div class=&quot;cta-text&quot;&gt;
+Inspect the complete request, response and error details.
+&lt;/div&gt;
+
+&lt;/td&gt;
+
+&lt;td class=&quot;cta-button-cell&quot;&gt;
+
+&lt;a class=&quot;cta-button&quot;
+href=&quot;{7}&quot;
+target=&quot;_blank&quot;&gt;
+
+Open Integration Log&amp;nbsp; →
+
+&lt;/a&gt;
+
+&lt;/td&gt;
+
+&lt;/tr&gt;
+
+&lt;/table&gt;
+
+&lt;/td&gt;
+&lt;/tr&gt;
+
+&lt;!-- =========================================================
+     FOOTER
+========================================================= --&gt;
+
+&lt;tr&gt;
+&lt;td class=&quot;footer&quot;&gt;
+
+&lt;div class=&quot;footer-text&quot;&gt;
+This notification was generated automatically by the
+&lt;strong&gt;Integration Monitoring System&lt;/strong&gt;.
+&lt;br&gt;
+Please review the integration log for additional details.
+&lt;/div&gt;
+
+&lt;/td&gt;
+&lt;/tr&gt;
+
+&lt;/table&gt;
+
+&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/table&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;</value>
+    </values>
+    <values>
+        <field>Subject__c</field>
+        <value xsi:type="xsd:string">Integration request encountered an error</value>
+    </values>
+</CustomMetadata>

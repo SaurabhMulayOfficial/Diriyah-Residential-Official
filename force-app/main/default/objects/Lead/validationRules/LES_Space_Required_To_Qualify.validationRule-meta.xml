@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Space_Required_To_Qualify</fullName>
+    <active>true</active>
+    <description>DIR-2069 AC01: a Commercial Leasing lead can only be qualified (converted) once the Required Space Range is captured. The confirmation popup collects it; this rule is the server-side guarantee on the confirmed Qualified save.</description>
+    <errorConditionFormula>AND(
+    NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
+    OR($RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;, $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;),
+    NOT(IsConverted),
+    ISBLANK(TEXT(LES_Required_Space_Range__c)),
+    AND(ISCHANGED(RES_Lead_Sub_Status__c), TEXT(RES_Lead_Sub_Status__c) = &quot;Qualified&quot;)
+)</errorConditionFormula>
+    <errorDisplayField>LES_Required_Space_Range__c</errorDisplayField>
+    <errorMessage>Required Space Range is mandatory to qualify a lead. Select the space requirement before setting Sub Status to Qualified.</errorMessage>
+</ValidationRule>

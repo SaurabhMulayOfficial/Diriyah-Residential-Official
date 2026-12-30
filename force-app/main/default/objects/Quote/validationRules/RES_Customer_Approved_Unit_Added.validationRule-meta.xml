@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RES_Customer_Approved_Unit_Added</fullName>
+    <active>true</active>
+    <description>A Residential Sales Quote can only move to Customer Approved once a Residential Unit has been added to it (Residential Unit is populated when a unit is added; line item count is not used because installments are line items too).</description>
+    <errorConditionFormula>AND(
+    NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
+    $RecordType.DeveloperName = &quot;RES_Residential_Sales&quot;,
+    ISCHANGED(Status),
+    ISPICKVAL(Status, &quot;Customer Approved&quot;),
+    ISBLANK(RES_Product__c)
+)</errorConditionFormula>
+    <errorDisplayField>Status</errorDisplayField>
+    <errorMessage>Cannot mark this Quote as &apos;Customer Approved&apos; because no unit has been added to the Quote.</errorMessage>
+</ValidationRule>

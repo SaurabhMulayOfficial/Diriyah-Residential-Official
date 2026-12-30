@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RES_Account_Group__c</fullName>
+    <label>Account Group</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Z001</fullName>
+                <default>false</default>
+                <label>Local Customers</label>
+            </value>
+            <value>
+                <fullName>Z002</fullName>
+                <default>false</default>
+                <label>GCC Customers</label>
+            </value>
+            <value>
+                <fullName>Z003</fullName>
+                <default>false</default>
+                <label>Foreign Customers</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

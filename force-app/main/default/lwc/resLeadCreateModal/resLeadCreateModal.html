@@ -114,7 +114,7 @@
                             </div>
 
                             <!-- Company - Residential Company only -->
-                            <template if:true={isResidentialCompany}>
+                            <template if:true={isCompanyForm}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="company">
                                         <abbr class="slds-required" title="required">*</abbr>Company
@@ -140,7 +140,7 @@
                             <!-- Mobile -->
                             <div class="slds-form-element slds-m-bottom_small">
                                 <c-res_-country-mobile
-                                    required
+                                    required={isMobileRequired}
                                     phone={mobileLocalValue}
                                     country-code={mobileCountryCode}
                                     placeholder="Enter mobile number"
@@ -148,8 +148,8 @@
                                 </c-res_-country-mobile>
                             </div>
 
-                            <!-- Residential Individual: Gender -->
-                            <template if:true={isResidentialIndividual}>
+                            <!-- Gender (Residential Individual and Leasing) -->
+                            <template if:true={showGender}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="genderType">Gender Type</label>
                                     <div class="slds-form-element__control">
@@ -203,7 +203,7 @@
                             </template>
 
                             <!-- Lead Source -->
-                            <template if:true={canSeeLeadSource}>
+                            <template if:true={showLeadSource}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="leadSource">
                                         <abbr class="slds-required" title="required">*</abbr>Lead Source
@@ -215,7 +215,7 @@
                                                 value={leadSourceValue}
                                                 onchange={handleLeadSourceChange}>
                                                 <option value="">--None--</option>
-                                                <template for:each={filteredLeadSourceOptions} for:item="opt">
+                                                <template for:each={activeLeadSourceOptions} for:item="opt">
                                                     <option key={opt.value} value={opt.value}>{opt.label}</option>
                                                 </template>
                                             </select>
@@ -248,6 +248,151 @@
                                     </div>
                                     <template if:true={errors.RES_Cityscape_Year__c}>
                                         <p class="form-error">{errors.RES_Cityscape_Year__c}</p>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- Broker lead source: Move-in Date, Broker Name (required), Existing Building, Lease Expiry -->
+                            <template if:true={showBrokerFields}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="moveInDate">Move-in Date</label>
+                                    <div class="slds-form-element__control">
+                                        <input type="date" id="moveInDate" class="slds-input"
+                                            data-field="LES_Move_In_Date__c"
+                                            value={moveInDateValue}
+                                            onchange={handleFieldChange} />
+                                    </div>
+                                </div>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <lightning-record-picker
+                                        label="Broker Name"
+                                        object-api-name="LES_Broker__c"
+                                        placeholder="Search active brokers..."
+                                        filter={brokerFilter}
+                                        matching-info={brokerMatchingInfo}
+                                        value={brokerIdValue}
+                                        required
+                                        onchange={handleBrokerChange}>
+                                    </lightning-record-picker>
+                                    <template if:true={errors.LES_Broker__c}>
+                                        <p class="form-error">{errors.LES_Broker__c}</p>
+                                    </template>
+                                </div>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="existingBuilding">Existing Building</label>
+                                    <div class="slds-form-element__control">
+                                        <input type="text" id="existingBuilding" class="slds-input"
+                                            data-field="LES_Existing_Building__c"
+                                            maxlength="255"
+                                            value={existingBuildingValue}
+                                            onchange={handleFieldChange} />
+                                    </div>
+                                </div>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="leaseExpiry">Lease Expiry</label>
+                                    <div class="slds-form-element__control">
+                                        <input type="date" id="leaseExpiry" class="slds-input"
+                                            data-field="LES_Current_Lease_Expiry__c"
+                                            value={leaseExpiryValue}
+                                            onchange={handleFieldChange} />
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Required Space Range: all leasing leads (Gov and Non-Gov) -->
+                            <template if:true={isLeasing}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="requiredSpace">Required Space Range</label>
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-select_container">
+                                            <select class="slds-select" id="requiredSpace"
+                                                data-field="LES_Required_Space_Range__c"
+                                                value={requiredSpaceValue}
+                                                onchange={handleFieldChange}>
+                                                <option value="">--None--</option>
+                                                <template for:each={requiredSpaceOptions} for:item="opt">
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Event Year (leasing) -->
+                            <template if:true={showEventYear}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="eventYear">
+                                        <abbr class="slds-required" title="required">*</abbr>Event Year
+                                    </label>
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-select_container">
+                                            <select class="slds-select" id="eventYear"
+                                                data-field="LES_Event_Year__c"
+                                                value={eventYearValue}
+                                                onchange={handleFieldChange}>
+                                                <option value="">--None--</option>
+                                                <template for:each={eventYearOptions} for:item="opt">
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <template if:true={errors.LES_Event_Year__c}>
+                                        <p class="form-error">{errors.LES_Event_Year__c}</p>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- Event Description (shown when Lead Source is Events) -->
+                            <template if:true={showEventDescription}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="eventDescription">Event Description</label>
+                                    <div class="slds-form-element__control">
+                                        <input type="text" id="eventDescription" class="slds-input"
+                                            placeholder="Event Description" maxlength="255"
+                                            data-field="LES_Event_Description__c"
+                                            value={eventDescriptionValue}
+                                            onchange={handleFieldChange} />
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Type of Lease (leasing) -->
+                            <template if:true={isLeasing}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="typeOfLease">Type of Lease</label>
+                                    <div class="slds-form-element__control">
+                                        <div class="slds-select_container">
+                                            <select class="slds-select" id="typeOfLease"
+                                                data-field="LES_Type_of_Lease__c"
+                                                value={typeOfLeaseValue}
+                                                onchange={handleFieldChange}>
+                                                <option value="">--None--</option>
+                                                <template for:each={typeOfLeaseOptions} for:item="opt">
+                                                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                </template>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Lease Description (required when Type of Lease is Other) -->
+                            <template if:true={showLeaseDescription}>
+                                <div class="slds-form-element slds-m-bottom_small">
+                                    <label class="slds-form-element__label" for="leaseDescription">
+                                        <abbr class="slds-required" title="required">*</abbr>Lease Description
+                                    </label>
+                                    <div class="slds-form-element__control">
+                                        <textarea id="leaseDescription" class="slds-textarea"
+                                            data-field="LES_Lease_Description__c"
+                                            maxlength="255"
+                                            value={leaseDescriptionValue}
+                                            onchange={handleFieldChange}></textarea>
+                                    </div>
+                                    <template if:true={errors.LES_Lease_Description__c}>
+                                        <p class="form-error">{errors.LES_Lease_Description__c}</p>
                                     </template>
                                 </div>
                             </template>
@@ -289,8 +434,8 @@
                                 </template>
                             </template>
 
-                            <!-- Residential Company: Commercial Registration Number -->
-                            <template if:true={isResidentialCompany}>
+                            <!-- Residential Company / Leasing: Commercial Registration Number (optional) -->
+                            <template if:true={showCrNumber}>
                                 <div class="slds-form-element slds-m-bottom_small">
                                     <label class="slds-form-element__label" for="crNumber">
                                         Commercial Registration Number

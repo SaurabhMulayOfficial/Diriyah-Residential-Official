@@ -50,7 +50,45 @@ public with sharing class RES_GroupMemberDAOLayer extends RES_BaseDAOLayer{
         }
 
         return groupToUsersMapping;
-
     }
 
+    public Map<String, Set<String>> getGroupMembersByGroupNames(Set<String> groupNames){
+        Map<String, Set<String>> result = new Map<String, Set<String>>();
+        if (groupNames == null || groupNames.isEmpty()) {
+            return result;
+            }
+        Map<String, Object> bindVars = new Map<String, Object>();
+        bindVars.put('groupNames', groupNames);
+        String soql = 'SELECT Group.DeveloperName, UserOrGroup.Email From GroupMember WHERE Group.DeveloperName IN: groupNames';
+        List<GroupMember> grpMemberList = (List<GroupMember>) executeQuery(soql, 'groupNames', true, bindVars, AccessLevel.SYSTEM_MODE);
+        for(GroupMember M: grpMemberList){
+            if(M.UserOrGroup.Email != null){
+                if(!result.containsKey(M.Group.DeveloperName)){
+                    result.put(M.Group.DeveloperName, new Set<String>());
+                }
+
+                result.get(M.Group.DeveloperName).add(M.UserOrGroup.Email);
+            }
+        }
+        
+        return result;
+    }
+
+
+    /**
+     * Ids of every Group / Queue that directly contains any of the given users or groups.
+     * Call repeatedly to walk nested groups.
+     */
+    public Set<Id> getParentGroupIds(Set<Id> memberIds) {
+        Set<Id> result = new Set<Id>();
+        if (memberIds == null || memberIds.isEmpty()) {
+            return result;
+        }
+        Map<String, Object> bindVars = new Map<String, Object>{ 'memberIds' => memberIds };
+        String soql = 'SELECT GroupId FROM GroupMember WHERE UserOrGroupId IN :memberIds';
+        for (SObject sobj : executeQuery(soql, '', false, bindVars, AccessLevel.SYSTEM_MODE)) {
+            result.add((Id) sobj.get('GroupId'));
+        }
+        return result;
+    }
 }

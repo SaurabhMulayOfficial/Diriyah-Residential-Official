@@ -19,6 +19,10 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Commit%2B</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Omitted</fullName>
             <default>false</default>
         </values>
@@ -29,7 +33,7 @@
     </picklistValues>
     <picklistValues>
         <picklist>LeadSource</picklist>
-         <values>
+        <values>
             <fullName>007</fullName>
             <default>false</default>
         </values>
@@ -59,7 +63,7 @@
         </values>
         <values>
             <fullName>Z09</fullName>
-            <default>true</default>
+            <default>false</default>
         </values>
         <values>
             <fullName>Z12</fullName>
@@ -85,7 +89,7 @@
             <fullName>Z19</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>Z20</fullName>
             <default>false</default>
         </values>
@@ -95,29 +99,6 @@
         </values>
         <values>
             <fullName>Z22</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>Loss_Reason__c</picklist>
-        <values>
-            <fullName>Lost to Competitor</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>No Budget %2F Lost Funding</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>No Decision %2F Non-Responsive</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Other</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Price</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -132,7 +113,19 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>Golf</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>HOSPITALITY</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>INVESTMENT</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>MAHBA</fullName>
             <default>false</default>
         </values>
         <values>
@@ -140,15 +133,11 @@
             <default>false</default>
         </values>
         <values>
+            <fullName>OFFICE</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>OTHER</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Golf</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>MAHBA</fullName>
             <default>false</default>
         </values>
         <values>
@@ -223,113 +212,104 @@
         </values>
     </picklistValues>
     <picklistValues>
-        <picklist>RES_Distribution_Channel__c</picklist>
-        <values>
-            <fullName>01</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>02</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>RES_Identification_Type__c</picklist>
-        <values>
-            <fullName>ZIT01</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>ZIT02</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>ZIT03</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>ZIT04</fullName>
-            <default>false</default>
-        </values>
-          <values>
-            <fullName>GCC ID</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-     <picklistValues>
         <picklist>RES_Project__c</picklist>
         <values>
             <fullName>Amansamar Residences Wadi Safar</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>Armani Residences Diriyah</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>Baccarat Residences Diriyah</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>Corinthia Residences Diriyah</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>Faena Residences Wadi Safar</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>Manazel AlHadawi</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
+            <fullName>Not Decided</fullName>
+            <default>false</default>
+        </values>
+        <values>
             <fullName>Oberoi Branded Residences Wadi Safar</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>Raffles Branded Residences</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>The Chedi Residences Wadi Safar</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>The Ritz Carlton Residences Diriyah</fullName>
             <default>false</default>
         </values>
-         <values>
+        <values>
             <fullName>The Ritz Carlton Signature</fullName>
             <default>false</default>
         </values>
-         <values>
-            <fullName>Wadi Safar – Plots</fullName>
+        <values>
+            <fullName>Wadi Safar %E2%80%93 Plots</fullName>
             <default>false</default>
         </values>
     </picklistValues>
     <picklistValues>
         <picklist>RES_Reason_for_Lost__c</picklist>
         <values>
-            <fullName>Competition</fullName>
+            <fullName>Booking %2F Down Payment Not Received</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Customer Budget</fullName>
+            <fullName>Contract Terms Not Accepted</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Unresponsive Customer</fullName>
-            <default>false</default>
-        </values>
-    </picklistValues>
-    <picklistValues>
-        <picklist>RES_Sub_Stage__c</picklist>
-        <values>
-            <fullName>Enquiry Sent</fullName>
+            <fullName>Eligibility %2F Compliance Issue</fullName>
             <default>false</default>
         </values>
         <values>
-            <fullName>Proposal Sent</fullName>
+            <fullName>Financing Not Secured</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Payment Plan Not Suitable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Preferred Unit Unavailable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Purchase Postponed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Purchased from Competitor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Reservation Cancelled</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Service Charges Not Accepted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Unit Specifications Not Suitable</fullName>
             <default>false</default>
         </values>
     </picklistValues>
@@ -345,4 +325,3 @@
         </values>
     </picklistValues>
 </RecordType>
- 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RES_Applies_To__c</fullName>
+    <description>Which lead process the mapping row serves. Blank = Residential (legacy rows). "Commercial Leasing" = LES Government / Non-Government Commercial Leasing record types.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Leave blank for Residential. Use "Commercial Leasing" for the leasing record types.</inlineHelpText>
+    <label>Applies To</label>
+    <length>80</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

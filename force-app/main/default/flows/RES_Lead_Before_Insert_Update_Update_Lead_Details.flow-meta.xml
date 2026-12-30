@@ -16,22 +16,6 @@
         </assignmentItems>
     </assignments>
     <assignments>
-        <name>Next_Reassignment_Date_NOW_30_days</name>
-        <label>Next Reassignment Date: NOW + 30 days</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <assignmentItems>
-            <assignToReference>$Record.RES_Next_Assignment_Date__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>RetiredDateTime</elementReference>
-            </value>
-        </assignmentItems>
-        <connector>
-            <targetReference>RES_To_Check_Salutation</targetReference>
-        </connector>
-    </assignments>
-    <assignments>
         <name>RES_Female_Gender_Assignment</name>
         <label>Female Gender Assignment</label>
         <locationX>0</locationX>
@@ -40,7 +24,7 @@
             <assignToReference>$Record.GenderIdentity</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>GTF</stringValue>
+                <stringValue>1</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -56,7 +40,7 @@
             <assignToReference>$Record.GenderIdentity</assignToReference>
             <operator>Assign</operator>
             <value>
-                <stringValue>GTM</stringValue>
+                <stringValue>2</stringValue>
             </value>
         </assignmentItems>
         <connector>
@@ -92,38 +76,6 @@
         </customErrorMessages>
     </customErrors>
     <decisions>
-        <name>If_Lead_Status_Changed_To_Retired</name>
-        <label>If Lead Status Changed To Retired</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <defaultConnector>
-            <targetReference>RES_To_Check_Salutation</targetReference>
-        </defaultConnector>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
-        <rules>
-            <name>Yes_Retired</name>
-            <conditionLogic>or</conditionLogic>
-            <conditions>
-                <leftValueReference>$Record.Status</leftValueReference>
-                <operator>IsChanged</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.RES_Lead_Sub_Status__c</leftValueReference>
-                <operator>IsChanged</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <connector>
-                <targetReference>Next_Reassignment_Date_NOW_30_days</targetReference>
-            </connector>
-            <label>Yes</label>
-        </rules>
-    </decisions>
-    <decisions>
         <name>If_Owner_Changed_from_Queue_To_User</name>
         <label>If Owner Changed from Queue To User</label>
         <locationX>0</locationX>
@@ -134,23 +86,9 @@
             <conditionLogic>and</conditionLogic>
             <conditions>
                 <leftValueReference>$Record.OwnerId</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>005</stringValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record.OwnerId</leftValueReference>
                 <operator>IsChanged</operator>
                 <rightValue>
                     <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>$Record__Prior.OwnerId</leftValueReference>
-                <operator>StartsWith</operator>
-                <rightValue>
-                    <stringValue>00G</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -259,7 +197,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>If_Lead_Status_Changed_To_Retired</targetReference>
+                <targetReference>RES_To_Check_Salutation</targetReference>
             </connector>
             <label>Present</label>
         </rules>
@@ -280,14 +218,14 @@
                 <leftValueReference>$Record.Salutation</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Mr.</stringValue>
+                    <stringValue>0002</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>$Record.Salutation</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Prince</stringValue>
+                    <stringValue>Z006</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -302,14 +240,14 @@
                 <leftValueReference>$Record.Salutation</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Ms.</stringValue>
+                    <stringValue>0001</stringValue>
                 </rightValue>
             </conditions>
             <conditions>
                 <leftValueReference>$Record.Salutation</leftValueReference>
                 <operator>EqualTo</operator>
                 <rightValue>
-                    <stringValue>Princess</stringValue>
+                    <stringValue>Z008</stringValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -328,9 +266,9 @@
         <name>RetiredDateTime</name>
         <dataType>DateTime</dataType>
         <expression>IF(
-  OR(ISCHANGED({!$Record.Status}),ISCHANGED({!$Record.RES_Lead_Sub_Status__c})),
+  ISCHANGED({!$Record.RES_Lead_Sub_Status__c}),
   IF(
-    ISPICKVAL({!$Record.Status},&apos;05&apos;),
+    ISPICKVAL({!$Record.RES_Lead_Sub_Status__c},&apos;151&apos;),
     NOW() + 30,
     NULL
   ),

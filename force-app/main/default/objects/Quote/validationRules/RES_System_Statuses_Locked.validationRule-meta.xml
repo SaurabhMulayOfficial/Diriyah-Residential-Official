@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RES_System_Statuses_Locked</fullName>
+    <active>true</active>
+    <description>DIR-763: Pending Approval, Approved, Rejected and Expired are set only by system automation (bypass flag) - not manually by RM/Specialist. Respects the RES_Config_Switch kill switch.</description>
+    <errorConditionFormula>AND(
+    NOT($Setup.RES_Config_Switch__c.RES_Validation_Rules_Off__c),
+    ISCHANGED(Status),
+				RecordType.DeveloperName = &apos;RES_Residential_Sales&apos;,
+    OR(
+        ISPICKVAL(Status, &quot;Pending Approval&quot;),
+        ISPICKVAL(Status, &quot;Approved&quot;),
+        ISPICKVAL(Status, &quot;Rejected&quot;),
+        ISPICKVAL(Status, &quot;Expired&quot;)
+    ),
+    NOT(RES_System_Status_Update__c)
+)</errorConditionFormula>
+    <errorDisplayField>Status</errorDisplayField>
+    <errorMessage>Pending Approval, Approved, Rejected and Expired are set automatically by system processes and can&apos;t be changed manually.</errorMessage>
+</ValidationRule>

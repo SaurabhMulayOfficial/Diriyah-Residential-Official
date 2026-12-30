@@ -10,6 +10,7 @@ $RecordType.DeveloperName = &quot;RES_Individual&quot;
 ),
 $Profile.Name &lt;&gt; &quot;System Administrator&quot;,
 $Profile.Name &lt;&gt; &quot;Diriyah Residential Sales Standard Profile&quot;,
+NOT(ISPICKVAL($User.UserType, &quot;AutomatedProcess&quot;)),
 ISCHANGED(Status)  
 )</errorConditionFormula>
     <errorDisplayField>Status</errorDisplayField>

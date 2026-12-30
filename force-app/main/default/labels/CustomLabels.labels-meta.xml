@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
     <labels>
+        <fullName>RES_Product_Payment_Plan_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Payment_Plan_RT</shortDescription>
+        <value>RES_Residential_Payment_Plan</value>
+    </labels>
+    <labels>
         <fullName>Org_Wide_Email</fullName>
         <categories>Email</categories>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Org Wide Email</shortDescription>
-        <value>Operations</value>
+        <value>Salesforce Notifications</value>
     </labels>
     <labels>
         <fullName>RES_Account_Additional_Information_Tab</fullName>
@@ -312,5 +319,764 @@ Please go back and select at least one lead with status = “Qualified” to pro
         <protected>false</protected>
         <shortDescription>RES Account Attachments Tab</shortDescription>
         <value>Attachments</value>
+    </labels>
+    <labels>
+        <fullName>RES_Admin_All_Converted_Leads</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Admin All Converted Leads</shortDescription>
+        <value>00eWz000001yQtV</value>
+    </labels>
+    <labels>
+        <fullName>RES_Document_Default_Value</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Document Default Value</shortDescription>
+        <value>Missing</value>
+    </labels>
+    <labels>
+        <fullName>RES_Lead_Conversion_Max_Retries</fullName>
+        <categories>Auto Lead Conversion</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Lead Conversion Max Retries</shortDescription>
+        <value>3</value>
+    </labels>
+    <labels>
+        <fullName>RES_Lead_Content_Note_Title</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Lead Content Note Title</shortDescription>
+        <value>Automated Lead SLA Met Notification</value>
+    </labels>
+    <labels>
+        <fullName>RES_Lead_SLA_Met_Message</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Lead SLA Met Message</shortDescription>
+        <value>Lead SLA has been met due to Approvals.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Approval_Failure_Reason</fullName>
+        <categories>RES_Send_Email_to_Manager_for_Proposed_User_on_Lead, 	RES Lead - Screen Flow - Change Record Owner</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Approval Failure Reason</shortDescription>
+        <value>Approval cannot be completed because no manager is assigned to user.</value>
+    </labels>
+    <labels>
+        <fullName>Notify_CSO_Template</fullName>
+        <categories>Lead Deduplication</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Notify CSO: Template</shortDescription>
+        <value>Notify_CSO_On_Lead_Duplication</value>
+    </labels>
+    <labels>
+        <fullName>RES_Deduplication_Templates</fullName>
+        <categories>Lead Deduplication</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Deduplication Templates: Operations Team</shortDescription>
+        <value>Notify_Operations_On_Lead_Duplication</value>
+    </labels>
+    <labels>
+        <fullName>RES_Duplicate_Lead_Block_Notification</fullName>
+        <categories>Lead Deduplication</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Duplicate Lead Block Notification</shortDescription>
+        <value>Please review for duplicate records. The incoming lead was blocked because an existing lead with the same details is currently in either the New or Active status.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Notify_Queues_for_Duplication</fullName>
+        <categories>Lead Deduplication</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Notify Queues for Duplication</shortDescription>
+        <value>RES_Operations_Group,RES_Residential_Duplicate_Leads</value>
+    </labels>
+    <labels>
+        <fullName>RES_Company_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Company RT</shortDescription>
+        <value>RES_Company</value>
+    </labels>
+    <labels>
+        <fullName>RES_Person_Account_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Person Account RT</shortDescription>
+        <value>PersonAccount</value>
+    </labels>
+    <labels>
+        <fullName>RES_Opportunity_Multi_Buyer_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Opportunity Multi Buyer RT</shortDescription>
+        <value>RES_Residential_Multi_Buyer</value>
+    </labels>
+    <labels>
+        <fullName>RES_Opportunity_Single_Buyer_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Opportunity_Single_Buyer_RT</shortDescription>
+        <value>RES_Residential_Single_Buyer</value>
+    </labels>
+    <labels>
+        <fullName>RES_Contract_Residential_Sales_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Contract_Residential_Sales_RT</shortDescription>
+        <value>RES_Residential_Sales</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_Residential_Sales_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Quote_Residential_Sales_RT</shortDescription>
+        <value>RES_Residential_Sales</value>
+    </labels>
+    <labels>
+        <fullName>RES_PricingStaleBannerTitle</fullName>
+        <categories>Discount Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>PricingStaleBannerTitle</shortDescription>
+        <value>⚠️ Price Out of Date</value>
+    </labels>
+    <labels>
+        <fullName>RES_PricingStaleBannerMessage</fullName>
+        <categories>Discount Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>PricingStaleBannerMessage</shortDescription>
+        <value>This quote&apos;s discount was rejected and reverted - the totals shown still reflect with the old discount. Click Reprice All/Update Discount in Quote Line Item to update the totals.</value>
+    </labels>
+    <labels>
+        <fullName>RES_ProductSoftHoldMessage</fullName>
+        <categories>Product Soft Hold</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>ProductSoftHoldMessage</shortDescription>
+        <value>This unit is currently on Soft Hold by another Opportunity and is temporarily unavailable for reservation. Please wait until the Soft Hold expires or is released before attempting to reserve this unit.</value>
+    </labels>
+    <labels>
+        <fullName>RES_ProductSoftHoldTitle</fullName>
+        <categories>Product Soft Hold</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>ProductSoftHoldTitle</shortDescription>
+        <value>🔒 Unit Currently on Soft Hold</value>
+    </labels>
+    <labels>
+        <fullName>Soft_Hold_Window</fullName>
+        <categories>Product Soft Hold</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Soft Hold Window (In hours)</shortDescription>
+        <value>8</value>
+    </labels>
+    <labels>
+        <fullName>Soft_Hold_Extension_Error_Message</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Soft Hold Extension Error Message</shortDescription>
+        <value>Approval cannot be submitted for this Unit because one or more validation checks failed:
+
+🔴 Unit is already under Soft Hold Extension. 
+🔴 The associated Unit is already reserved by another user.
+🔴 No Unit is associated with this Quote.
+🔴 Associated Unit is not in Soft Hold status.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Approval_Submitted_For_Soft_Hold</fullName>
+        <categories>Product Soft Hold</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Approval Submitted For Soft Hold</shortDescription>
+        <value>Your request for Soft Hold Extension approval has been submitted and is awaiting approval.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Approval_Work_Item_Reject</fullName>
+        <categories>Product Soft Hold</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Approval Work Item Reject</shortDescription>
+        <value>Approval Work Item rejected: The soft hold period has expired, and the unit has therefore been marked as available.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Soft_Hold_Reject</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Soft Hold Reject</shortDescription>
+        <value>Approval Work Item Auto Rejected. This approval work item was rejected because the unit has been soft held by another opportunity.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Auto_Reject_On_Cancel_Opportunity</fullName>
+        <categories>Auto Reject Quote Approval on Opportunity Closed Lost</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Auto_Reject_On_Cancel_Opportunity</shortDescription>
+        <value>Auto Reject Quote Approval on Opportunity Closed Lost</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_Cancellation</fullName>
+        <categories>Quote Cancellation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote Cancellation</shortDescription>
+        <value>If you proceed with cancelling this Quote, the associated Contract will also be cancelled. Any associated Product that is currently blocked will be released, and all related approvals will be cancelled.
+
+Do you wish to proceed with the cancellation?</value>
+    </labels>
+    <labels>
+        <fullName>RES_Approvals_Auto_Cancelled</fullName>
+        <categories>Quote Cancellation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Approvals Auto Cancelled</shortDescription>
+        <value>System: Approvals auto cancelled automatically because the Quote was cancelled.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_Sync_Error_Approval_Requires_Sync</fullName>
+        <categories>Quote Sync Validation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote Sync Error Approval Requires Sync</shortDescription>
+        <value>Quote must be synced and a Unit must be selected before it can be marked Customer Approved.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_Sync_Error_Cancelled_Expired</fullName>
+        <categories>Quote Sync Validation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote Sync Error Cancelled Expired</shortDescription>
+        <value>Cancelled/Expired quote can not be synced.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_Sync_Error_Other_Quote_Syncing</fullName>
+        <categories>Quote Sync Validation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote Sync Error Other Quote Syncing</shortDescription>
+        <value>One of the other quotes in this opportunity has reserved a unit. Please cancel that syncing quote to proceed with another proposal.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_Sync_Error_Query_Fault_Prefix</fullName>
+        <categories>Quote Sync Validation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote Sync Error Query Fault Prefix</shortDescription>
+        <value>RES Quote Before Save Sync Validation failed while querying related records:</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_Sync_Error_Sibling_Hard_Blocked</fullName>
+        <categories>Quote Sync Validation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote Sync Error Sibling Hard Blocked</shortDescription>
+        <value>One of the other quotes in this opportunity has a hard-blocked unit. This quote cannot be synced.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_Cancellation_Reason_Required</fullName>
+        <categories>Quote Cancellation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote Cancellation Reason Required</shortDescription>
+        <value>Cancellation Reason is required to cancel Quote {0}.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Quote_HardBlock_Error_Cancel_Sibling_Prefix</fullName>
+        <categories>Quote Cancellation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote HardBlock Error Cancel Sibling Prefix</shortDescription>
+        <value>While cancelling a sibling Customer Approved quote after hard block, got error:</value>
+    </labels>
+    <labels>
+        <fullName>RES_Default_Cancellation_Reason</fullName>
+        <categories>Quote Cancellation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote Cancellation Reason</shortDescription>
+        <value>Quote cancelled by system.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Unit_Draft_Cancellation_Reason</fullName>
+        <categories>Quote Cancellation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unit Moved To Draft Cancellation Reason</shortDescription>
+        <value>System: Cancelled because the unit was moved back to Draft.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Unit_Draft_Approval_Recall_Comment</fullName>
+        <categories>Quote Cancellation</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unit Moved To Draft Approval Recall Comment</shortDescription>
+        <value>System Recalled: The unit on this record was updated to Draft, so this approval was recalled automatically.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Already_Processed</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Already_Processed</shortDescription>
+        <value>This unit has already been processed by someone else and is no longer available for this action.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Approval_CSO_Group</fullName>
+        <categories>RES_Product_Approval_CSO_Group</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Approval_CSO_Group</shortDescription>
+        <value>RES_CSO</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Approval_DevCo_Group</fullName>
+        <categories>RES_Product_Approval_DevCo_Group</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Approval_DevCo_Group</shortDescription>
+        <value>RES_DevCo_Team</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Approval_Finance_Group</fullName>
+        <categories>RES_Product_Approval_Finance_Group</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Approval_Finance_Group</shortDescription>
+        <value>RES_Finance_Team_Group</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Approval_Operations_Group</fullName>
+        <categories>RES_Operations_Group (Public Group Name)</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Approval_Operations_Group</shortDescription>
+        <value>RES_Operations_Group</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Invalid_Approval_State</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Invalid_Approval_State</shortDescription>
+        <value>This unit is not currently awaiting approval — it may have already been processed or withdrawn.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_No_Records_Selected</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_No_Records_Selected</shortDescription>
+        <value>Please select at least one unit before continuing.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Rejection_Reason_Required</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Rejection_Reason_Required</shortDescription>
+        <value>Please enter a rejection reason before continuing.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Unauthorized_Approval</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Unauthorized_Approval</shortDescription>
+        <value>You don&apos;t have permission to approve or reject units at the {0} stage.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Approval_Confirmation_Message</fullName>
+        <categories>Please confirm approval for {0} selected unit(s).</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Approval Confirmation</shortDescription>
+        <value>Please confirm approval for {0} selected unit(s).</value>
+    </labels>
+    <labels>
+        <fullName>RES_Approval_Stage_Message</fullName>
+        <categories>The selected Units will be moved to the next approval stage.</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Approval Stage Message</shortDescription>
+        <value>The selected Units will be moved to the next approval stage.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Auto_Submit_Comment</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Auto Submit Comment</shortDescription>
+        <value>Product approval is required in order to Activate them.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Not_Under_Blocked</fullName>
+        <categories>Unit Release</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Not Under Blocked</shortDescription>
+        <value>This unit is not currently under Soft Hold or Hard Block.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Approval_Success</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Approval_Success</shortDescription>
+        <value>Unit approved and moved to the next stage.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Bulk_Approval_Success</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Bulk_Approval_Success</shortDescription>
+        <value>{0} unit(s) approved and moved to the next stage.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Bulk_Rejection_Success</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Bulk_Rejection_Success</shortDescription>
+        <value>{0} unit(s) rejected. Uploaders have been notified.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Inactive_Cannot_Be_Approved</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Product Inactive Cannot Be Approved</shortDescription>
+        <value>RES_Product_Inactive_Cannot_Be_Approved</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Rejection_Success</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Rejection_Success</shortDescription>
+        <value>Unit rejected. The uploader has been notified.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Signed_URC_Detected</fullName>
+        <categories>Release Unit</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Signed URC Detected</shortDescription>
+        <value>⚠️ This unit has a signed URC. Releasing the unit will revoke the URC. Do you want to continue?</value>
+    </labels>
+    <labels>
+        <fullName>RES_Unit_Released_Successfully</fullName>
+        <categories>Unit Release</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unit Released Successfully</shortDescription>
+        <value>The unit has been successfully updated to Available.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Contract_Cancellation_Approval_Submitted</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Contract Cancellation Approval Submitted</shortDescription>
+        <value>The contract cancellation approval request has been successfully submitted and is now pending review and approval.</value>
+    </labels>
+    <labels>
+        <fullName>RES_REGA_Required</fullName>
+        <categories>REGA</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>REGA Approval Required Required</shortDescription>
+        <value>⚠️ Cancellation for off-plan unit requires REGA approval. Please attach REGA approval in the attachment section to proceed with cancellation.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Comments_Min_Length</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Error when comments too short</shortDescription>
+        <value>Update comments must be at least {0} characters.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Comments_Required</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Error when comments are missing</shortDescription>
+        <value>Please provide reason for update in comments field.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Confirm_Title</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Confirmation dialog title</shortDescription>
+        <value>Confirm Update</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Error_Generic</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Generic error message</shortDescription>
+        <value>An error occurred while updating the unit. Please try again.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Modal_Title</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Modal header title</shortDescription>
+        <value>Update Unit</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Status_Active_Info</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Info text for Active status</shortDescription>
+        <value>This unit is Active and available for sale.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Status_Hold_Info</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Info text for Hold status</shortDescription>
+        <value>This unit is currently on hold.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Success</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Success message after unit update</shortDescription>
+        <value>Unit updated successfully and moved to Draft for re-approval.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Warning_Active</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Warning shown when updating Active units</shortDescription>
+        <value>Units being updated are already available for sale. After update, they will be moved to Draft status for re-approval.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Update_Warning_Hold</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Warning shown when updating Hold units</shortDescription>
+        <value>Units being updated are currently on hold. After update, they will be moved to Draft status for re-approval.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Unit_Price_Updated</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unit Updated Title</shortDescription>
+        <value>Unit Updated</value>
+    </labels>
+    <labels>
+        <fullName>RES_Unit_Updated_Body</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unit Updated Body</shortDescription>
+        <value>Unit for this quote has been updated. Please hold and wait for this unit to be approved and be activated again to proceed with the quote.</value>
+    </labels>
+    <labels>
+        <fullName>Update_Unit_Title</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Update Unit Title</shortDescription>
+        <value>Unit Price Updated</value>
+    </labels>
+    <labels>
+        <fullName>RES_Hard_Block_Error_Message</fullName>
+        <categories>RES Contract - After Insert Update - HardBlock Product</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Hard Block Error Message</shortDescription>
+        <value>This unit cannot update to HardBlock because the unit status is Not In Soft Hold or Available.</value>
+    </labels>
+    <labels>
+        <fullName>Unit_Updated_Body</fullName>
+        <categories>Units Update Approval</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unit Updated Body</shortDescription>
+        <value>The Unit for this Contract has been updated. Please hold and wait for this unit to be approved and be activated again to proceed with the quote.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Service_Charge_Product_Code</fullName>
+        <categories>Revenue Cloud</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Service Charge ProductCode used by RES_ServiceChargeBundleProvisioner</shortDescription>
+        <value>SRC</value>
+    </labels>
+    <labels>
+        <fullName>RES_Service_Charge_Rate_Attribute</fullName>
+        <categories>Revenue Cloud</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Service Charge Rate Attribute DeveloperName</shortDescription>
+        <value>Service_Charge_Rate</value>
+    </labels>
+    <labels>
+        <fullName>RES_Product_Installment_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Product_Installment_RT</shortDescription>
+        <value>RES_Residential_Installment</value>
+    </labels>
+    <labels>
+        <fullName>RES_GCC_Country_Codes</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>GCC Country Codes</shortDescription>
+        <value>AE,BH,KW,OM,QA</value>
+    </labels>
+    <labels>
+        <fullName>RES_Document_Error_Message</fullName>
+        <categories>Error message for SPA, URC, Sales Proposal and Payment Plan</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Document Error Message</shortDescription>
+        <value>No document template is configured for this project. Please contact your administrator.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Payment_Plan_Document_Success_Message</fullName>
+        <categories>Payment Plan Document Success Message</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES Payment Plan Document Success Message</shortDescription>
+        <value>The Payment Plan document will be generated and saved as an attachment.</value>
+    </labels>
+    <labels>
+        <fullName>RES_SPA_Document_Success_Message</fullName>
+        <categories>RES Generate SPA Flow</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>SPA Document Success Message</shortDescription>
+        <value>The Sales Proposal Agreement (SPA) document will be generated and saved as an attachment.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Sales_Proposal_Document_Sold_Unit_Message</fullName>
+        <categories>RES Generate Sales Proposal Flow</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Sales Proposal Document Sold Unit Message</shortDescription>
+        <value>Sales Proposal for a Sold unit cannot be generated.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Sales_Proposal_Document_Success_Message</fullName>
+        <categories>RES Generate Sales Proposal Flow</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Sales Proposal Document Success Message</shortDescription>
+        <value>The Sales Proposal document will be generated and saved as an attachment.</value>
+    </labels>
+    <labels>
+        <fullName>RES_URC_Document_Success_Message</fullName>
+        <categories>RES Generate URC Flow</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>URC Document Success Message</shortDescription>
+        <value>The  Unit Reservation Contract (URC) document will be generated and saved as an attachment.</value>
+    </labels>
+    <labels>
+        <fullName>LES_Government_Details</fullName>
+        <categories>Custom Tabs</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Government Details</shortDescription>
+        <value>Government Details</value>
+    </labels>
+    <labels>
+        <fullName>LES_Non_Government_Details</fullName>
+        <categories>Custom Tabs</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Non-Government Details</shortDescription>
+        <value>Non-Government Details</value>
+    </labels>
+    <labels>
+        <fullName>LES_Lead_Government_Commercial_Leasing_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>LES_Lead_Government_Commercial_Leasing_RT</shortDescription>
+        <value>LES_Government_Commercial_Leasing</value>
+    </labels>
+    <labels>
+        <fullName>LES_Lead_Non_Government_Commercial_Leasing_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>LES_Lead_Non_Government_Commercial_Leasing_RT</shortDescription>
+        <value>LES_Non_Government_Commercial_Leasing</value>
+    </labels>
+    <labels>
+        <fullName>LES_Broker_Lead_Initial_Protection_Days</fullName>
+        <categories>Broker Lead Protection</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Broker Lead initial protection period (working days)</shortDescription>
+        <value>30</value>
+    </labels>
+    <labels>
+        <fullName>LES_RFP_Number_Required_For_Quote</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RFP number missing on Opportunity - quote creation blocked</shortDescription>
+        <value>RFP number needs to be populated on the opportunity to create a quote.</value>
+    </labels>
+    <labels>
+        <fullName>RES_Lead_Company_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Lead_Company_RT</shortDescription>
+        <value>RES_Company</value>
+    </labels>
+    <labels>
+        <fullName>RES_Lead_Individual_RT</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>RES_Lead_Individual_RT</shortDescription>
+        <value>RES_Individual</value>
+    </labels>
+    <labels>
+        <fullName>LES_Proposal_CL_On_Insert_Error</fullName>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Error shown when Proposal CL is selected on Opportunity insert</shortDescription>
+        <value>Share the interest form and unit brochure and help the customer select the specific unit(s). Proceed to Proposal CL once a unit is selected.</value>
+    </labels>
+     <labels>
+        <fullName>LES_Validity_Near_Expiry_Banner</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote near-expiry banner ({0} = Valid To)</shortDescription>
+        <value>Reminder: this proposal expires (on {0}). Extend the validity or progress the deal before it lapses.</value>
+    </labels>
+    <labels>
+        <fullName>LES_Validity_Expired_Banner</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Quote expired banner</shortDescription>
+        <value>This proposal has passed its validity date and is now Expired. It remains editable — enter ‘Extend By (Days)’ to extend it, or raise a new proposal.</value>
+    </labels>
+    <labels>
+        <fullName>LES_Reservation_Gate_Error</fullName>
+        <categories>Leasing</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Proposal CL to Reservation CL gate error</shortDescription>
+        <value>Cannot move to Reservation CL. Missing on the primary Quote: {0}.</value>
+    </labels>
+    <labels>
+        <fullName>Duplicate_Product_Category</fullName>
+        <categories>Product Category</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Duplicate Product Category</shortDescription>
+        <value>Duplicate Product Category: this Property ID already exists under the same parent. Property ID must be unique within its Project or Building.</value>
     </labels>
 </CustomLabels>

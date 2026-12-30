@@ -176,4 +176,25 @@ private class RES_LeadCreateControllerTest {
 
         System.assertNotEquals(null, result);
     }
+
+    @isTest
+    static void testGetLeasingLeadSourceValues() {
+        Test.startTest();
+        List<Map<String, String>> result = RES_LeadCreateController.getLeasingLeadSourceValues();
+        Test.stopTest();
+
+        for (Map<String, String> option : result) {
+            System.assertNotEquals('Z04', option.get('value'), 'Referral must not be offered');
+        }
+    }
+
+    @isTest
+    static void testGetEventYearValues() {
+        Test.startTest();
+        List<Map<String, String>> result = RES_LeadCreateController.getEventYearValues();
+        Test.stopTest();
+
+        System.assertEquals(21, result.size());
+        System.assertEquals('2026', result[0].get('value'));
+    }
 }

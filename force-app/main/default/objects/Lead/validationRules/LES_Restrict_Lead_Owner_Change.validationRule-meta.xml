@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Restrict_Lead_Owner_Change</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),
+				OR(
+        RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;,
+        RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;
+    ),
+				AND(
+        ISCHANGED(OwnerId),
+        $UserRole.DeveloperName &lt;&gt; &quot;LES_Commercial_Leasing_Department_Head&quot;,
+        PRIORVALUE(OwnerId) = $User.Id
+				)
+)</errorConditionFormula>
+    <errorDisplayField>OwnerId</errorDisplayField>
+    <errorMessage>You do not have the required permissions to change the Lead Owner.</errorMessage>
+</ValidationRule>

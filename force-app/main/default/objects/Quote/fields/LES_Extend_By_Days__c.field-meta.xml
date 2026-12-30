@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Extend_By_Days__c</fullName>
+    <description>Working days to add to the current Valid To. Cleared automatically after saving, so the same number can be entered again to extend again.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Enter the number of working days to extend this proposal's validity. Valid To moves forward by that many days; the field then clears.</inlineHelpText>
+    <label>Extend By (Days)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>true</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

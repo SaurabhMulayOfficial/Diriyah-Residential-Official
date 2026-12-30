@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LES_Email_or_Mobile_Required</fullName>
+    <active>true</active>
+    <description>Office leasing leads need an Email or a Mobile</description>
+    <errorConditionFormula>AND(NOT($Setup.LES_Config_Switch__c.LES_Validation_Rules_Off__c),OR($RecordType.DeveloperName = &quot;LES_Government_Commercial_Leasing&quot;, $RecordType.DeveloperName = &quot;LES_Non_Government_Commercial_Leasing&quot;),ISBLANK(Email),ISBLANK(MobilePhone))</errorConditionFormula>
+    <errorMessage>Provide at least one of Email or Mobile.</errorMessage>
+</ValidationRule>

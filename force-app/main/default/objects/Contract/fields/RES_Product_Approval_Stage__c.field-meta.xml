@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RES_Product_Approval_Stage__c</fullName>
+    <label>Product Approval Stage</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>None</fullName>
+                <default>true</default>
+                <label>None</label>
+            </value>
+            <value>
+                <fullName>Fee paid + URC signed</fullName>
+                <default>false</default>
+                <label>Fee paid + URC signed</label>
+            </value>
+            <value>
+                <fullName>Fee paid + URC not signed</fullName>
+                <default>false</default>
+                <label>Fee paid + URC not signed</label>
+            </value>
+            <value>
+                <fullName>Fee not paid + URC not signed</fullName>
+                <default>false</default>
+                <label>Fee not paid + URC not signed</label>
+            </value>
+            <value>
+                <fullName>URC signed + Fee not paid</fullName>
+                <default>false</default>
+                <label>URC signed + Fee not paid</label>
+            </value>
+            <value>
+                <fullName>Down Payment Receipt + CRF</fullName>
+                <default>false</default>
+                <label>Down Payment Receipt + CRF</label>
+            </value>
+            <value>
+                <fullName>Customer refuses to sign the SPA</fullName>
+                <default>false</default>
+                <label>Customer refuses to sign the SPA</label>
+            </value>
+            <value>
+                <fullName>Fee paid + URC not signed + No Down Payment</fullName>
+                <default>false</default>
+                <label>Fee paid + URC not signed + No Down Payment</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
