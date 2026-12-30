@@ -53,6 +53,29 @@
             <targetReference>Send_Notification_To_Finance_Team</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Set_Unit_Status</name>
+        <label>Set Unit Status</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>unitToUpdate.Id</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Get_Primary_QLI.Product2Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>unitToUpdate.RES_Unit_Status__c</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <stringValue>Available - Leasing</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Unit_Status_To_Available</targetReference>
+        </connector>
+    </assignments>
     <decisions>
         <name>Deposit_Collected</name>
         <label>Deposit Collected?</label>
@@ -133,6 +156,31 @@
             <label>Leasing Opp RT</label>
         </rules>
     </decisions>
+    <decisions>
+        <name>Unit_Retrieved</name>
+        <label>Unit Retrieved?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Get_Contract</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Retrieved</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Unit</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Unit_Status</targetReference>
+            </connector>
+            <label>Retrieved</label>
+        </rules>
+    </decisions>
     <description>When a Non-Government Leasing opportunity moves to Closed Lost and its contract has a reservation deposit, notify Finance - Approver - Accounts Receivable to reimburse manually.</description>
     <environments>Default</environments>
     <formulas>
@@ -195,13 +243,41 @@ FIND(&apos;/services&apos;, {!$Api.Partner_Server_URL_260})) &amp;
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
+        <name>Get_Primary_QLI</name>
+        <label>Get Primary QLI</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Unit</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>QuoteId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Primary_Quote.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>ParentQuoteLineItemId</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>QuoteLineItem</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
         <name>Get_Primary_Quote</name>
         <label>Get Primary Quote</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
-            <targetReference>Get_Contract</targetReference>
+            <targetReference>Get_Primary_QLI</targetReference>
         </connector>
         <filterLogic>and</filterLogic>
         <filters>
@@ -222,6 +298,44 @@ FIND(&apos;/services&apos;, {!$Api.Partner_Server_URL_260})) &amp;
         <object>Quote</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>Get_Unit</name>
+        <label>Get Unit</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Unit_Retrieved</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Primary_QLI.Product2Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>RES_Unit_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Reserved</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Product2</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Unit_Status_To_Available</name>
+        <label>Update Unit Status To Available</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Contract</targetReference>
+        </connector>
+        <inputReference>unitToUpdate</inputReference>
+    </recordUpdates>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
@@ -316,5 +430,13 @@ FIND(&apos;/services&apos;, {!$Api.Partner_Server_URL_260})) &amp;
         <isCollection>true</isCollection>
         <isInput>false</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>unitToUpdate</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Product2</objectType>
     </variables>
 </Flow>
