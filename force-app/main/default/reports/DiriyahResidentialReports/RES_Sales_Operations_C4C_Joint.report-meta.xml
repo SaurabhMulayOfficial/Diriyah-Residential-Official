@@ -45,6 +45,13 @@
             <field>Contract.ContractItemPrices$RES_Product__c.RES_Unit_Status__c</field>
         </columns>
         <columns>
+            <field>Contract$Status</field>
+        </columns>
+        <columns>
+            <aggregateTypes>Sum</aggregateTypes>
+            <field>Contract$RES_Quote_Id__c.RES_Product_Soft_Held__c</field>
+        </columns>
+        <columns>
             <field>Contract$SourceOpportunity.RES_Lead__c.DIR_Lead_Id__c</field>
         </columns>
         <columns>
@@ -84,7 +91,10 @@
             <field>Contract$RES_Broker__c</field>
         </columns>
         <columns>
-            <field>Contract$Account.PersonContact</field>
+            <field>Contract$Account</field>
+        </columns>
+        <columns>
+            <field>Contract$SourceOpportunity.Contact.Name</field>
         </columns>
         <columns>
             <field>Contract$CustomerSignedDate</field>
@@ -101,10 +111,6 @@
         <columns>
             <field>Contract$RES_Contract_Activated_Date__c</field>
         </columns>
-        <columns>
-            <field>Contract$Status</field>
-        </columns>
-        <currency>SAR</currency>
         <filter>
             <criteriaItems>
                 <column>Contract.ContractItemPrices$RES_CIP_Type__c</column>
@@ -112,6 +118,13 @@
                 <isUnlocked>true</isUnlocked>
                 <operator>equals</operator>
                 <value>Unit</value>
+            </criteriaItems>
+            <criteriaItems>
+                <column>Contract$SourceQuote.Status</column>
+                <columnToColumn>false</columnToColumn>
+                <isUnlocked>true</isUnlocked>
+                <operator>notEqual</operator>
+                <value>Expired</value>
             </criteriaItems>
         </filter>
         <format>Summary</format>
@@ -149,7 +162,22 @@
         <columns>
             <field>Contract.DIR_Approval_Work_Items__r$ReviewedDate</field>
         </columns>
-        <currency>SAR</currency>
+        <filter>
+            <criteriaItems>
+                <column>Contract$SourceQuote.Status</column>
+                <columnToColumn>false</columnToColumn>
+                <isUnlocked>true</isUnlocked>
+                <operator>notEqual</operator>
+                <value>Expired</value>
+            </criteriaItems>
+            <criteriaItems>
+                <column>Contract.DIR_Approval_Work_Items__r$ApprovalConditionName</column>
+                <columnToColumn>false</columnToColumn>
+                <isUnlocked>true</isUnlocked>
+                <operator>notEqual</operator>
+                <value>Approve Or Reject</value>
+            </criteriaItems>
+        </filter>
         <format>Summary</format>
         <name>Contracts with Approvals block 1</name>
         <params>

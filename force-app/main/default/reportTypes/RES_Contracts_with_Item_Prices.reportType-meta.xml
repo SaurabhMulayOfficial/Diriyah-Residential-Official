@@ -17,6 +17,11 @@
             <table>Contract</table>
         </columns>
         <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>Account</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
             <checkedByDefault>true</checkedByDefault>
             <displayNameOverride>Quotes #</displayNameOverride>
             <field>SourceQuote.QuoteNumber</field>
@@ -74,12 +79,6 @@
             <checkedByDefault>true</checkedByDefault>
             <displayNameOverride>Full Arabic Name</displayNameOverride>
             <field>Account.RES_Full_Arabic_Name__c</field>
-            <table>Contract</table>
-        </columns>
-        <columns>
-            <checkedByDefault>true</checkedByDefault>
-            <displayNameOverride>Account Name</displayNameOverride>
-            <field>Account.Name</field>
             <table>Contract</table>
         </columns>
         <columns>
@@ -265,6 +264,22 @@
             <checkedByDefault>true</checkedByDefault>
             <displayNameOverride>Latest Notes</displayNameOverride>
             <field>SourceOpportunity.RES_Lead__c.DIR_Note__c</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <displayNameOverride>Contact Full Name</displayNameOverride>
+            <field>SourceOpportunity.Contact.Name</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>SourceQuote.Status</field>
+            <table>Contract</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>RES_Quote_Id__c.RES_Product_Soft_Held__c</field>
             <table>Contract</table>
         </columns>
         <masterLabel>Contract</masterLabel>
